@@ -4,6 +4,12 @@
 
 [Quick start](#quick-start) · [Controls](#controls) · [Development](#development) · [По-русски](#по-русски)
 
+## Попробовать онлайн
+
+> **[Открыть VoxelSeam в браузере](https://gunekya.github.io/Skinlab/)**
+>
+> Сайт доступен на русском и английском, работает прямо в браузере и не требует установки. Можно рисовать скины, примерять модели в движении и проверить seams 2D/3D.
+
 ![VoxelSeam showing a purple hoodie on a slim 3D model, drawing tools and a color palette](docs/voxelseam.png)
 
 ## Quick start
