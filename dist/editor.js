@@ -108,6 +108,8 @@ function paintModel(ctx,cache,data,view,layers,parts,layer=1,hilite=new Set()){
  ctx.restore();
 }
 new ResizeObserver(()=>{
+ view.touch=matchMedia('(pointer:coarse)').matches;
+ view.compact=matchMedia('(min-width:560px) and (max-width:910px) and (max-height:500px)').matches;
  canvas.width=canvas.clientWidth;canvas.height=canvas.clientHeight;invalidate();fitName();
 }).observe(canvas);
 function pixel(x,y,picking=false){
@@ -144,7 +146,7 @@ function mode(flat){
 }
 function tips(){
  const touch=matchMedia('(pointer:coarse)').matches;
- $('tips').innerHTML=(touch?[[ 'hand',tr('На скине — рисовать')],['move',view.flat?tr('Фон — сдвиг'):tr('Фон — поворот')]]:[
+ $('tips').innerHTML=(touch?[['hand',tr('Два пальца — масштаб и сдвиг')],['move',view.flat?tr('Фон — сдвиг'):tr('Фон — поворот')]]:[
   ['mouse-pointer-2',tr('ЛКМ — рисовать')],['rotate-3d',view.flat?tr('ПКМ — сдвиг'):tr('ПКМ — вращать')],['mouse',tr('Колесо — масштаб')]
  ]).map(([i,t])=>'<span>'+icon(i)+t+'</span>').join('');
 }
@@ -233,9 +235,35 @@ function stroke(x,y,dark){
  }
 }
 canvas.oncontextmenu=e=>e.preventDefault();
+// Wait for a tap or an intentional drag before marking the first pixel.
+const fingers=new Map();
+let firstTouch=null,pinching=false;
+function span(){
+ const [a,b]=fingers.values();
+ return {x:(a.x+b.x)/2,y:(a.y+b.y)/2,d:Math.max(1,Math.hypot(a.x-b.x,a.y-b.y))};
+}
 canvas.onpointerdown=e=>{
- if(moving)return;
  if(closePanels())return;
+ if(e.pointerType!=='touch'){
+  if(!moving&&!fingers.size)startStroke(e);
+  return;
+ }
+ if(moving&&!fingers.has(moving.id))return;
+ canvas.setPointerCapture(e.pointerId);
+ fingers.set(e.pointerId,{x:e.offsetX,y:e.offsetY});
+ if(fingers.size===1){
+  firstTouch={pointerId:e.pointerId,offsetX:e.offsetX,offsetY:e.offsetY,button:0,pointerType:'touch'};
+  return;
+ }
+ pinching=true;firstTouch=null;
+ // A second finger can arrive after a short drag. Cancel that draft without adding an undo.
+ if(moving?.kind==='paint'&&before){
+  data=before.data;before=null;
+  layer=moving.startLayer;layers=moving.startLayers;showLayers();
+ }
+ moving=null;hover=-1;$('strokeFace').hidden=true;draw();
+};
+function startStroke(e){
  if(e.ctrlKey&&e.button===2){e.preventDefault();historyMove(undo,redo);return}
  if(document.activeElement instanceof HTMLElement)document.activeElement.blur();
  if(!cache)render();
@@ -247,8 +275,8 @@ canvas.onpointerdown=e=>{
   else message(tr('Здесь прозрачный пиксель'));
   return;
  }
- canvas.setPointerCapture(e.pointerId);
- moving={id:e.pointerId,x,y,kind,seen:new Set()};
+ if(e.pointerType!=='touch')canvas.setPointerCapture(e.pointerId);
+ moving={id:e.pointerId,x,y,kind,seen:new Set(),startLayer:layer,startLayers:layers.slice()};
  if(kind==='paint'){
   hover=idx;
   let f=layout.map[idx].face;
@@ -263,6 +291,22 @@ canvas.onpointerdown=e=>{
 };
 canvas.onpointermove=e=>{
  const x=e.offsetX,y=e.offsetY;
+ if(fingers.has(e.pointerId)){
+  const prev=fingers.size===2?span():null;
+  fingers.set(e.pointerId,{x,y});
+  if(pinching){
+   if(prev){
+    const next=span();
+    zoom(next.d/prev.d,prev.x,prev.y);
+    view.dx+=next.x-prev.x;view.dy+=next.y-prev.y;
+   }
+   return;
+  }
+  if(firstTouch){
+   if(Math.hypot(x-firstTouch.offsetX,y-firstTouch.offsetY)<4)return;
+   startStroke(firstTouch);firstTouch=null;
+  }
+ }
  if(!moving){
   let idx=pixel(x,y,tool===3||e.altKey||e.ctrlKey);
   canvas.style.cursor=space||tool===5||idx<0?'grab':'crosshair';
@@ -285,13 +329,24 @@ canvas.onpointermove=e=>{
  moving.x=x;moving.y=y;
 };
 function release(e){
+ if(fingers.delete(e.pointerId)){
+  if(pinching){
+   if(!fingers.size)pinching=false;
+   return;
+  }
+  if(firstTouch&&e.type==='pointerup')startStroke(firstTouch);
+  firstTouch=null;
+ }
  if(!moving||e.pointerId!==moving.id)return;
  if(moving.kind==='paint')commit();
  $('strokeFace').hidden=true;
  moving=null;hover=view.flat?pixel(e.offsetX,e.offsetY):-1;canvas.style.cursor='grab';draw();
 }
 canvas.onpointerup=canvas.onpointercancel=canvas.onlostpointercapture=release;
-canvas.onpointerleave=()=>{hover=-1;draw()};
+canvas.onpointerleave=e=>{
+ if(view.flat&&e.pointerType==='touch')return;
+ hover=-1;draw();
+};
 partNames.forEach((name,i)=>{
  let b=document.createElement('button');b.title=name;b.setAttribute('aria-label',name);press(b,true);
  b.onclick=()=>{parts[i]=!parts[i];press(b,parts[i]);invalidate()};$('parts').append(b);

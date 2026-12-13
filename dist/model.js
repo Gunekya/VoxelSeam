@@ -142,7 +142,8 @@ function starter(kind='purple',slim=true){
 function project(layout,W,H,view,visible){
  const {yaw,pitch,zoom,dx,dy,flat}=view;
  let cx=W/2+dx,cy=H/2+dy+(flat||H<620||view.previewScale?0:-10);
- let scale=zoom*(flat?(Math.min(H,W)-24)/64:Math.min((H-(H<620?130:185))/34,W/22));
+ const margin=view.compact?28:H>=620?185:view.touch?158:130;
+ let scale=zoom*(flat?(Math.min(H,W)-24)/64:Math.min((H-margin)/34,W/22));
  scale=view.previewScale??Math.max(scale,1);
  let co=Math.cos(yaw),si=Math.sin(yaw),cp=Math.cos(pitch),sp=Math.sin(pitch);
  const turn=([x,y,z])=>[(x*co+z*si)*scale,(y*cp+(z*co-x*si)*sp)*scale,(z*co-x*si)*cp-y*sp];

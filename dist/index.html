@@ -2,12 +2,17 @@
 <html lang="ru">
 <head>
 <meta charset="UTF-8"><meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
-<title>Skinlab — Редактор скинов Minecraft</title>
+<meta name="theme-color" content="#191920">
+<title>VoxelSeam — Редактор скинов Minecraft</title>
 <link rel="icon" href="logo.svg"><link rel="stylesheet" href="style.css">
 </head>
 <body>
+<div id="installBar" hidden>
+ <button id="installApp"><img src="logo.svg" width="23" height="23" alt="">Установить VoxelSeam</button>
+ <button id="dismissInstall" data-i="x" title="Скрыть предложение установки"></button>
+</div>
 <header>
-<div class="brand"><img src="logo.svg" alt="" width="37" height="37">Skinlab</div>
+<div class="brand"><img src="logo.svg" alt="" width="37" height="37">VoxelSeam</div>
 <div class="libraryActions">
 <button id="browse" aria-label="Поиск скинов" title="Поиск скинов"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" aria-hidden="true"><circle cx="10.5" cy="10.5" r="7.5"/><path d="m16 16 5 5"/></svg><span>Поиск</span></button>
 <button id="gallery" data-i="images" title="Галерея сохранённых скинов"><span>Галерея</span></button>
@@ -118,6 +123,10 @@
  <div class="themeCustom"><input type="color" id="accent" aria-label="Свой цвет темы"><label for="accent">Свой цвет</label><input id="themeHex" maxlength="7" spellcheck="false" aria-label="HEX темы"></div>
  <label class="keep"><input type="checkbox" id="tintPanels" checked>Тонировать панели и фон студии</label>
  <p class="note" id="prefMsg" role="status">Меняется только интерфейс. Цвета скина остаются прежними.</p>
+ <div id="installSettings" hidden>
+  <button id="installFromSettings" data-i="download">Установить VoxelSeam</button>
+  <p class="note" id="installHint">Если приложение ещё не установлено, открой меню браузера и выбери «Установить приложение» или «На главный экран», если такой пункт есть.</p>
+ </div>
  <div class="fitActions"><button data-close class="primary" data-i="check">Готово</button></div>
 </dialog>
 <dialog id="catalog" class="studio" aria-labelledby="catalogTitle">
@@ -327,4 +336,5 @@
 </dialog>
 <script src="language.js"></script><script src="icons.js"></script><script src="model.js"></script><script src="library.js"></script><script src="editor.js"></script><script src="transfer.js"></script><script src="guide.js"></script><script src="motion.js"></script><script src="reference.js"></script><script src="adjust.js"></script><script src="extras.js"></script><script src="patches.js"></script><script src="blocks.js"></script><script src="worlds.js"></script>
 <script src="settings.js"></script><script src="catalog.js"></script>
+<script src="pwa.js"></script>
 </body></html>

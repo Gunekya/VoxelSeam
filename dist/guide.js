@@ -62,7 +62,7 @@ function drawMini(now){
  const mark=new Set(f&&hints?[tracked]:[]);
  paintModel(miniCtx,geom,texture,camera,layers,shown,f?.layer??1,mark);
  $('zone').textContent=f?tr(partNames[f.part]):tr('Вид в 3D');
- $('side').textContent=f?tr(sideNames[f.side])+'\n'+(f.layer?tr('Верхний слой'):tr('Основной слой')):tr('Наведи на пиксель развёртки');
+ $('side').textContent=f?tr(sideNames[f.side])+'\n'+(f.layer?tr('Верхний слой'):tr('Основной слой')):tr(view.touch?'Коснись пикселя развёртки':'Наведи на пиксель развёртки');
 }
 function setFollow(value){
  follow=value;press($('follow'),follow);

@@ -1,22 +1,14 @@
-# Skinlab
+# VoxelSeam
 
-**Draw a skin, try on an outfit, and check the seams while the model walks.** Skinlab is a browser-based pixel editor for Minecraft Java skins. It opens modern 64 × 64 and legacy 64 × 32 PNGs and exports a 64 × 64 PNG.
+**Draw a skin, try on an outfit, and check the seams while the model walks.** VoxelSeam is a browser-based pixel editor for Minecraft Java skins. It opens modern 64 × 64 and legacy 64 × 32 PNGs and exports a 64 × 64 PNG.
 
-> **Try Skinlab online:** [Open the web version](https://gunekya.github.io/Skinlab/) — no installation required.
+[Quick start](#quick-start) · [Controls](#controls) · [Development](#development) · [По-русски](#по-русски)
 
-[Quick start](#quick-start) · [Controls](#controls) · [Development](#development)
-
-![Skinlab showing a purple hoodie on a slim 3D model, drawing tools and a color palette](docs/skinlab.png)
-
-## A note from the author
-
-I created Skinlab just for fun, to make it easier for me to create and edit Minecraft skins. I decided to share it in case someone else finds it useful.
-
-I don't really have any active development planned right now. But if this project gets people interested and reaches 100 stars on GitHub, I'll release an update and take the development further.
+![VoxelSeam showing a purple hoodie on a slim 3D model, drawing tools and a color palette](docs/voxelseam.png)
 
 ## Quick start
 
-1. Unzip the portable package and open **Skinlab.html** in a modern browser. If you have the source code only, see [Development](#development).
+1. Unzip the portable package and open **VoxelSeam.html** in a modern browser. If you have the source code only, see [Development](#development).
 2. Pick **New** for a template, **Open** for a file or Java username, or **Search** to browse public skins.
 3. Choose **Slim** or **Classic** arms. Use the same model when equipping the exported skin.
 4. Save your work with **Download PNG**. The editor runs offline. Online search requires a connection.
@@ -28,6 +20,12 @@ Use the gear in the header to switch between English and Russian. Pick one of ei
 - **Move a face to a new outfit.** Choose **My patches → From skin → Whole part → Head**. Save it, open another skin, then apply your patch. You can transfer both layers or only the hair and accessories on the outer layer.
 - **Draw a stripe around a sleeve.** Turn on **Wrap seams** and drag past a face edge. The stroke stays on the same arm. Switch to **2D layout** to see how the pixels meet, then use **Motion** to check the moving model.
 - **Build a palette from a photo.** Drop a reference into the editor and select **From photo**. Choose 3–14 colors, recolor the outfit, then try the four editable shading presets. The dark-tone guard protects pixels up to 15% brightness.
+
+## Install on Android
+
+At [VoxelSeam on GitHub Pages](https://gunekya.github.io/Skinlab/), tap **Install VoxelSeam** when the browser offers installation. Dismiss the strip with × to keep it hidden. Settings still offers installation or instructions for the browser menu. Open the editor online once to cache the editor and its scenes. Online searches still need a connection.
+
+Draw with one finger. Drag the background to rotate the model. Pinch to zoom or move two fingers together to pan in 3D and 2D.
 
 ## Controls
 
@@ -59,7 +57,7 @@ Public results are supplied by third parties. Availability and rate limits vary.
 
 ## Development
 
-Skinlab uses HTML, CSS, JavaScript and Canvas. No package installation is required. Serve the static files locally from the project root with Python 3.
+VoxelSeam uses HTML, CSS, JavaScript and Canvas. No package installation is required. Serve the static files locally from the project root with Python 3.
 
 ```sh
 python3 -m http.server 8080 --bind 127.0.0.1 --directory dist
@@ -70,6 +68,8 @@ Open [localhost:8080](http://127.0.0.1:8080/). To rebuild the standalone HTML wi
 ```sh
 node build.mjs
 ```
+
+For GitHub Pages, publish the contents of `dist/` at `https://gunekya.github.io/Skinlab/`. The installation prompt and service worker only start on that URL or its `index.html`. When publishing changes, increment the cache version in `dist/sw.js` and update its file list if assets change. Close old editor tabs to let a waiting worker activate.
 
 - `dist/model.js` and `dist/editor.js` handle face coordinates, projection and drawing.
 - `dist/library.js`, `dist/patches.js` and `dist/transfer.js` handle local projects and reusable artwork.
@@ -82,4 +82,14 @@ node build.mjs
 
 The city panorama uses [Littlest Tokyo](https://sketchfab.com/models/94b24a60dc1b48248de50bf087c0f042) by Glen Fox (glenatron), [CC BY 4.0](https://creativecommons.org/licenses/by/4.0/). The buildings were duplicated, rotated and rendered as a panoramic streetscape.
 
-Skinlab is an independent project. It is not affiliated with Mojang or Microsoft.
+VoxelSeam is an independent project. It is not affiliated with Mojang or Microsoft.
+
+## По-русски
+
+Распакуй архив и открой **VoxelSeam.html**. В шестерёнке справа вверху можно сменить язык и цвет интерфейса. Для запуска из исходников см. [Development](#development).
+
+- **На телефоне** рисуй одним пальцем. Двумя пальцами можно сдвигать и масштабировать вид. На GitHub Pages кнопка «Установить VoxelSeam» появится, когда браузер разрешит установку. После закрытия её можно найти в настройках.
+- **Поиск** показывает общедоступные скины MineSkin. Попробуй «худи» или «кот». Переключатель **Только Slim** оставит загруженные модели с узкими руками. NameMC открывается отдельно, скачанный PNG можно перетащить в поиск.
+- **Мои нашивки** сохраняют выделенный узор или часть тела целиком. **Перенос тела** позволяет примерить чужой костюм на свой скин.
+- Включи **Через шов**, чтобы провести линию вокруг рукава. В **Движении** проверь, как выглядит скин при ходьбе или беге.
+- **Ctrl + Shift + S** создаёт контрольную точку. **Ctrl + S** сохраняет PNG. История и нашивки остаются в текущем браузере, поэтому для переноса рисунка на другой компьютер сохрани PNG.

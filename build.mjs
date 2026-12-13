@@ -10,4 +10,4 @@ const doc = read('index.html')
  .replace('<link rel="stylesheet" href="style.css">',()=>'<style>'+css+'</style>')
  .replace(/<script src="(.*?\.js)"><\/script>/g,(_,name)=>'<script>'+read(name)+'</script>');
 const licenses='\n<!--\n'+read('manrope-license.txt')+'\n'+read('lucide-license.txt')+'\n-->';
-writeFileSync(new URL('./Skinlab.html',import.meta.url),doc+licenses);
+writeFileSync(new URL('./VoxelSeam.html',import.meta.url),doc+licenses);
