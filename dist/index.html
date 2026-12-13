@@ -1,0 +1,330 @@
+<!doctype html>
+<html lang="ru">
+<head>
+<meta charset="UTF-8"><meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+<title>Skinlab — Редактор скинов Minecraft</title>
+<link rel="icon" href="logo.svg"><link rel="stylesheet" href="style.css">
+</head>
+<body>
+<header>
+<div class="brand"><img src="logo.svg" alt="" width="37" height="37">Skinlab</div>
+<div class="libraryActions">
+<button id="browse" aria-label="Поиск скинов" title="Поиск скинов"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" aria-hidden="true"><circle cx="10.5" cy="10.5" r="7.5"/><path d="m16 16 5 5"/></svg><span>Поиск</span></button>
+<button id="gallery" data-i="images" title="Галерея сохранённых скинов"><span>Галерея</span></button>
+<button id="historyBtn" data-i="history" title="История и контрольные точки"><span>История</span></button>
+</div>
+<div class="file"><input id="name" aria-label="Название скина" maxlength="84" value="Мой скин" autocomplete="off" spellcheck="false"><button id="rename" title="Переименовать" data-i="pencil-line"></button></div>
+<span id="saved" role="status"></span>
+<div class="actions">
+<button id="new" title="Создать скин" data-i="file-plus-2"><span>Создать</span></button>
+<button id="transfer" title="Перенос тела" aria-label="Перенос тела"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linejoin="round" aria-hidden="true"><path d="M8 3a4 4 0 0 0 8 0l6 3-2 6-3-1v10H7V11l-3 1-2-6Z"/></svg><span>Перенос тела</span></button>
+<button id="open" class="outline" data-i="folder-open" title="Открыть PNG или найти по нику"><span>Открыть</span></button>
+<input type="file" id="file" accept="image/png" hidden>
+<button id="export" data-i="download" class="primary" title="Скачать PNG (Ctrl + S)">Скачать<span>&nbsp;PNG</span></button>
+<button id="settingsBtn" title="Настройки" aria-label="Настройки"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linejoin="round" aria-hidden="true"><path d="M10 2h4l.7 2.4 2 .9 2.2-1.1 2.8 3-1.1 2.1.8 1.8 1.6.4v2.1l-2 .9-.6 1.6.9 2-2.7 2.5-2.2-.8-1.8.8L14 23h-4l-.7-2.4-1.9-.8-2.1.9-2.7-2.8 1-2.1-.8-1.7L1 13.5v-3L3 10l.7-1.9-1-2L5.5 3.5l2.1 1 1.7-.7Z"/><circle cx="12" cy="12.4" r="3.5"/></svg></button>
+</div>
+</header>
+<main>
+<aside id="left">
+<section><h2>Инструменты</h2><div id="tools"></div><button id="patchBtn" data-i="squares-unite">Мои нашивки</button></section>
+<section class="settings">
+<div class="row"><label for="size">Размер кисти</label><output id="sizeVal">1 px</output></div>
+<input type="range" min="1" max="8" value="1" id="size">
+<button id="mirror" data-i="flip-horizontal-2" aria-pressed="false" title="Рисовать сразу с обеих сторон (M)">Симметрия<i class="switch"></i></button>
+<button id="seam" data-i="box" aria-pressed="false" title="Продолжать мазок за краем грани на той же части тела">Через шов<i class="switch"></i></button>
+</section>
+<section class="body">
+<h2 class="row">Модель<button id="reveal" title="Показать все части" data-i="eye"></button></h2>
+<div class="select"><select id="type" aria-label="Тип модели"><option value="slim">Узкие руки (Slim)</option><option value="wide">Широкие руки</option></select><i data-i="chevron-down"></i></div>
+<div id="parts" aria-label="Видимость частей тела"></div>
+<p class="small">Нажми, чтобы скрыть</p>
+</section>
+<div id="leftBottom"><button id="refBtn" data-i="image" title="Окно с изображением">Референс</button><button id="help" title="Как рисовать?" data-i="circle-help"></button></div>
+</aside>
+<div id="stage">
+<canvas id="worldMain" class="panorama" hidden aria-hidden="true"></canvas>
+<canvas id="canvas" aria-label="Область редактирования скина"></canvas>
+<div id="guide" hidden>
+ <button id="hints" data-i="circle-help" aria-pressed="true" title="Показывать названия частей и граней">Подсказки</button>
+ <div id="miniBox"><canvas id="mini" aria-label="Объёмный вид. Перетащи, чтобы повернуть"></canvas></div>
+ <div id="where"><strong id="zone"></strong><span id="side"></span></div>
+ <button id="follow" data-i="rotate-3d" aria-pressed="true" title="Поворачивать модель к курсору">Автоповорот</button>
+</div>
+<div class="top">
+<div class="float">
+<button id="undo" data-i="undo-2" title="Отменить (Ctrl + Z или Ctrl + ПКМ)"></button>
+<button id="redo" data-i="redo-2" title="Повторить (Ctrl + Y)"></button>
+</div>
+<div class="float modes">
+<button id="three" data-i="box" aria-pressed="true" title="Объёмная модель">3D<span> модель</span></button>
+<button id="flat" data-i="grid-2x2" aria-pressed="false" title="Развёртка скина">2D<span> развёртка</span></button>
+<button id="motion" data-i="play" title="Посмотреть в движении"><span>Движение</span></button>
+</div>
+<div class="float"><button id="grid" data-i="grid-3x3" aria-pressed="false" title="Сетка пикселей (G)"></button><button id="focus" data-i="maximize" title="Скрыть панели"></button></div>
+</div>
+<div class="foot">
+<div class="float zoom">
+<button data-i="minus" id="out" title="Уменьшить"></button><button id="percent" title="Масштаб 100%">100%</button><button data-i="plus" id="in" title="Увеличить"></button>
+<div class="divider"></div>
+<button id="angle" data-i="box" title="Вид спереди, сзади или сбоку" aria-expanded="false"></button>
+<button id="reset" data-i="rotate-ccw" title="Вернуть исходный вид (R)"></button>
+<button id="worldBtn" data-i="image" title="Панорамный фон и гамма">Фон</button>
+</div>
+<div id="angles" hidden></div><div id="tips"></div>
+</div>
+<button id="quickBack" data-i="undo-2" hidden></button>
+<div id="strokeFace" hidden></div>
+<div id="toast" role="status"></div>
+<div id="drop">Скин или фото для референса</div>
+</div>
+<aside id="right">
+<section>
+<h2 class="row">Цвет<button id="pick" data-i="pipette" title="Взять цвет со скина (I или Ctrl + ЛКМ)"></button></h2>
+<div id="sv" aria-label="Насыщенность и яркость" tabindex="0"><b></b></div>
+<div id="hue" role="slider" aria-label="Оттенок" aria-valuemin="0" aria-valuemax="360" tabindex="0"><b></b></div>
+<div class="colorline"><label title="Выбрать цвет"><input type="color" id="native" aria-label="Выбрать цвет"></label><div class="hex"><span>#</span><input id="hex" maxlength="7" aria-label="Код цвета HEX" spellcheck="false"><span>HEX</span></div></div>
+<div id="adjustTools"><button id="recolor" data-i="repeat-2" title="Заменить цвет и его оттенки">Замена цвета</button><button id="shade" data-i="sparkles" title="Умные тени">Тени</button></div>
+</section>
+<section>
+<h2 class="row">Палитра<span class="paletteHead"><button id="extractBtn" title="Получить палитру из изображения" data-i="image">Из фото</button><button id="add" data-i="plus" title="Добавить текущий цвет"></button></span></h2>
+<div id="palette"></div>
+</section>
+<section class="layers"><h2>Слои</h2>
+<div id="layerList"></div>
+<div class="layer" id="effectRow" hidden><button id="editEffect" data-i="sparkles"><span></span></button><button id="toggleEffect"></button></div>
+</section>
+</aside>
+</main>
+<nav>
+<button id="mobileTools" data-i="pencil">Инструменты</button>
+<button id="mobileHelp" data-i="circle-help" title="Справка"></button>
+<button id="mobileColor">Цвет и слои</button>
+</nav>
+<div id="refWindow" hidden role="region" aria-label="Референс">
+ <div id="refHandle"><i data-i="grip-horizontal"></i>Референс<button data-i="minus" id="hideRef" title="Скрыть референс"></button></div>
+ <div id="refBody">
+  <canvas id="refCanvas" hidden></canvas>
+  <button id="emptyRef"><i data-i="image"></i>Перетащи фото сюда<span>или вставь через Ctrl + V</span><strong>Выбрать файл</strong></button>
+ </div>
+ <input id="refFile" type="file" accept="image/*" hidden>
+ <div id="refTools"><button id="changeRef" data-i="folder-open" title="Выбрать фото"></button><button id="refMinus" data-i="minus" title="Уменьшить фото"></button><button id="refPlus" data-i="plus" title="Увеличить фото"></button><button id="refReset" data-i="focus" title="Вписать"></button><button id="extractRef" data-i="palette" title="Палитра из референса"></button><button id="refPick" data-i="pipette" title="Взять цвет с фото (Ctrl + ЛКМ)" aria-pressed="false"></button><i id="refResize" data-i="move-diagonal-2" title="Изменить размер"></i></div>
+</div>
+<dialog id="preferences" class="studio extraDialog" aria-labelledby="prefTitle">
+ <div class="row studioHead"><h2 id="prefTitle">Настройки</h2><button data-close data-i="x" title="Закрыть"></button></div>
+ <label for="language">Язык интерфейса</label>
+ <div class="select"><select id="language"><option value="ru">Русский</option><option value="en">English</option></select><i data-i="chevron-down"></i></div>
+ <div class="row"><strong>Цвет темы</strong><button id="themeReset" data-i="rotate-ccw">Сбросить</button></div>
+ <div id="themes"></div>
+ <div class="themeCustom"><input type="color" id="accent" aria-label="Свой цвет темы"><label for="accent">Свой цвет</label><input id="themeHex" maxlength="7" spellcheck="false" aria-label="HEX темы"></div>
+ <label class="keep"><input type="checkbox" id="tintPanels" checked>Тонировать панели и фон студии</label>
+ <p class="note" id="prefMsg" role="status">Меняется только интерфейс. Цвета скина остаются прежними.</p>
+ <div class="fitActions"><button data-close class="primary" data-i="check">Готово</button></div>
+</dialog>
+<dialog id="catalog" class="studio" aria-labelledby="catalogTitle">
+ <div class="row studioHead"><h2 id="catalogTitle">Поиск скинов</h2><button data-close data-i="x" title="Закрыть"></button></div>
+ <form id="catalogForm">
+  <input type="search" id="query" aria-label="Тег или название скина" placeholder="Например, худи или кот" maxlength="48" autocomplete="off">
+  <button class="primary" type="submit">Найти</button>
+ </form>
+ <div id="tagBar"><div id="searchTags"></div><button id="onlySlim" aria-pressed="false">Только Slim<i class="switch"></i></button></div>
+ <div class="catalogSources">
+  <strong>MineSkin</strong><a id="nameMC" target="_blank" rel="noopener noreferrer">Искать на NameMC ↗</a>
+  <button id="browseFile" data-i="folder-open">Загрузить PNG</button>
+ </div>
+ <p class="catalogNote">Поиск использует MineSkin. NameMC откроется в новой вкладке. Скачанный PNG можно перетащить сюда.</p>
+ <div id="skinResults"></div>
+ <p id="filterEmpty" hidden>Среди загруженных скинов нет Slim. Сними фильтр или загрузи ещё.</p>
+ <div id="resultStatus" role="status"></div>
+ <button id="moreSkins" class="outline" hidden>Показать ещё</button>
+ <input id="catalogInput" type="file" accept="image/png" hidden>
+</dialog>
+<dialog id="skinDetail" class="studio extraDialog" aria-labelledby="detailTitle">
+ <div class="row studioHead"><h2 id="detailTitle"></h2><button data-close data-i="x" title="Закрыть"></button></div>
+ <div class="demoScene"><canvas id="detailModel" width="270" height="340" aria-label="Потяни, чтобы повернуть скин"></canvas></div>
+ <div class="row"><strong id="detailType"></strong><button id="detailTurn" data-i="rotate-3d">Повернуть</button></div>
+ <div class="fitActions"><button id="detailSuit">Примерить костюм</button><button id="detailOpen" class="primary">Открыть в редакторе</button></div>
+</dialog>
+<dialog id="lookup" class="studio extraDialog" aria-labelledby="lookupTitle">
+ <div class="row studioHead"><h2 id="lookupTitle">Открыть скин</h2><button data-close data-i="x" title="Закрыть"></button></div>
+ <button id="openPng" class="outline" data-i="folder-open">Выбрать PNG на устройстве</button>
+ <form id="lookupForm">
+  <label for="nick">Ник игрока Minecraft Java</label>
+  <div class="nickRow"><input id="nick" placeholder="Например, Alex" maxlength="16" spellcheck="false" autocomplete="off" required><button class="primary" type="submit" id="searchNick">Найти</button></div>
+ </form>
+ <p class="note">Для поиска нужен интернет. Ник отправляется в MineTools, идентификатор игрока — в MCHeads.</p>
+ <div id="nickMsg" role="status"></div>
+ <div id="nickFound" hidden>
+  <div class="pair"><canvas width="142" height="174" id="nickFront"></canvas><canvas width="142" height="174" id="nickBack"></canvas></div>
+  <div class="row"><strong id="nickLabel"></strong><button class="primary" id="takeNick">Открыть</button></div>
+ </div>
+</dialog>
+<dialog id="newSkin" class="studio extraDialog">
+ <div class="row studioHead"><h2>Создать скин</h2><button data-close data-i="x" title="Закрыть"></button></div>
+ <div id="templates"></div>
+ <div class="row"><strong>Стартовая палитра</strong><button id="newPhoto" data-i="image">Из фото</button></div>
+ <div id="startPalettes"></div>
+ <p class="note">Палитра задаёт цвета худи и обуви. Для чистой основы она появится в панели рисования.</p>
+ <div class="fitActions"><button data-close>Отмена</button><button id="makeSkin" class="primary" data-i="check">Создать</button></div>
+</dialog>
+<dialog id="colorsDialog" class="studio extraDialog">
+ <div class="row studioHead"><h2>Палитра из фото</h2><button data-close data-i="x" title="Закрыть"></button></div>
+ <input id="colorsFile" type="file" accept="image/*" hidden>
+ <button id="loadColors" class="outline" data-i="folder-open">Выбрать изображение</button>
+ <button id="useRef" data-i="image">Из текущего референса</button>
+ <div id="colorDrop"><canvas id="photoSample" width="320" height="168" hidden></canvas><span id="dropInfo">Перетащи фото сюда или вставь через Ctrl + V</span></div>
+ <label class="row" for="numColors">Количество цветов <output id="howMany">7</output></label>
+ <input id="numColors" type="range" min="3" max="14" value="7">
+ <div id="foundColors"></div><div id="photoMsg" role="status" class="note"></div>
+ <div class="fitActions"><button data-close>Отмена</button><button id="takePalette" class="primary" disabled>Добавить в палитру</button></div>
+</dialog>
+<dialog class="studio" id="patches" aria-labelledby="patchTitle">
+ <div class="row studioHead"><h2 id="patchTitle">Мои нашивки</h2><button data-close data-i="x" title="Закрыть"></button></div>
+ <div id="patchShelf">
+  <div class="row"><span>Примерь деталь на текущем скине.</span><button class="primary" data-i="plus" id="cutPatch">Из скина</button></div>
+  <div id="patchCards"></div>
+  <p>Нашивки доступны для всех скинов в этом браузере.</p>
+ </div>
+ <div id="patchDesk" hidden>
+  <div id="patchModes" class="tabs"><button id="patchArea" data-i="square-dashed">Участок</button><button id="patchWhole" data-i="box">Часть целиком</button></div>
+  <div class="patchSelect">
+   <div class="select"><select id="patchPart" aria-label="Часть тела"></select><i data-i="chevron-down"></i></div>
+   <div class="select"><select id="patchSide" aria-label="Грань"></select><i data-i="chevron-down"></i></div>
+   <div class="select"><select id="patchLayer" aria-label="Слой"><option value="0">Основной</option><option value="1">Верхний</option></select><i data-i="chevron-down"></i></div>
+   <div class="select" hidden><select id="wholeLayers" aria-label="Что заменить"><option value="both">Оба слоя</option><option value="0">Только основной</option><option value="1">Только верхний</option></select><i data-i="chevron-down"></i></div>
+  </div>
+  <div id="patchStage">
+   <div class="demoScene"><canvas id="patchAvatar" width="216" height="284" aria-label="Повернуть модель"></canvas></div>
+   <div class="demoScene" hidden><canvas id="partZoom" width="270" height="284" aria-label="Повернуть деталь"></canvas></div>
+   <div class="patchSurface"><canvas id="patchGrid" aria-label="Выдели область или выбери место нашивки"></canvas></div>
+  </div>
+  <p id="patchHint"></p>
+  <div id="patchSource"><input id="patchName" maxlength="32" aria-label="Название нашивки" placeholder="Название нашивки"><button class="outline" id="patchMask" data-i="eraser" aria-pressed="false">Исключить</button></div>
+  <div id="patchTransform"><button id="rotatePatch" data-i="rotate-ccw">Повернуть</button><button id="flipPatch" data-i="flip-horizontal-2">Отразить</button></div>
+  <div id="patchInfo" role="status"></div>
+  <div class="fitActions"><button id="backShelf">К нашивкам</button><button class="primary" data-i="check" id="confirmPatch"><span>Сохранить</span></button></div>
+ </div>
+</dialog>
+<dialog id="adjust" class="studio">
+ <div class="row studioHead"><div class="tabs"><button id="replaceTab" data-i="repeat-2">Замена цвета</button><button id="shadowTab" data-i="sparkles">Умные тени</button></div><button data-close data-i="x" title="Закрыть"></button></div>
+ <div class="adjustGrid">
+  <div class="demoScene"><canvas id="sample" width="270" height="360" aria-label="Нажми на пиксель для выбора цвета. Потяни для поворота."></canvas>
+   <div class="row"><button id="showBase" aria-pressed="false">Показать до</button><button id="turnSample" data-i="rotate-3d" title="Повернуть на 180°"></button></div>
+  </div>
+  <div class="adjustControls">
+   <div id="paintSettings">
+    <div class="pair"><label>Было<input type="color" id="fromColor"></label><label>Станет<input type="color" id="toColor"></label></div>
+    <div id="skinColors"></div>
+    <p>Нажми на цвет скина выше или на модели. Справа выбери новый цвет.</p>
+    <label class="row" for="tolerance">Похожие оттенки<output id="tolLabel"></output></label>
+    <input id="tolerance" type="range" min="0" max="100" value="28">
+    <label class="keep"><input type="checkbox" id="preserve" checked>Сохранить свет и тени</label>
+   </div>
+   <div id="shadeSettings" hidden>
+    <div class="shadePresets">
+     <button data-shade="soft">Мягкий</button><button data-shade="classic">Классический</button>
+     <button data-shade="joints">Только стыки</button><button data-shade="anime">Контрастный / Аниме</button>
+    </div>
+    <p id="presetExplanation"></p>
+    <label class="row" for="intensity">Сила эффекта<output id="intLabel"></output></label>
+    <input id="intensity" type="range" min="0" max="100" value="65">
+    <label class="keep" title="Оставить пиксели с яркостью ниже 15% без изменений"><input id="guardDark" type="checkbox" checked>Беречь тёмные тона до 15%</label>
+    <p>Тени сохраняются отдельным слоем. В PNG они объединятся со скином.</p>
+   </div>
+   <label for="area">Где применить</label>
+   <div class="select"><select id="area"><option value="all">Весь скин</option><option value="suit">Всё, кроме головы</option><option value="upper">Туловище и руки</option><option value="arms">Обе руки</option><option value="legs">Обе ноги</option></select><i data-i="chevron-down"></i></div>
+   <div class="select"><select id="adjustLayer" aria-label="Изменяемые слои"><option value="both">Оба слоя</option><option value="0">Основной слой</option><option value="1">Верхний слой</option></select><i data-i="chevron-down"></i></div>
+   <div id="changeCount" role="status"></div>
+  </div>
+ </div>
+ <div class="fitActions"><button id="removeEffect" hidden>Убрать тени</button><button data-close>Отмена</button><button class="primary" data-i="check" id="applyAdjust">Применить</button></div>
+</dialog>
+<dialog id="worldDialog" class="studio extraDialog" aria-labelledby="worldTitle">
+ <div class="row studioHead"><h2 id="worldTitle">Фон и освещение</h2><button data-close data-i="x" title="Закрыть"></button></div>
+ <div class="demoScene" id="worldSample">
+  <canvas class="panorama" id="worldPreview" hidden aria-hidden="true"></canvas>
+  <canvas id="worldAvatar" width="210" height="250" aria-label="Потяни, чтобы повернуть камеру"></canvas>
+ </div>
+ <div class="tabs" id="sceneTabs"><button id="blockTab" aria-pressed="true" data-i="box">Миры из блоков</button><button id="photoTab" aria-pressed="false" data-i="image">Панорамы</button></div>
+ <div id="worldTiles" class="blockMode">
+  <button><i class="demoScene"></i>Студия</button>
+  <button><img src="small_cave.webp" alt="">Пещера</button>
+  <button><img src="kloppenheim_06.webp" alt="">Поле</button>
+  <button><img src="sunset_forest.webp" alt="">Лес</button>
+  <button><img src="city.webp" alt="">Город</button>
+  <button><canvas></canvas>Поляна</button>
+  <button><canvas></canvas>Пещера</button>
+  <button><canvas></canvas>Закат</button>
+ </div>
+ <div class="row"><label class="keep"><input type="checkbox" id="gameLight">Игровая гамма</label><output id="gammaText" for="gamma"></output></div>
+ <input id="gamma" type="range" min="0" max="100" value="50" aria-label="Яркость сцены">
+ <p class="note">Потяни за модель для обзора на 360°. Освещение приблизительное и не меняет цвета в PNG.</p>
+ <details class="note"><summary>Авторы панорам</summary>
+ Фото <a href="https://polyhaven.com/a/small_cave">Small Cave</a>, <a href="https://polyhaven.com/a/kloppenheim_06">Kloppenheim 06</a> и <a href="https://polyhaven.com/a/sunset_forest">Sunset Forest</a> с <a href="https://polyhaven.com/license">Poly Haven (CC0)</a>. Для города модель <a href="https://sketchfab.com/models/94b24a60dc1b48248de50bf087c0f042">Littlest Tokyo</a> от Glen Fox (glenatron) размножена и повёрнута для кругового рендера. Лицензия <a href="https://creativecommons.org/licenses/by/4.0/">CC BY 4.0</a>.</details>
+ <div class="fitActions"><button data-close class="primary" data-i="check">Готово</button></div>
+</dialog>
+<dialog id="motionDialog" class="studio">
+ <div class="row studioHead"><h2>В движении</h2><button id="motionWorld" data-i="image">Фон</button><button data-close data-i="x" title="Закрыть"></button></div>
+ <div class="tabs" id="poses"><button>Покой</button><button>Ходьба</button><button>Бег</button><button>Красться</button></div>
+ <div class="demoScene"><canvas class="panorama" id="worldMotion" hidden aria-hidden="true"></canvas><canvas id="player" width="360" height="420" aria-label="Потяни, чтобы повернуть скин"></canvas></div>
+ <div class="playback"><button id="playback" data-i="pause" title="Пауза"></button><input id="timebar" type="range" min="0" max="1000" value="0" aria-label="Кадр движения"><div class="select"><select id="speed" aria-label="Скорость"><option value=".25">0,25×</option><option value=".5">0,5×</option><option value="1" selected>1×</option><option value="1.5">1,5×</option></select><i data-i="chevron-down"></i></div><button id="sideView" data-i="rotate-3d" title="Повернуть на 90°"></button></div>
+ <p class="small">Тяни мышью по модели, чтобы осмотреть её со всех сторон.</p>
+</dialog>
+<dialog id="library" class="studio">
+ <div class="row studioHead"><div class="tabs"><button id="galleryTab" data-i="images">Галерея</button><button id="historyTab" data-i="history">История</button></div><button data-close data-i="x" title="Закрыть"></button></div>
+ <div id="libraryIntro"></div>
+ <div id="libraryBar"></div>
+ <div id="cards"></div>
+ <div id="libStatus" role="status"></div>
+</dialog>
+<dialog id="dialog"><form method="dialog"><button data-i="x" title="Закрыть"></button></form><div id="content"></div></dialog>
+<dialog id="exportDialog" aria-labelledby="exportTitle">
+ <div class="row"><h2 id="exportTitle">Скачать скин</h2><button id="exportClose" data-i="x" title="Закрыть"></button></div>
+ <div class="exportViews">
+  <figure><canvas id="exportFront" width="160" height="164" aria-label="Скин спереди"></canvas><figcaption>Спереди</figcaption></figure>
+  <figure><canvas id="exportBack" width="160" height="164" aria-label="Скин сзади"></canvas><figcaption>Сзади</figcaption></figure>
+ </div>
+ <div class="row exportInfo"><span>PNG · 64 × 64</span><span id="exportModel"></span></div>
+ <p id="exportHidden" hidden>В PNG войдут оба слоя и все части, даже скрытые в редакторе.</p>
+ <p id="exportWarning" hidden>На основном слое есть прозрачные пиксели. В игре они могут стать чёрными.</p>
+ <form id="exportForm">
+  <label for="filename">Имя файла</label>
+  <div class="filenameBox"><input id="filename" autocomplete="off" spellcheck="false" aria-describedby="filenameNote" enterkeyhint="done"><span>.png</span></div>
+  <div id="filenameNote" role="status" hidden></div>
+  <div class="exportActions"><button type="button" id="cancelExport">Отмена</button><button type="submit" class="primary" data-i="download" id="downloadPng">Скачать PNG</button></div>
+ </form>
+</dialog>
+<dialog id="fitting" aria-labelledby="fitTitle">
+ <div class="row"><h2 id="fitTitle">Перенос тела</h2><button id="fitClose" data-i="x" title="Закрыть без изменений"></button></div>
+ <div class="fitGrid">
+  <div class="fitPreview">
+   <div class="float" id="compare"><button id="original" aria-pressed="false">До</button><button id="result" aria-pressed="true">После</button></div>
+   <canvas id="tryOn" aria-label="Примерка на текущем скине"></canvas>
+   <button id="turnAround" data-i="rotate-3d" title="Повернуть на 180°">Повернуть</button>
+  </div>
+  <div class="fitOptions">
+   <button class="outline" id="pickSuit" data-i="folder-open">Выбрать второй PNG</button>
+   <input type="file" id="suitFile" accept="image/png" hidden>
+   <div id="fitSource">
+    <span id="suitName">Перетащи сюда PNG 64 × 64 или 64 × 32</span>
+    <div class="suitChoices"><button id="demoSuit">Примерить образец</button><button id="nickSuit" data-i="user-round">По нику</button><button id="searchSuit" title="Поиск скинов">Поиск</button><button id="gallerySuit" data-i="images">Из галереи</button></div>
+   </div>
+   <div id="fitWarning" role="alert" hidden></div>
+   <div id="fitModel" hidden>
+    <label for="donorType">Руки на втором скине</label>
+    <div class="select"><select id="donorType"><option value="slim">Узкие</option><option value="wide">Широкие</option></select><i data-i="chevron-down"></i></div>
+   </div>
+   <h3>Что перенести</h3>
+   <div id="fitPresets"><button>Костюм</button><button>Верх</button><button>Низ</button></div>
+   <div id="fitParts"></div>
+   <label class="keep"><input type="checkbox" id="keepHands">Оставить свои кисти рук</label>
+   <div class="select"><select id="suitLayer" aria-label="Какие слои переносить">
+    <option value="both">Оба слоя</option><option value="1">Только верхний слой</option><option value="0">Только основной слой</option>
+   </select><i data-i="chevron-down"></i></div>
+   <div id="fitNote" aria-live="polite"></div>
+  </div>
+ </div>
+ <div class="fitActions"><button id="fitCancel">Отмена</button><button id="applySuit" class="primary" data-i="check" disabled>Перенести</button></div>
+</dialog>
+<script src="language.js"></script><script src="icons.js"></script><script src="model.js"></script><script src="library.js"></script><script src="editor.js"></script><script src="transfer.js"></script><script src="guide.js"></script><script src="motion.js"></script><script src="reference.js"></script><script src="adjust.js"></script><script src="extras.js"></script><script src="patches.js"></script><script src="blocks.js"></script><script src="worlds.js"></script>
+<script src="settings.js"></script><script src="catalog.js"></script>
+</body></html>
