@@ -114,5 +114,5 @@ action('applySuit',()=>{
  if(!proposed||$('applySuit').disabled)return;
  begin();data=proposed;commit();fitting.close();
  reveal();layers=[true,true];showLayers();mode(false);
- message(tr('Готово! Отменить перенос — Ctrl + Z'));
+ message(tr(view.touch?'Готово · Отмена стрелкой вверху слева':'Готово! Отменить перенос — Ctrl + Z'));
 });

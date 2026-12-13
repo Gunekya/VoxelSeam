@@ -11,10 +11,16 @@ function adjustWorld(){
  updateWorlds();
 }
 function chooseWorld(id){
+ const img=worldTiles[id].querySelector('img');
+ // Browsers isolate images opened directly from the source directory.
+ if(img&&location.protocol==='file:'&&img.src.startsWith('file:')){
+  $('worldFileHint').hidden=false;
+  return;
+ }
+ $('worldFileHint').hidden=true;
  environment=id;worldTexture=null;
  worldTiles.forEach((b,k)=>press(b,k===id));
  $('stage').classList.toggle('scenic',!!id);
- const img=worldTiles[id].querySelector('img');
  if(img?.naturalWidth){
   const cv=element('canvas'),g=cv.getContext('2d');
   cv.width=img.naturalWidth;cv.height=img.naturalHeight;g.drawImage(img,0,0);

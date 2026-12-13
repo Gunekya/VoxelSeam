@@ -165,16 +165,44 @@ function tips(){
 action('flat',()=>mode(true));action('three',()=>mode(false));
 action('grid',()=>{press($('grid'),view.grid=!view.grid);draw()});
 action('focus',()=>{let on=document.body.classList.toggle('focus');$('focus').innerHTML=icon(on?'minimize':'maximize');$('focus').title=on?tr('Вернуть панели'):tr('Скрыть панели')});
-const toolDefs=[['pencil','Карандаш','B','Рисовать выбранным цветом'],['eraser','Ластик','E','Стирать пиксели'],['paint-bucket','Заливка','F','Залить смежные пиксели на одной грани'],['pipette','Пипетка','I','Взять цвет со скина · Ctrl + ЛКМ'],['sun-medium','Свет и тень','D','Осветлить, с Shift — затемнить'],['hand','Перемещение','H','Перетащить скин по холсту']];
+const toolDefs=[['pencil','Карандаш','B','Рисовать выбранным цветом'],['eraser','Ластик','E','Стирать пиксели'],['paint-bucket','Заливка','F','Залить область одного цвета или всю сторону'],['pipette','Пипетка','I','Взять цвет со скина · Ctrl + ЛКМ'],['sun-medium','Свет и тень','D','Выбери свет или тень. Shift затемняет'],['hand','Перемещение','H','Перетащить скин по холсту']];
 $('focus').title='Скрыть панели';
+const brushModes=$('brushModes'),fileControls=$('name').parentElement;
+const narrowEditor=matchMedia('(max-width:910px)');
+function placeControls(){
+ if(narrowEditor.matches){
+  $('mobileHelp').before(brushModes);
+  $('left').prepend(fileControls);
+ }else{
+  document.querySelector('.settings').prepend(brushModes);
+  $('saved').before(fileControls);
+ }
+ closePanels();
+}
+narrowEditor.addEventListener('change',placeControls);
+placeControls();
+let darkBrush=false,fillFace=false;
+function setBrushMode(shade,second){
+ if(shade)darkBrush=second;else fillFace=second;
+ press($(shade?'lightBrush':'fillColor'),!second);
+ press($(shade?'darkBrush':'fillFace'),second);
+ closePanels();draw();
+}
+action('lightBrush',()=>setBrushMode(true,false));
+action('darkBrush',()=>setBrushMode(true,true));
+action('fillColor',()=>setBrushMode(false,false));
+action('fillFace',()=>setBrushMode(false,true));
 function choose(t){
  if(t===3&&tool!==3)prevTool=tool===2?2:0;
+ brushModes.hidden=t!==2&&t!==4;
+ $('lightBrush').hidden=$('darkBrush').hidden=t!==4;
+ $('fillColor').hidden=$('fillFace').hidden=t!==2;
  tool=t;[...$('tools').children].forEach((el,i)=>press(el,i===t));
  hover=-1;draw();closePanels();
 }
 toolDefs.forEach(([i,title,key,hint],t)=>{
  let b=document.createElement('button');b.innerHTML=icon(i)+title+'<kbd>'+key+'</kbd>';b.title=hint+' ('+key+')';
- b.onclick=()=>{choose(t);if(t===4)message(tr('Рисуй для света, удерживай Shift для тени'))};$('tools').append(b);
+ b.onclick=()=>choose(t);$('tools').append(b);
 });
 action('pick',()=>choose(3));
 $('size').oninput=e=>{
@@ -187,7 +215,13 @@ action('seam',()=>{
  message(wrapBrush?tr('Веди кисть за край грани · Работает в 2D и 3D'):tr('Обычная кисть'));
 });
 function canWrap(){return wrapBrush&&(tool===0||tool===1||tool===4)}
+function facePixels(index){
+ const {face}=layout.map[index],pixels=[];
+ for(let y=0;y<face.height;y++)for(let x=0;x<face.width;x++)pixels.push(face.at(x,y));
+ return pixels;
+}
 function brush(index){
+ if(tool===2&&fillFace)return facePixels(index);
  let {face:f,i,j}=layout.map[index],out=[];
  let n=tool===2||tool===3?1:size,start=-Math.floor((n-1)/2);
  const fold=canWrap();
@@ -213,12 +247,12 @@ function flood(index){
 }
 function dab(idx,dark){
  if(idx<0)return;
- let list=tool===2?flood(idx):brush(idx);
+ let list=tool===2&&!fillFace?flood(idx):brush(idx);
  if(mirror)list.push(...list.map(i=>reflect(i,layout)));
  for(let i of list){
   if(moving.seen.has(i))continue;
   moving.seen.add(i);
-  data[i]=tool===1?null:tool===4?tint(data[i],dark?-18:18):color;
+  data[i]=tool===1?null:tool===4?tint(data[i],dark||darkBrush?-18:18):color;
  }
  draw();
 }
@@ -350,9 +384,14 @@ function release(e){
   firstTouch=null;
  }
  if(!moving||e.pointerId!==moving.id)return;
- if(moving.kind==='paint')commit();
+ if(moving.kind==='paint'){
+  if(tool===4&&![...moving.seen].some(i=>data[i])){
+   message(tr(layer===1?'Здесь прозрачно. Выбери основной слой в панели цвета.':'На прозрачном пикселе нет цвета для изменения.'));
+  }
+  commit();
+ }
  $('strokeFace').hidden=true;
- moving=null;hover=view.flat?pixel(e.offsetX,e.offsetY):-1;canvas.style.cursor='grab';draw();
+ moving=null;hover=view.flat&&(tool!==2||!fillFace)?pixel(e.offsetX,e.offsetY):-1;canvas.style.cursor='grab';draw();
 }
 canvas.onpointerup=canvas.onpointercancel=canvas.onlostpointercapture=release;
 canvas.onpointerleave=e=>{

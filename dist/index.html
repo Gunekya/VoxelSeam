@@ -33,6 +33,12 @@
 <aside id="left">
 <section><h2>Инструменты</h2><div id="tools"></div><button id="patchBtn" data-i="squares-unite">Мои нашивки</button></section>
 <section class="settings">
+<div id="brushModes" role="group" aria-label="Режим инструмента" hidden>
+ <button id="lightBrush" data-i="sun-medium" aria-pressed="true" title="Осветлить пиксели">Свет</button>
+ <button id="darkBrush" aria-pressed="false" title="Затемнить пиксели"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linejoin="round" aria-hidden="true"><path d="M20.7 14.2A9 9 0 0 1 9.8 3.3a9 9 0 1 0 10.9 10.9Z"/></svg>Тень</button>
+ <button id="fillColor" data-i="paint-bucket" aria-pressed="true" title="Залить соседние пиксели одного цвета">Цвет</button>
+ <button id="fillFace" data-i="box" aria-pressed="false" title="Залить сторону целиком">Сторона</button>
+</div>
 <div class="row"><label for="size">Размер кисти</label><output id="sizeVal">1 px</output></div>
 <input type="range" min="1" max="8" value="1" id="size">
 <button id="mirror" data-i="flip-horizontal-2" aria-pressed="false" title="Рисовать сразу с обеих сторон (M)">Симметрия<i class="switch"></i></button>
@@ -101,9 +107,9 @@
 </aside>
 </main>
 <nav>
-<button id="mobileTools" data-i="pencil">Инструменты</button>
+<button id="mobileTools" data-i="pencil" aria-label="Инструменты">Инструменты</button>
 <button id="mobileHelp" data-i="circle-help" title="Справка"></button>
-<button id="mobileColor">Цвет и слои</button>
+<button id="mobileColor" aria-label="Цвет и слои">Цвет и слои</button>
 </nav>
 <div id="refWindow" hidden role="region" aria-label="Референс">
  <div id="refHandle"><i data-i="grip-horizontal"></i>Референс<button data-i="minus" id="hideRef" title="Скрыть референс"></button></div>
@@ -275,6 +281,7 @@
   <button><canvas></canvas>Пещера</button>
   <button><canvas></canvas>Закат</button>
  </div>
+ <p class="note" role="status" id="worldFileHint" hidden>Открой VoxelSeam.html, чтобы использовать панорамы без сервера.</p>
  <div class="row"><label class="keep"><input type="checkbox" id="gameLight">Игровая гамма</label><output id="gammaText" for="gamma"></output></div>
  <input id="gamma" type="range" min="0" max="100" value="50" aria-label="Яркость сцены">
  <p class="note">Потяни за модель для обзора на 360°. Освещение приблизительное и не меняет цвета в PNG.</p>
@@ -287,7 +294,7 @@
  <div class="tabs" id="poses"><button>Покой</button><button>Ходьба</button><button>Бег</button><button>Красться</button></div>
  <div class="demoScene"><canvas class="panorama" id="worldMotion" hidden aria-hidden="true"></canvas><canvas id="player" width="360" height="420" aria-label="Потяни, чтобы повернуть скин"></canvas></div>
  <div class="playback"><button id="playback" data-i="pause" title="Пауза"></button><input id="timebar" type="range" min="0" max="1000" value="0" aria-label="Кадр движения"><div class="select"><select id="speed" aria-label="Скорость"><option value=".25">0,25×</option><option value=".5">0,5×</option><option value="1" selected>1×</option><option value="1.5">1,5×</option></select><i data-i="chevron-down"></i></div><button id="sideView" data-i="rotate-3d" title="Повернуть на 90°"></button></div>
- <p class="small">Тяни мышью по модели, чтобы осмотреть её со всех сторон.</p>
+ <p class="small">Потяни за модель, чтобы осмотреть её со всех сторон.</p>
 </dialog>
 <dialog id="library" class="studio">
  <div class="row studioHead"><div class="tabs"><button id="galleryTab" data-i="images">Галерея</button><button id="historyTab" data-i="history">История</button></div><button data-close data-i="x" title="Закрыть"></button></div>

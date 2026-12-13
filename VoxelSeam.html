@@ -276,9 +276,7 @@ header{gap:10px;padding:0 12px;height:58px}.brand{font-size:21px;padding:0}.bran
 #adjustTools svg{width:17px}
 .suitChoices{justify-content:center;flex-wrap:wrap}
 .suitChoices button,#demoSuit{margin:0 auto;color:var(--accent-text,#c3aaff);height:32px}
-#quickBack{position:absolute;background:var(--accent-soft,#302747);color:#e0d3ff;border:1px solid var(--accent-border,#8066bf);padding:0 12px;bottom:16px;left:12px;box-shadow:0 4px 12px #1116;z-index:1}
-#quickBack:not([hidden])~#toast{bottom:94px}
-#stage:has(#quickBack:not([hidden])) #tips{visibility:hidden}
+#quickBack{position:absolute;background:var(--accent-soft,#302747);color:#e0d3ff;border:1px solid var(--accent-border,#8066bf);padding:0 12px;box-shadow:0 4px 12px #1116;z-index:1}
 .studio{padding:22px;width:min(760px,96vw);max-height:94dvh;overscroll-behavior:contain}
 .studioHead{margin-bottom:18px}
 .studioHead h2{margin:0}
@@ -354,7 +352,7 @@ header{gap:10px;padding:0 12px;height:58px}.brand{font-size:21px;padding:0}.bran
  header{gap:4px;padding:0 6px}.libraryActions button{padding:0 2px}.libraryActions span,.brand:after{display:none}
  .brand{font-size:0;gap:0}.actions button{padding:0 6px}
  .modes #motion svg{display:block}
- #quickBack{bottom:3px;height:30px;font-size:13px}
+ #quickBack{font-size:13px}
  .studio{padding:14px}.studioHead .tabs button,.tabs button{padding:0 8px;font-size:14px;gap:5px}
  .studioHead{margin-bottom:12px}.studioHead .tabs svg{display:none}
  #cards{grid-template-columns:repeat(2,minmax(0,1fr));gap:8px}
@@ -656,6 +654,46 @@ body.focus #installBar{display:none}
  .split #canvas{top:54px;height:calc(100% - 108px)}
  .split #guide{top:54px}
 }
+
+/* Contextual controls stay reachable when the tools drawer closes. */
+#brushModes{display:flex;align-items:center;gap:3px;padding:3px;background:var(--bg);border:1px solid var(--line);border-radius:11px}
+#brushModes button{flex:1;min-width:0;gap:5px;height:36px;font-size:13px;padding:0 6px}
+#brushModes svg{width:17px;height:17px}
+.settings #brushModes{margin:0 -6px 12px}
+#left>.file{display:flex;flex:none;padding:6px var(--pad);border-bottom:1px solid var(--line)}
+#left #name{max-width:none;flex:1;height:40px}
+nav #brushModes{flex:1;max-width:230px;margin:0 4px}
+nav #brushModes button{height:38px}
+@media(max-width:620px){
+ nav:has(#brushModes:not([hidden])) :is(#mobileTools,#mobileColor){font-size:0;gap:0;min-width:42px}
+}
+@media(max-width:355px){
+ nav #brushModes button{padding:0 3px}
+ nav #brushModes svg{display:none}
+}
+
+/* Reserve a row for checkpoint recovery rather than overlapping the zoom buttons. */
+#stage:has(#quickBack:not([hidden])) #tips{display:none}
+#stage:has(#quickBack:not([hidden])) .foot{bottom:42px}
+#stage.split:has(#quickBack:not([hidden])){--bottom:98px}
+#quickBack{height:34px;bottom:4px;left:50%;transform:translateX(-50%);white-space:nowrap}
+#quickBack:not([hidden])~#toast{bottom:102px}
+@media(min-width:560px) and (max-width:910px) and (max-height:500px){
+ #stage:not(.split):has(#quickBack:not([hidden])) .foot{bottom:0}
+ #stage:not(.split) #quickBack{left:7px;transform:none}
+ #stage.split:has(#quickBack:not([hidden])){--bottom:54px}
+ #stage.split:has(#quickBack:not([hidden])) .foot{bottom:3px;left:auto;right:9px;width:auto}
+ #stage.split #quickBack{left:9px;bottom:9px;transform:none}
+}
+@container (max-height:320px) and (min-width:540px){
+ #guide,#guide.noHints{grid-template-columns:1fr 1fr;grid-template-rows:auto minmax(0,1fr);top:54px;gap:3px}
+ #guide button{font-size:11px;gap:0;min-width:0}
+ #guide button svg{display:none}
+ #guide #follow{grid-column:2;grid-row:1}
+ #guide #miniBox{grid-column:1;grid-row:2}
+ #guide.noHints #miniBox{grid-column:1/3}
+ #guide #where,#guide #zone{font-size:11px;overflow-wrap:anywhere}
+}
 </style>
 </head>
 <body>
@@ -685,6 +723,12 @@ body.focus #installBar{display:none}
 <aside id="left">
 <section><h2>Инструменты</h2><div id="tools"></div><button id="patchBtn" data-i="squares-unite">Мои нашивки</button></section>
 <section class="settings">
+<div id="brushModes" role="group" aria-label="Режим инструмента" hidden>
+ <button id="lightBrush" data-i="sun-medium" aria-pressed="true" title="Осветлить пиксели">Свет</button>
+ <button id="darkBrush" aria-pressed="false" title="Затемнить пиксели"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linejoin="round" aria-hidden="true"><path d="M20.7 14.2A9 9 0 0 1 9.8 3.3a9 9 0 1 0 10.9 10.9Z"/></svg>Тень</button>
+ <button id="fillColor" data-i="paint-bucket" aria-pressed="true" title="Залить соседние пиксели одного цвета">Цвет</button>
+ <button id="fillFace" data-i="box" aria-pressed="false" title="Залить сторону целиком">Сторона</button>
+</div>
 <div class="row"><label for="size">Размер кисти</label><output id="sizeVal">1 px</output></div>
 <input type="range" min="1" max="8" value="1" id="size">
 <button id="mirror" data-i="flip-horizontal-2" aria-pressed="false" title="Рисовать сразу с обеих сторон (M)">Симметрия<i class="switch"></i></button>
@@ -753,9 +797,9 @@ body.focus #installBar{display:none}
 </aside>
 </main>
 <nav>
-<button id="mobileTools" data-i="pencil">Инструменты</button>
+<button id="mobileTools" data-i="pencil" aria-label="Инструменты">Инструменты</button>
 <button id="mobileHelp" data-i="circle-help" title="Справка"></button>
-<button id="mobileColor">Цвет и слои</button>
+<button id="mobileColor" aria-label="Цвет и слои">Цвет и слои</button>
 </nav>
 <div id="refWindow" hidden role="region" aria-label="Референс">
  <div id="refHandle"><i data-i="grip-horizontal"></i>Референс<button data-i="minus" id="hideRef" title="Скрыть референс"></button></div>
@@ -927,6 +971,7 @@ body.focus #installBar{display:none}
   <button><canvas></canvas>Пещера</button>
   <button><canvas></canvas>Закат</button>
  </div>
+ <p class="note" role="status" id="worldFileHint" hidden>Открой VoxelSeam.html, чтобы использовать панорамы без сервера.</p>
  <div class="row"><label class="keep"><input type="checkbox" id="gameLight">Игровая гамма</label><output id="gammaText" for="gamma"></output></div>
  <input id="gamma" type="range" min="0" max="100" value="50" aria-label="Яркость сцены">
  <p class="note">Потяни за модель для обзора на 360°. Освещение приблизительное и не меняет цвета в PNG.</p>
@@ -939,7 +984,7 @@ body.focus #installBar{display:none}
  <div class="tabs" id="poses"><button>Покой</button><button>Ходьба</button><button>Бег</button><button>Красться</button></div>
  <div class="demoScene"><canvas class="panorama" id="worldMotion" hidden aria-hidden="true"></canvas><canvas id="player" width="360" height="420" aria-label="Потяни, чтобы повернуть скин"></canvas></div>
  <div class="playback"><button id="playback" data-i="pause" title="Пауза"></button><input id="timebar" type="range" min="0" max="1000" value="0" aria-label="Кадр движения"><div class="select"><select id="speed" aria-label="Скорость"><option value=".25">0,25×</option><option value=".5">0,5×</option><option value="1" selected>1×</option><option value="1.5">1,5×</option></select><i data-i="chevron-down"></i></div><button id="sideView" data-i="rotate-3d" title="Повернуть на 90°"></button></div>
- <p class="small">Тяни мышью по модели, чтобы осмотреть её со всех сторон.</p>
+ <p class="small">Потяни за модель, чтобы осмотреть её со всех сторон.</p>
 </dialog>
 <dialog id="library" class="studio">
  <div class="row studioHead"><div class="tabs"><button id="galleryTab" data-i="images">Галерея</button><button id="historyTab" data-i="history">История</button></div><button data-close data-i="x" title="Закрыть"></button></div>
@@ -1196,7 +1241,7 @@ const englishLabels={
  "Кадр движения": "Animation frame",
  "Скорость": "Speed",
  "Повернуть на 90°": "Rotate 90°",
- "Тяни мышью по модели, чтобы осмотреть её со всех сторон.": "Drag the model to view it from all sides.",
+ "Потяни за модель, чтобы осмотреть её со всех сторон.": "Drag the model to view it from all sides.",
  "Скачать скин": "Download skin",
  "Скин спереди": "Front of skin",
  "Спереди": "Front",
@@ -1250,14 +1295,23 @@ const englishLabels={
  "Ластик": "Eraser",
  "Стирать пиксели": "Erase pixels",
  "Заливка": "Fill",
- "Залить смежные пиксели на одной грани": "Fill connected pixels on one face",
+ "Залить область одного цвета или всю сторону": "Fill connected pixels or a whole face",
+ "Режим инструмента": "Tool mode",
+ "Осветлить пиксели": "Lighten pixels",
+ "Затемнить пиксели": "Darken pixels",
+ "Свет": "Light",
+ "Тень": "Shade",
+ "Залить соседние пиксели одного цвета": "Fill connected pixels of one color",
+ "Залить сторону целиком": "Fill the entire face",
+ "Сторона": "Face",
+ "Здесь прозрачно. Выбери основной слой в панели цвета.": "This area is transparent. Select the base layer in the color panel.",
+ "На прозрачном пикселе нет цвета для изменения.": "Transparent pixels have no color to adjust.",
  "Пипетка": "Eyedropper",
  "Взять цвет со скина · Ctrl + ЛКМ": "Pick a skin color · Ctrl + click",
  "Свет и тень": "Light & shade",
- "Осветлить, с Shift — затемнить": "Lighten or hold Shift to darken",
+ "Выбери свет или тень. Shift затемняет": "Choose Light or Shade. Hold Shift to darken",
  "Перемещение": "Pan",
  "Перетащить скин по холсту": "Move the skin on the canvas",
- "Рисуй для света, удерживай Shift для тени": "Draw to lighten. Hold Shift to darken.",
  "Веди кисть за край грани · Работает в 2D и 3D": "Drag past a face edge in 2D or 3D",
  "Обычная кисть": "Regular brush",
  "Здесь прозрачный пиксель": "This pixel is transparent",
@@ -1298,6 +1352,9 @@ const englishLabels={
  "Изменится пикселей: ": "Pixels affected · ",
  "Нет изменений": "No changes",
  "Показать после": "Show after",
+ "Готово · Отмена стрелкой вверху слева": "Done · Tap Undo at the top left",
+ "Отменить можно стрелкой вверху слева.": "Tap Undo at the top left to revert.",
+ "Открой VoxelSeam.html, чтобы использовать панорамы без сервера.": "Open VoxelSeam.html to use panoramas without a server.",
  "Готово · Ctrl + Z для отмены": "Done · Ctrl + Z to undo",
  "Примерить по нику": "Try on by username",
  "Примерить": "Try on",
@@ -1442,8 +1499,8 @@ const englishLabels={
 };
 function tr(value){return language==='en'&&Object.hasOwn(englishLabels,value)?englishLabels[value]:value}
 function helpText(){
- return language==='en'?"<h2>How to draw</h2><p><strong>Start with a skin.</strong> Drag in a PNG, open a player by username or choose a template under New. Use Search for online skins.</p><p><strong>My patches.</strong> Choose From skin and save an entire body part or draw a rectangle on one face. Exclude removes unwanted pixels. Open another skin and select the patch to try it on.</p><p><strong>Transfer outfit.</strong> Choose another skin by file, username or gallery. Outfit keeps your head. Keep my hands preserves the bottom two rows and the underside of each hand.</p><p><strong>Draw</strong> with the left button or a finger. Pinch with two fingers to zoom or drag with both to pan. Drag the background or use the right button to rotate. Scroll to zoom, hold Space and drag to pan. Use the cube for preset angles and R to reset.</p><p><strong>Wrap seams</strong> continues the pencil, eraser and shading brush onto the next face of the same part in 2D or 3D. Release to switch parts.</p><p><strong>Outer layer</strong> is for hair, clothing and accessories. Hide it to reach the base. Transparent base pixels can turn black in the game.</p><p><strong>2D layout</strong> selects a layer when you click its face. Hints show the part and face. Drag the preview to stop auto-rotation.</p><p><strong>Ctrl + click</strong> or Alt + click samples a color. Ctrl + right-click undoes a stroke. M toggles mirroring, G toggles the grid. Ctrl + Z undoes, Ctrl + Y redoes.</p><p><strong>Reference.</strong> Drop or paste an image with Ctrl + V. Drag the title to move it, the corner to resize it, and scroll to zoom. Ctrl + click samples a color.</p><p><strong>Replace color</strong> lets you select a color and similar shades. Shading adds an editable layer. Motion previews the skin in action. Scene adjusts the background and preview lighting.</p><p><strong>Gallery</strong> stores projects in this browser. Create checkpoints in History with Ctrl + Shift + S. Ctrl + S downloads a PNG including hidden parts.</p>":
- "<h2>Как рисовать?</h2><p><strong>Начни со скина.</strong> Перетащи PNG в окно или нажми «Открыть». В «Открыть» можно найти скин по нику Java Edition. «Поиск» показывает скины MineSkin, а шестерёнка меняет язык и цвет интерфейса. При создании скина выбери палитру или получи её из фото.</p><p><strong>Мои нашивки.</strong> Нажми «Из скина». В режиме «Часть целиком» можно сохранить, например, голову со всех сторон. Для небольшого рисунка выбери «Участок», укажи грань и обведи деталь на сетке. «Исключить» убирает фон из выделения. Сохрани, открой другой скин и нажми на нашивку для примерки. Вставку можно отменить.</p><p><strong>Перенос тела.</strong> Открой свой скин, нажми на футболку и выбери второй PNG, скин из галереи или найди игрока по нику. «Костюм» оставляет твою голову. «Оставить свои кисти рук» сохраняет два нижних ряда пикселей и нижнюю грань каждой руки.</p><p><strong>Рисуй на модели</strong> левой кнопкой или пальцем. Разведи два пальца для увеличения, сведи для уменьшения. Веди двумя пальцами вместе для сдвига. Для поворота тяни за фон или зажми правую кнопку. Колесо меняет масштаб, пробел с перетаскиванием сдвигает модель. Кубик у масштаба переключает ракурс. R возвращает вид.</p><p><strong>Через шов.</strong> Включи под «Симметрией» и веди карандаш, ластик или кисть «Свет и тень» за край грани. В 2D и 3D мазок продолжится по той же части тела. Чтобы начать на другой части, отпусти кнопку мыши.</p><p><strong>Верхний слой</strong> подходит для одежды, волос и деталей. Чтобы добраться до основы, скрой верхний слой значком глаза. Прозрачные участки основы в игре могут стать чёрными.</p><p><strong>Вид 2D</strong> показывает обе развёртки. Нажатие на грань выбирает её слой. «Подсказки» показывают часть тела, сторону и слой под курсором. Модель поворачивается к выбранной грани. Чтобы зафиксировать ракурс, потяни за модель или отключи «Автоповорот».</p><p><strong>Ctrl + ЛКМ</strong> или Alt + ЛКМ берёт цвет со скина. <strong>Ctrl + ПКМ</strong> отменяет последнее действие. <strong>Shift</strong> с инструментом «Свет и тень» затемняет. <strong>M</strong> включает симметрию, <strong>G</strong> — сетку. <strong>Ctrl + Z</strong> отменяет, <strong>Ctrl + Y</strong> повторяет.</p><p><strong>Референс.</strong> Перетащи фото в окно или вставь через Ctrl + V. Заголовок двигает окно, угол меняет размер, колесо приближает. Ctrl + ЛКМ на фото берёт цвет.</p><p><strong>Замена цвета.</strong> Нажми на участок модели, выбери новый цвет и настрой диапазон оттенков. «Тени» учитывают направление света и форму частей тела. «Движение» позволяет осмотреть скин на ходу.</p><p>Кнопка «Фон» рядом с масштабом меняет панораму и гамму для 3D и движения. На PNG это не влияет.</p><p>В галерее этого браузера хранятся твои проекты. В истории можно создать контрольную точку (Ctrl + Shift + S). Перед сменой скина нажми <strong>Ctrl + S</strong> или «Скачать PNG», задай имя и нажми Enter. В файл войдут оба слоя и все скрытые части.</p>";
+ return language==='en'?"<h2>How to draw</h2><p><strong>Start with a skin.</strong> Drag in a PNG, open a player by username or choose a template under New. Use Search for online skins.</p><p><strong>My patches.</strong> Choose From skin and save an entire body part or draw a rectangle on one face. Exclude removes unwanted pixels. Open another skin and select the patch to try it on.</p><p><strong>Transfer outfit.</strong> Choose another skin by file, username or gallery. Outfit keeps your head. Keep my hands preserves the bottom two rows and the underside of each hand.</p><p><strong>Draw</strong> with the left button or a finger. Pinch with two fingers to zoom or drag with both to pan. Drag the background or use the right button to rotate. Scroll to zoom, hold Space and drag to pan. Use the cube for preset angles and R to reset.</p><p><strong>Fill.</strong> Color fills matching connected pixels on one face. Face covers the entire face of the selected layer, including transparent pixels. Mirror also fills the opposite side.</p><p><strong>Light &amp; shade.</strong> Choose Light or Shade below the tools or in the bottom bar on a phone. Choose the base layer if the outer layer is empty. Shift also darkens.</p><p><strong>Wrap seams</strong> continues the pencil, eraser and shading brush onto the next face of the same part in 2D or 3D. Release to switch parts.</p><p><strong>Outer layer</strong> is for hair, clothing and accessories. Hide it to reach the base. Transparent base pixels can turn black in the game.</p><p><strong>2D layout</strong> selects a layer when you click its face. Hints show the part and face. Drag the preview to stop auto-rotation.</p><p><strong>Ctrl + click</strong> or Alt + click samples a color. Ctrl + right-click undoes a stroke. M toggles mirroring, G toggles the grid. Ctrl + Z undoes, Ctrl + Y redoes.</p><p><strong>Reference.</strong> Drop or paste an image with Ctrl + V. Drag the title to move it, the corner to resize it, and scroll to zoom. Ctrl + click samples a color.</p><p><strong>Replace color</strong> lets you select a color and similar shades. Shading adds an editable layer. Motion previews the skin in action. Scene adjusts the background and preview lighting.</p><p><strong>Gallery</strong> stores projects in this browser. Create checkpoints in History with Ctrl + Shift + S. Ctrl + S downloads a PNG including hidden parts.</p>":
+ "<h2>Как рисовать?</h2><p><strong>Начни со скина.</strong> Перетащи PNG в окно или нажми «Открыть». В «Открыть» можно найти скин по нику Java Edition. «Поиск» показывает скины MineSkin, а шестерёнка меняет язык и цвет интерфейса. При создании скина выбери палитру или получи её из фото.</p><p><strong>Мои нашивки.</strong> Нажми «Из скина». В режиме «Часть целиком» можно сохранить, например, голову со всех сторон. Для небольшого рисунка выбери «Участок», укажи грань и обведи деталь на сетке. «Исключить» убирает фон из выделения. Сохрани, открой другой скин и нажми на нашивку для примерки. Вставку можно отменить.</p><p><strong>Перенос тела.</strong> Открой свой скин, нажми на футболку и выбери второй PNG, скин из галереи или найди игрока по нику. «Костюм» оставляет твою голову. «Оставить свои кисти рук» сохраняет два нижних ряда пикселей и нижнюю грань каждой руки.</p><p><strong>Рисуй на модели</strong> левой кнопкой или пальцем. Разведи два пальца для увеличения, сведи для уменьшения. Веди двумя пальцами вместе для сдвига. Для поворота тяни за фон или зажми правую кнопку. Колесо меняет масштаб, пробел с перетаскиванием сдвигает модель. Кубик у масштаба переключает ракурс. R возвращает вид.</p><p><strong>Заливка.</strong> «Цвет» меняет соседние пиксели одного цвета в пределах грани. «Сторона» закрашивает всю грань выбранного слоя, включая прозрачные пиксели. Симметрия дублирует заливку.</p><p><strong>Свет и тень.</strong> Выбери «Свет» или «Тень» под инструментами, на телефоне — внизу экрана. Если верхний слой пуст, выбери основной в панели цвета.</p><p><strong>Через шов.</strong> Включи под «Симметрией» и веди карандаш, ластик или кисть «Свет и тень» за край грани. В 2D и 3D мазок продолжится по той же части тела. Чтобы начать на другой части, отпусти кнопку мыши.</p><p><strong>Верхний слой</strong> подходит для одежды, волос и деталей. Чтобы добраться до основы, скрой верхний слой значком глаза. Прозрачные участки основы в игре могут стать чёрными.</p><p><strong>Вид 2D</strong> показывает обе развёртки. Нажатие на грань выбирает её слой. «Подсказки» показывают часть тела, сторону и слой под курсором. Модель поворачивается к выбранной грани. Чтобы зафиксировать ракурс, потяни за модель или отключи «Автоповорот».</p><p><strong>Ctrl + ЛКМ</strong> или Alt + ЛКМ берёт цвет со скина. <strong>Ctrl + ПКМ</strong> отменяет последнее действие. <strong>Shift</strong> с инструментом «Свет и тень» затемняет. <strong>M</strong> включает симметрию, <strong>G</strong> — сетку. <strong>Ctrl + Z</strong> отменяет, <strong>Ctrl + Y</strong> повторяет.</p><p><strong>Референс.</strong> Перетащи фото в окно или вставь через Ctrl + V. Заголовок двигает окно, угол меняет размер, колесо приближает. Ctrl + ЛКМ на фото берёт цвет.</p><p><strong>Замена цвета.</strong> Нажми на участок модели, выбери новый цвет и настрой диапазон оттенков. «Тени» учитывают направление света и форму частей тела. «Движение» позволяет осмотреть скин на ходу.</p><p>Кнопка «Фон» рядом с масштабом меняет панораму и гамму для 3D и движения. На PNG это не влияет.</p><p>В галерее этого браузера хранятся твои проекты. В истории можно создать контрольную точку (Ctrl + Shift + S). Перед сменой скина нажми <strong>Ctrl + S</strong> или «Скачать PNG», задай имя и нажми Enter. В файл войдут оба слоя и все скрытые части.</p>";
 }
 const localized=[];
 function renderLanguage(){
@@ -2035,16 +2092,44 @@ function tips(){
 action('flat',()=>mode(true));action('three',()=>mode(false));
 action('grid',()=>{press($('grid'),view.grid=!view.grid);draw()});
 action('focus',()=>{let on=document.body.classList.toggle('focus');$('focus').innerHTML=icon(on?'minimize':'maximize');$('focus').title=on?tr('Вернуть панели'):tr('Скрыть панели')});
-const toolDefs=[['pencil','Карандаш','B','Рисовать выбранным цветом'],['eraser','Ластик','E','Стирать пиксели'],['paint-bucket','Заливка','F','Залить смежные пиксели на одной грани'],['pipette','Пипетка','I','Взять цвет со скина · Ctrl + ЛКМ'],['sun-medium','Свет и тень','D','Осветлить, с Shift — затемнить'],['hand','Перемещение','H','Перетащить скин по холсту']];
+const toolDefs=[['pencil','Карандаш','B','Рисовать выбранным цветом'],['eraser','Ластик','E','Стирать пиксели'],['paint-bucket','Заливка','F','Залить область одного цвета или всю сторону'],['pipette','Пипетка','I','Взять цвет со скина · Ctrl + ЛКМ'],['sun-medium','Свет и тень','D','Выбери свет или тень. Shift затемняет'],['hand','Перемещение','H','Перетащить скин по холсту']];
 $('focus').title='Скрыть панели';
+const brushModes=$('brushModes'),fileControls=$('name').parentElement;
+const narrowEditor=matchMedia('(max-width:910px)');
+function placeControls(){
+ if(narrowEditor.matches){
+  $('mobileHelp').before(brushModes);
+  $('left').prepend(fileControls);
+ }else{
+  document.querySelector('.settings').prepend(brushModes);
+  $('saved').before(fileControls);
+ }
+ closePanels();
+}
+narrowEditor.addEventListener('change',placeControls);
+placeControls();
+let darkBrush=false,fillFace=false;
+function setBrushMode(shade,second){
+ if(shade)darkBrush=second;else fillFace=second;
+ press($(shade?'lightBrush':'fillColor'),!second);
+ press($(shade?'darkBrush':'fillFace'),second);
+ closePanels();draw();
+}
+action('lightBrush',()=>setBrushMode(true,false));
+action('darkBrush',()=>setBrushMode(true,true));
+action('fillColor',()=>setBrushMode(false,false));
+action('fillFace',()=>setBrushMode(false,true));
 function choose(t){
  if(t===3&&tool!==3)prevTool=tool===2?2:0;
+ brushModes.hidden=t!==2&&t!==4;
+ $('lightBrush').hidden=$('darkBrush').hidden=t!==4;
+ $('fillColor').hidden=$('fillFace').hidden=t!==2;
  tool=t;[...$('tools').children].forEach((el,i)=>press(el,i===t));
  hover=-1;draw();closePanels();
 }
 toolDefs.forEach(([i,title,key,hint],t)=>{
  let b=document.createElement('button');b.innerHTML=icon(i)+title+'<kbd>'+key+'</kbd>';b.title=hint+' ('+key+')';
- b.onclick=()=>{choose(t);if(t===4)message(tr('Рисуй для света, удерживай Shift для тени'))};$('tools').append(b);
+ b.onclick=()=>choose(t);$('tools').append(b);
 });
 action('pick',()=>choose(3));
 $('size').oninput=e=>{
@@ -2057,7 +2142,13 @@ action('seam',()=>{
  message(wrapBrush?tr('Веди кисть за край грани · Работает в 2D и 3D'):tr('Обычная кисть'));
 });
 function canWrap(){return wrapBrush&&(tool===0||tool===1||tool===4)}
+function facePixels(index){
+ const {face}=layout.map[index],pixels=[];
+ for(let y=0;y<face.height;y++)for(let x=0;x<face.width;x++)pixels.push(face.at(x,y));
+ return pixels;
+}
 function brush(index){
+ if(tool===2&&fillFace)return facePixels(index);
  let {face:f,i,j}=layout.map[index],out=[];
  let n=tool===2||tool===3?1:size,start=-Math.floor((n-1)/2);
  const fold=canWrap();
@@ -2083,12 +2174,12 @@ function flood(index){
 }
 function dab(idx,dark){
  if(idx<0)return;
- let list=tool===2?flood(idx):brush(idx);
+ let list=tool===2&&!fillFace?flood(idx):brush(idx);
  if(mirror)list.push(...list.map(i=>reflect(i,layout)));
  for(let i of list){
   if(moving.seen.has(i))continue;
   moving.seen.add(i);
-  data[i]=tool===1?null:tool===4?tint(data[i],dark?-18:18):color;
+  data[i]=tool===1?null:tool===4?tint(data[i],dark||darkBrush?-18:18):color;
  }
  draw();
 }
@@ -2220,9 +2311,14 @@ function release(e){
   firstTouch=null;
  }
  if(!moving||e.pointerId!==moving.id)return;
- if(moving.kind==='paint')commit();
+ if(moving.kind==='paint'){
+  if(tool===4&&![...moving.seen].some(i=>data[i])){
+   message(tr(layer===1?'Здесь прозрачно. Выбери основной слой в панели цвета.':'На прозрачном пикселе нет цвета для изменения.'));
+  }
+  commit();
+ }
  $('strokeFace').hidden=true;
- moving=null;hover=view.flat?pixel(e.offsetX,e.offsetY):-1;canvas.style.cursor='grab';draw();
+ moving=null;hover=view.flat&&(tool!==2||!fillFace)?pixel(e.offsetX,e.offsetY):-1;canvas.style.cursor='grab';draw();
 }
 canvas.onpointerup=canvas.onpointercancel=canvas.onlostpointercapture=release;
 canvas.onpointerleave=e=>{
@@ -2592,7 +2688,7 @@ action('applySuit',()=>{
  if(!proposed||$('applySuit').disabled)return;
  begin();data=proposed;commit();fitting.close();
  reveal();layers=[true,true];showLayers();mode(false);
- message(tr('Готово! Отменить перенос — Ctrl + Z'));
+ message(tr(view.touch?'Готово · Отмена стрелкой вверху слева':'Готово! Отменить перенос — Ctrl + Z'));
 });
 </script><script>'use strict';
 const mini=$('mini'),miniCtx=mini.getContext('2d');
@@ -3037,7 +3133,7 @@ sample.onpointerup=e=>{
 };
 action('applyAdjust',()=>{
  if(!adjusted)return;
- begin();if(shadowMode)shadowEffect=effectOptions();else data=adjusted;commit();$('adjust').close();message(tr('Готово · Ctrl + Z для отмены'));
+ begin();if(shadowMode)shadowEffect=effectOptions();else data=adjusted;commit();$('adjust').close();message(tr(view.touch?'Готово · Отмена стрелкой вверху слева':'Готово · Ctrl + Z для отмены'));
 });
 </script><script>'use strict';
 // Only a nickname and a public profile ID leave the browser. Always confirm the result.
@@ -3349,7 +3445,7 @@ action('makeSkin',()=>{
    next=transferPixels(data,pixels,layout,[part],which,false);
    const changed=next.some((c,i)=>c!==data[i]);
    $('patchHint').textContent=tr('Выбранные слои этой части заменятся целиком, включая прозрачные пиксели. Остальной скин не изменится.');
-   info.textContent=!changed?tr('Эта часть уже совпадает.'):fit?tr('Ширина рукава подогнана под текущую модель.'):tr('Можно отменить через Ctrl + Z.');
+   info.textContent=!changed?tr('Эта часть уже совпадает.'):fit?tr('Ширина рукава подогнана под текущую модель.'):tr(view.touch?'Отменить можно стрелкой вверху слева.':'Можно отменить через Ctrl + Z.');
    $('confirmPatch').disabled=!changed;
   }
   $('confirmPatch').querySelector('span').textContent=patch?tr('Вставить'):tr('Сохранить');
@@ -3450,7 +3546,7 @@ action('makeSkin',()=>{
  action('rotatePatch',()=>transform(true));action('flipPatch',()=>transform(false));
  action('confirmPatch',()=>{
   if(patch){
-   begin();data=next;commit();if(whole)layers=[true,true];chooseLayer(face.layer);parts[face.part]=true;press($('parts').children[face.part],true);invalidate();dialog.close();message(tr('Нашивка добавлена · Ctrl + Z для отмены'));
+   begin();data=next;commit();if(whole)layers=[true,true];chooseLayer(face.layer);parts[face.part]=true;press($('parts').children[face.part],true);invalidate();dialog.close();message(tr(view.touch?'Готово · Отмена стрелкой вверху слева':'Нашивка добавлена · Ctrl + Z для отмены'));
   }else{
    const name=$('patchName').value.trim()||tr(partNames[face.part])+(whole?'':' · '+tr(sideNames[face.side]));
    try{localStorage.setItem(prefix+uid(),JSON.stringify({...output,name}))}
@@ -3634,10 +3730,16 @@ function adjustWorld(){
  updateWorlds();
 }
 function chooseWorld(id){
+ const img=worldTiles[id].querySelector('img');
+ // Browsers isolate images opened directly from the source directory.
+ if(img&&location.protocol==='file:'&&img.src.startsWith('file:')){
+  $('worldFileHint').hidden=false;
+  return;
+ }
+ $('worldFileHint').hidden=true;
  environment=id;worldTexture=null;
  worldTiles.forEach((b,k)=>press(b,k===id));
  $('stage').classList.toggle('scenic',!!id);
- const img=worldTiles[id].querySelector('img');
  if(img?.naturalWidth){
   const cv=element('canvas'),g=cv.getContext('2d');
   cv.width=img.naturalWidth;cv.height=img.naturalHeight;g.drawImage(img,0,0);

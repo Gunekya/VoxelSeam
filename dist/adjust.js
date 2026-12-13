@@ -185,5 +185,5 @@ sample.onpointerup=e=>{
 };
 action('applyAdjust',()=>{
  if(!adjusted)return;
- begin();if(shadowMode)shadowEffect=effectOptions();else data=adjusted;commit();$('adjust').close();message(tr('Готово · Ctrl + Z для отмены'));
+ begin();if(shadowMode)shadowEffect=effectOptions();else data=adjusted;commit();$('adjust').close();message(tr(view.touch?'Готово · Отмена стрелкой вверху слева':'Готово · Ctrl + Z для отмены'));
 });

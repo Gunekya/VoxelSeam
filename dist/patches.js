@@ -94,7 +94,7 @@
    next=transferPixels(data,pixels,layout,[part],which,false);
    const changed=next.some((c,i)=>c!==data[i]);
    $('patchHint').textContent=tr('Выбранные слои этой части заменятся целиком, включая прозрачные пиксели. Остальной скин не изменится.');
-   info.textContent=!changed?tr('Эта часть уже совпадает.'):fit?tr('Ширина рукава подогнана под текущую модель.'):tr('Можно отменить через Ctrl + Z.');
+   info.textContent=!changed?tr('Эта часть уже совпадает.'):fit?tr('Ширина рукава подогнана под текущую модель.'):tr(view.touch?'Отменить можно стрелкой вверху слева.':'Можно отменить через Ctrl + Z.');
    $('confirmPatch').disabled=!changed;
   }
   $('confirmPatch').querySelector('span').textContent=patch?tr('Вставить'):tr('Сохранить');
@@ -195,7 +195,7 @@
  action('rotatePatch',()=>transform(true));action('flipPatch',()=>transform(false));
  action('confirmPatch',()=>{
   if(patch){
-   begin();data=next;commit();if(whole)layers=[true,true];chooseLayer(face.layer);parts[face.part]=true;press($('parts').children[face.part],true);invalidate();dialog.close();message(tr('Нашивка добавлена · Ctrl + Z для отмены'));
+   begin();data=next;commit();if(whole)layers=[true,true];chooseLayer(face.layer);parts[face.part]=true;press($('parts').children[face.part],true);invalidate();dialog.close();message(tr(view.touch?'Готово · Отмена стрелкой вверху слева':'Нашивка добавлена · Ctrl + Z для отмены'));
   }else{
    const name=$('patchName').value.trim()||tr(partNames[face.part])+(whole?'':' · '+tr(sideNames[face.side]));
    try{localStorage.setItem(prefix+uid(),JSON.stringify({...output,name}))}

@@ -33,10 +33,16 @@ Draw with one finger. Drag the background to rotate the model. Pinch to zoom or 
 
 ## Controls
 
+On a phone, open **Tools** and pick **Fill** or **Light & shade**. The mode buttons appear at the bottom of the screen. On a computer, they appear under the tools.
+
+- **Color** fills connected pixels of the same color on one face. **Face** fills that entire face on the selected layer, including transparent pixels. Mirror also applies the fill to the reflected area.
+- **Light** brightens painted pixels. **Shade** darkens them. For an empty outer layer, select **Base** in the color panel first.
+- Tap the name at the top of **Tools** to rename your skin on a phone.
+
 | Action | Shortcut |
 | --- | --- |
 | Pencil, eraser, fill, eyedropper | B, E, F, I |
-| Lighten or darken | D, then draw or hold Shift while drawing |
+| Lighten or darken | D, then choose Light or Shade. Hold Shift to darken temporarily |
 | Pick a color | Ctrl + click or Alt + click |
 | Rotate, pan, zoom | Right drag in 3D, Space + drag, scroll |
 | Mirror, grid, reset view | M, G, R |
@@ -95,6 +101,8 @@ VoxelSeam is an independent project. It is not affiliated with Mojang or Microso
 В браузере можно рисовать сразу. Для работы без интернета распакуй архив и открой **VoxelSeam.html**. В шестерёнке справа вверху можно сменить язык и цвет интерфейса. Для запуска из исходников см. [Development](#development).
 
 - **На телефоне** рисуй одним пальцем. Двумя пальцами можно сдвигать и масштабировать вид. Нажми «Установить VoxelSeam» вверху страницы. Откроется окно установки или инструкция для твоего устройства. Если ты скрыл кнопку крестиком, она останется в настройках.
+- **Заливка** → «Цвет» меняет соседние пиксели одного цвета. «Сторона» закрашивает всю выбранную грань текущего слоя, включая прозрачные пиксели.
+- **Свет и тень** → «Свет» осветляет, «Тень» затемняет. На телефоне переключатели находятся внизу экрана. Чтобы переименовать скин, нажми на имя вверху панели инструментов.
 - **Поиск** показывает общедоступные скины MineSkin. Попробуй «худи» или «кот». Переключатель **Только Slim** оставит загруженные модели с узкими руками. NameMC открывается отдельно, скачанный PNG можно перетащить в поиск.
 - **Мои нашивки** сохраняют выделенный узор или часть тела целиком. **Перенос тела** позволяет примерить чужой костюм на свой скин.
 - Включи **Через шов**, чтобы провести линию вокруг рукава. В **Движении** проверь, как выглядит скин при ходьбе или беге.
