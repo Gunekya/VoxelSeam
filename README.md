@@ -2,6 +2,8 @@
 
 **Draw a skin, try on an outfit, and check the seams while the model walks.** Skinlab is a browser-based pixel editor for Minecraft Java skins. It opens modern 64 × 64 and legacy 64 × 32 PNGs and exports a 64 × 64 PNG.
 
+> **Try Skinlab online:** [Open the web version](https://gunekya.github.io/Skinlab/) — no installation required.
+
 [Quick start](#quick-start) · [Controls](#controls) · [Development](#development)
 
 ![Skinlab showing a purple hoodie on a slim 3D model, drawing tools and a color palette](docs/skinlab.png)
