@@ -1,19 +1,44 @@
 'use strict';
-// Bump the version when releasing a changed shell. Never cache searches or user images.
+// build.mjs fingerprints local assets. Never cache searches or user images.
 const prefix='voxelseam-shell-';
-const cacheName=prefix+'1';
+const cacheName=prefix+'860329abe843e856';
 const base=self.registration.scope;
 const files=[
- 'index.html','manifest.webmanifest','logo.svg','icon-192.png','icon-512.png','maskable-512.png',
- 'style.css','manrope-cyrillic-wght-normal.woff2','manrope-latin-wght-normal.woff2',
- 'adjust.js','blocks.js','catalog.js','editor.js','extras.js','guide.js','icons.js','language.js',
- 'library.js','model.js','motion.js','patches.js','pwa.js','reference.js','settings.js','transfer.js','worlds.js',
- 'city.webp','kloppenheim_06.webp','small_cave.webp','sunset_forest.webp'
+ "adjust.js",
+ "blocks.js",
+ "catalog.js",
+ "city.webp",
+ "editor.js",
+ "extras.js",
+ "guide.js",
+ "icon-192.png",
+ "icon-512.png",
+ "icons.js",
+ "index.html",
+ "kloppenheim_06.webp",
+ "language.js",
+ "library.js",
+ "logo.svg",
+ "manifest.webmanifest",
+ "manrope-cyrillic-wght-normal.woff2",
+ "manrope-latin-wght-normal.woff2",
+ "maskable-512.png",
+ "model.js",
+ "motion.js",
+ "patches.js",
+ "pwa.js",
+ "reference.js",
+ "settings.js",
+ "small_cave.webp",
+ "style.css",
+ "sunset_forest.webp",
+ "transfer.js",
+ "worlds.js"
 ];
 const urls=new Set(files.map(name=>new URL(name,base).href));
 self.addEventListener('install',event=>{
  event.waitUntil(caches.open(cacheName).then(cache=>
-  cache.addAll([...urls].map(url=>new Request(url,{cache:'reload'})))));
+  cache.addAll([...urls].map(url=>new Request(url,{cache:'no-cache'})))));
 });
 self.addEventListener('activate',event=>{
  event.waitUntil((async()=>{

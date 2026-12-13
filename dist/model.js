@@ -148,12 +148,15 @@ function project(layout,W,H,view,visible){
  let co=Math.cos(yaw),si=Math.sin(yaw),cp=Math.cos(pitch),sp=Math.sin(pitch);
  const turn=([x,y,z])=>[(x*co+z*si)*scale,(y*cp+(z*co-x*si)*sp)*scale,(z*co-x*si)*cp-y*sp];
  const faceCoords=new Map();
- let planes=view.buffers||[0,1].map(()=>({uv:new Int16Array(W*H).fill(-1),grid:new Uint8Array(W*H),depth:new Float32Array(W*H).fill(-Infinity)}));
- if(view.pose){
-  view.buffers=planes;
-  for(const p of planes){p.uv.fill(-1);p.depth.fill(-Infinity)}
+ // Keep one set of depth and picking buffers per camera, even while rotating.
+ const count=W*H;
+ if(view.buffers?.[0].uv.length!==count){
+  view.buffers=[0,1].map(()=>({uv:new Int16Array(count),grid:new Uint8Array(count),depth:new Float32Array(count)}));
  }
- let lights=new Float32Array(4096);
+ const planes=view.buffers;
+ // Grid entries are only read where a face wrote a new UV this frame.
+ for(const p of planes){p.uv.fill(-1);p.depth.fill(-Infinity)}
+ const lights=view.lights??=new Float32Array(4096);
  let xmin=W,xmax=0,ymin=H,ymax=0;
  for(let f of layout.all){
   if(!visible[f.part])continue;

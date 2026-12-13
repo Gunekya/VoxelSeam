@@ -77,8 +77,20 @@ function render(){
 function paintModel(ctx,cache,data,view,layers,parts,layer=1,hilite=new Set()){
  const {width:W,height:H}=ctx.canvas;
  const {planes:[base,outer],lights,scale,cx,cy,xmin,xmax,ymin,ymax}=cache;
- const im=ctx.createImageData(W,H),pix=im.data;
- const colors=view.colors||data.map(rgba);
+ // Reuse the canvas-sized pixel buffer and parse only changed texture colors.
+ if(view.frameImage?.width!==W||view.frameImage.height!==H)view.frameImage=ctx.createImageData(W,H);
+ const im=view.frameImage,pix=im.data;
+ pix.fill(0);
+ let colors=view.colors;
+ if(!colors){
+  const prev=view.lastPixels??=[];
+  colors=view.rgbaPixels??=[];
+  for(let i=0;i<data.length;i++){
+   if(prev[i]!==data[i]||!colors[i]){
+    prev[i]=data[i];colors[i]=rgba(data[i]);
+   }
+  }
+ }
  const grid=view.grid&&scale>4;
  const lut=!view.flat&&view.lightTable;
  for(let y=ymin;y<ymax;y++)for(let x=xmin;x<xmax;x++){

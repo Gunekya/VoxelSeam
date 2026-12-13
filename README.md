@@ -4,11 +4,13 @@
 
 [Quick start](#quick-start) · [Controls](#controls) · [Development](#development) · [По-русски](#по-русски)
 
+[Open the editor](https://gunekya.github.io/VoxelSeam/) · [Download the portable ZIP](https://github.com/Gunekya/VoxelSeam/releases/latest/download/VoxelSeam.zip)
+
 ## Попробовать онлайн
 
-> **[Открыть VoxelSeam в браузере](https://gunekya.github.io/Skinlab/)**
+> **[Открыть VoxelSeam в браузере](https://gunekya.github.io/VoxelSeam/)**
 >
-> Сайт доступен на русском и английском, работает прямо в браузере и не требует установки. Можно рисовать скины, примерять модели в движении и проверить seams 2D/3D.
+> Сайт доступен на русском и английском, работает прямо в браузере и не требует установки. Можно рисовать скины, примерять модели в движении и проверять стыки текстур в 2D и 3D.
 
 ![VoxelSeam showing a purple hoodie on a slim 3D model, drawing tools and a color palette](docs/voxelseam.png)
 
@@ -75,7 +77,7 @@ Open [localhost:8080](http://127.0.0.1:8080/). To rebuild the standalone HTML wi
 node build.mjs
 ```
 
-For GitHub Pages, publish the contents of `dist/` at `https://gunekya.github.io/VoxelSeam/`. The installation prompt and service worker only start on that URL or its `index.html`. When publishing changes, increment the cache version in `dist/sw.js` and update its file list if assets change. Close old editor tabs to let a waiting worker activate.
+For GitHub Pages, publish the contents of `dist/` at `https://gunekya.github.io/VoxelSeam/`. The installation prompt and service worker only start on that URL or its `index.html`. Before pushing changes, run `node build.mjs` and commit the generated `VoxelSeam.html` and `dist/sw.js`. The build updates the offline asset list and cache version from the file contents. Close old editor tabs to let a waiting worker activate.
 
 - `dist/model.js` and `dist/editor.js` handle face coordinates, projection and drawing.
 - `dist/library.js`, `dist/patches.js` and `dist/transfer.js` handle local projects and reusable artwork.

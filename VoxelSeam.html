@@ -1597,12 +1597,15 @@ function project(layout,W,H,view,visible){
  let co=Math.cos(yaw),si=Math.sin(yaw),cp=Math.cos(pitch),sp=Math.sin(pitch);
  const turn=([x,y,z])=>[(x*co+z*si)*scale,(y*cp+(z*co-x*si)*sp)*scale,(z*co-x*si)*cp-y*sp];
  const faceCoords=new Map();
- let planes=view.buffers||[0,1].map(()=>({uv:new Int16Array(W*H).fill(-1),grid:new Uint8Array(W*H),depth:new Float32Array(W*H).fill(-Infinity)}));
- if(view.pose){
-  view.buffers=planes;
-  for(const p of planes){p.uv.fill(-1);p.depth.fill(-Infinity)}
+ // Keep one set of depth and picking buffers per camera, even while rotating.
+ const count=W*H;
+ if(view.buffers?.[0].uv.length!==count){
+  view.buffers=[0,1].map(()=>({uv:new Int16Array(count),grid:new Uint8Array(count),depth:new Float32Array(count)}));
  }
- let lights=new Float32Array(4096);
+ const planes=view.buffers;
+ // Grid entries are only read where a face wrote a new UV this frame.
+ for(const p of planes){p.uv.fill(-1);p.depth.fill(-Infinity)}
+ const lights=view.lights??=new Float32Array(4096);
  let xmin=W,xmax=0,ymin=H,ymax=0;
  for(let f of layout.all){
   if(!visible[f.part])continue;
@@ -1919,8 +1922,20 @@ function render(){
 function paintModel(ctx,cache,data,view,layers,parts,layer=1,hilite=new Set()){
  const {width:W,height:H}=ctx.canvas;
  const {planes:[base,outer],lights,scale,cx,cy,xmin,xmax,ymin,ymax}=cache;
- const im=ctx.createImageData(W,H),pix=im.data;
- const colors=view.colors||data.map(rgba);
+ // Reuse the canvas-sized pixel buffer and parse only changed texture colors.
+ if(view.frameImage?.width!==W||view.frameImage.height!==H)view.frameImage=ctx.createImageData(W,H);
+ const im=view.frameImage,pix=im.data;
+ pix.fill(0);
+ let colors=view.colors;
+ if(!colors){
+  const prev=view.lastPixels??=[];
+  colors=view.rgbaPixels??=[];
+  for(let i=0;i<data.length;i++){
+   if(prev[i]!==data[i]||!colors[i]){
+    prev[i]=data[i];colors[i]=rgba(data[i]);
+   }
+  }
+ }
  const grid=view.grid&&scale>4;
  const lut=!view.flat&&view.lightTable;
  for(let y=ymin;y<ymax;y++)for(let x=xmin;x<xmax;x++){
