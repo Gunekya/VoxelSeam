@@ -114,6 +114,18 @@
  <input id="refFile" type="file" accept="image/*" hidden>
  <div id="refTools"><button id="changeRef" data-i="folder-open" title="Выбрать фото"></button><button id="refMinus" data-i="minus" title="Уменьшить фото"></button><button id="refPlus" data-i="plus" title="Увеличить фото"></button><button id="refReset" data-i="focus" title="Вписать"></button><button id="extractRef" data-i="palette" title="Палитра из референса"></button><button id="refPick" data-i="pipette" title="Взять цвет с фото (Ctrl + ЛКМ)" aria-pressed="false"></button><i id="refResize" data-i="move-diagonal-2" title="Изменить размер"></i></div>
 </div>
+<dialog id="installGuide" class="studio extraDialog" aria-labelledby="installTitle">
+ <div class="row studioHead"><h2 id="installTitle"><img src="logo.svg" width="28" height="28" alt="">Установка VoxelSeam</h2><button data-close data-i="x" title="Закрыть"></button></div>
+ <p data-platform="android">В Chrome нажми ⋮ → «Добавить на главный экран» → «Установить». В других браузерах ищи «Установить приложение» в меню.</p>
+ <p data-platform="ios">Открой сайт в Safari. Нажми «Поделиться» → «На экран Домой». Если есть переключатель «Открывать как веб-приложение», включи его и нажми «Добавить».</p>
+ <p data-platform="firefox">Firefox на этом компьютере не поддерживает установку веб-приложений. Открой эту страницу в Chrome или Edge либо скачай редактор для работы без интернета.</p>
+ <p data-platform="desktop">В Chrome или Edge нажми значок установки справа в адресной строке. Если значка нет, проверь меню браузера или скачай редактор для работы без интернета.</p>
+ <button id="installNow" class="primary" data-i="download" hidden>Установить VoxelSeam</button>
+ <div class="installOffline">
+  <a href="https://github.com/Gunekya/VoxelSeam/releases/latest/download/VoxelSeam.zip" target="_blank" rel="noopener noreferrer">Скачать VoxelSeam.zip</a>
+  <p class="note">Распакуй архив и открой VoxelSeam.html в браузере.</p>
+ </div>
+</dialog>
 <dialog id="preferences" class="studio extraDialog" aria-labelledby="prefTitle">
  <div class="row studioHead"><h2 id="prefTitle">Настройки</h2><button data-close data-i="x" title="Закрыть"></button></div>
  <label for="language">Язык интерфейса</label>
@@ -125,7 +137,6 @@
  <p class="note" id="prefMsg" role="status">Меняется только интерфейс. Цвета скина остаются прежними.</p>
  <div id="installSettings" hidden>
   <button id="installFromSettings" data-i="download">Установить VoxelSeam</button>
-  <p class="note" id="installHint">Если приложение ещё не установлено, открой меню браузера и выбери «Установить приложение» или «На главный экран», если такой пункт есть.</p>
  </div>
  <div class="fitActions"><button data-close class="primary" data-i="check">Готово</button></div>
 </dialog>

@@ -2,15 +2,9 @@
 
 **Draw a skin, try on an outfit, and check the seams while the model walks.** VoxelSeam is a browser-based pixel editor for Minecraft Java skins. It opens modern 64 × 64 and legacy 64 × 32 PNGs and exports a 64 × 64 PNG.
 
-[Quick start](#quick-start) · [Controls](#controls) · [Development](#development) · [По-русски](#по-русски)
+[Quick start](#quick-start) · [Controls](#controls) · [Development](#development) · [Russian](#по-русски)
 
-[Open the editor](https://gunekya.github.io/VoxelSeam/) · [Download the portable ZIP](https://github.com/Gunekya/VoxelSeam/releases/latest/download/VoxelSeam.zip)
-
-## Попробовать онлайн
-
-> **[Открыть VoxelSeam в браузере](https://gunekya.github.io/VoxelSeam/)**
->
-> Сайт доступен на русском и английском, работает прямо в браузере и не требует установки. Можно рисовать скины, примерять модели в движении и проверять стыки текстур в 2D и 3D.
+[**Open VoxelSeam in your browser**](https://gunekya.github.io/VoxelSeam/) · [Download the portable ZIP](https://github.com/Gunekya/VoxelSeam/releases/latest/download/VoxelSeam.zip)
 
 ![VoxelSeam showing a purple hoodie on a slim 3D model, drawing tools and a color palette](docs/voxelseam.png)
 
@@ -29,9 +23,11 @@ Use the gear in the header to switch between English and Russian. Pick one of ei
 - **Draw a stripe around a sleeve.** Turn on **Wrap seams** and drag past a face edge. The stroke stays on the same arm. Switch to **2D layout** to see how the pixels meet, then use **Motion** to check the moving model.
 - **Build a palette from a photo.** Drop a reference into the editor and select **From photo**. Choose 3–14 colors, recolor the outfit, then try the four editable shading presets. The dark-tone guard protects pixels up to 15% brightness.
 
-## Install on Android
+## Install VoxelSeam
 
-At [VoxelSeam on GitHub Pages](https://gunekya.github.io/VoxelSeam/), tap **Install VoxelSeam** when the browser offers installation. Dismiss the strip with × to keep it hidden. Settings still offers installation or instructions for the browser menu. Open the editor online once to cache the editor and its scenes. Online searches still need a connection.
+On [GitHub Pages](https://gunekya.github.io/VoxelSeam/), choose **Install VoxelSeam** at the top of the editor. Your browser will open an installation prompt or the editor will show instructions for your device. If you dismiss the strip with ×, you can still install from **Settings**.
+
+Open the editor online once to cache the editor and its scenes. Online searches still need a connection.
 
 Draw with one finger. Drag the background to rotate the model. Pinch to zoom or move two fingers together to pan in 3D and 2D.
 
@@ -94,9 +90,11 @@ VoxelSeam is an independent project. It is not affiliated with Mojang or Microso
 
 ## По-русски
 
-Распакуй архив и открой **VoxelSeam.html**. В шестерёнке справа вверху можно сменить язык и цвет интерфейса. Для запуска из исходников см. [Development](#development).
+[**Открыть VoxelSeam в браузере**](https://gunekya.github.io/VoxelSeam/) · [Скачать ZIP](https://github.com/Gunekya/VoxelSeam/releases/latest/download/VoxelSeam.zip)
 
-- **На телефоне** рисуй одним пальцем. Двумя пальцами можно сдвигать и масштабировать вид. На GitHub Pages кнопка «Установить VoxelSeam» появится, когда браузер разрешит установку. После закрытия её можно найти в настройках.
+В браузере можно рисовать сразу. Для работы без интернета распакуй архив и открой **VoxelSeam.html**. В шестерёнке справа вверху можно сменить язык и цвет интерфейса. Для запуска из исходников см. [Development](#development).
+
+- **На телефоне** рисуй одним пальцем. Двумя пальцами можно сдвигать и масштабировать вид. Нажми «Установить VoxelSeam» вверху страницы. Откроется окно установки или инструкция для твоего устройства. Если ты скрыл кнопку крестиком, она останется в настройках.
 - **Поиск** показывает общедоступные скины MineSkin. Попробуй «худи» или «кот». Переключатель **Только Slim** оставит загруженные модели с узкими руками. NameMC открывается отдельно, скачанный PNG можно перетащить в поиск.
 - **Мои нашивки** сохраняют выделенный узор или часть тела целиком. **Перенос тела** позволяет примерить чужой костюм на свой скин.
 - Включи **Через шов**, чтобы провести линию вокруг рукава. В **Движении** проверь, как выглядит скин при ходьбе или беге.

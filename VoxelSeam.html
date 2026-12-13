@@ -592,9 +592,17 @@ canvas.panorama,.demoScene canvas.panorama{position:absolute;inset:0;pointer-eve
 #dismissInstall{color:var(--muted);min-width:40px}
 #installSettings{margin-top:12px;border-top:1px solid var(--line);padding-top:12px}
 #installFromSettings{background:var(--active);width:100%;height:44px}
-#installHint{margin:0}
+#installTitle{display:flex;align-items:center;gap:10px;font-size:18px}
+#installGuide [data-platform]{line-height:1.6;margin:0 0 16px}
+#installNow{width:100%;margin-bottom:16px}
+.installOffline{border-top:1px solid var(--line);padding-top:16px}
+.installOffline a{color:var(--accent-text,#c6aeff);font-weight:750;text-underline-offset:3px}
+#installGuide .note{margin-top:5px}
 body.focus #installBar{display:none}
-@media(max-height:500px){#installBar{display:none}}
+@media(max-height:500px){
+ #installBar{padding:0}
+ #installApp,#dismissInstall{height:34px}
+}
 @media(pointer:coarse){
  body{padding:env(safe-area-inset-top) env(safe-area-inset-right) env(safe-area-inset-bottom) env(safe-area-inset-left);overscroll-behavior:none}
  button{touch-action:manipulation}
@@ -758,6 +766,18 @@ body.focus #installBar{display:none}
  <input id="refFile" type="file" accept="image/*" hidden>
  <div id="refTools"><button id="changeRef" data-i="folder-open" title="Выбрать фото"></button><button id="refMinus" data-i="minus" title="Уменьшить фото"></button><button id="refPlus" data-i="plus" title="Увеличить фото"></button><button id="refReset" data-i="focus" title="Вписать"></button><button id="extractRef" data-i="palette" title="Палитра из референса"></button><button id="refPick" data-i="pipette" title="Взять цвет с фото (Ctrl + ЛКМ)" aria-pressed="false"></button><i id="refResize" data-i="move-diagonal-2" title="Изменить размер"></i></div>
 </div>
+<dialog id="installGuide" class="studio extraDialog" aria-labelledby="installTitle">
+ <div class="row studioHead"><h2 id="installTitle"><img src="data:image/svg+xml;base64,PHN2ZyB4bWxucz0iaHR0cDovL3d3dy53My5vcmcvMjAwMC9zdmciIHZpZXdCb3g9IjAgMCAzNiAzNiI+PHBhdGggZmlsbD0iI2M2YWZmZiIgZD0iTTIgOSAxOCAxbDE2IDgtMTYgOXoiLz48cGF0aCBmaWxsPSIjYTA4MWZmIiBkPSJNMiA5bDE2IDggMSAxOEwyIDI2eiIvPjxwYXRoIGZpbGw9IiM3MTUyZDYiIGQ9Ik0xOCAxN2wxNi04djE3bC0xNiA5eiIvPjxwYXRoIHN0cm9rZT0iIzIzMTgzMyIgc3Ryb2tlLXdpZHRoPSIzLjMiIGQ9Ik03IDE2djVtNi0ydjUiLz48cGF0aCBmaWxsPSIjZWJlM2ZmIiBkPSJtMjIgMTggNC0ydjRsLTQgMnptNCAyIDQtMnY0bC00IDJ6Ii8+PC9zdmc+Cg==" width="28" height="28" alt="">Установка VoxelSeam</h2><button data-close data-i="x" title="Закрыть"></button></div>
+ <p data-platform="android">В Chrome нажми ⋮ → «Добавить на главный экран» → «Установить». В других браузерах ищи «Установить приложение» в меню.</p>
+ <p data-platform="ios">Открой сайт в Safari. Нажми «Поделиться» → «На экран Домой». Если есть переключатель «Открывать как веб-приложение», включи его и нажми «Добавить».</p>
+ <p data-platform="firefox">Firefox на этом компьютере не поддерживает установку веб-приложений. Открой эту страницу в Chrome или Edge либо скачай редактор для работы без интернета.</p>
+ <p data-platform="desktop">В Chrome или Edge нажми значок установки справа в адресной строке. Если значка нет, проверь меню браузера или скачай редактор для работы без интернета.</p>
+ <button id="installNow" class="primary" data-i="download" hidden>Установить VoxelSeam</button>
+ <div class="installOffline">
+  <a href="https://github.com/Gunekya/VoxelSeam/releases/latest/download/VoxelSeam.zip" target="_blank" rel="noopener noreferrer">Скачать VoxelSeam.zip</a>
+  <p class="note">Распакуй архив и открой VoxelSeam.html в браузере.</p>
+ </div>
+</dialog>
 <dialog id="preferences" class="studio extraDialog" aria-labelledby="prefTitle">
  <div class="row studioHead"><h2 id="prefTitle">Настройки</h2><button data-close data-i="x" title="Закрыть"></button></div>
  <label for="language">Язык интерфейса</label>
@@ -769,7 +789,6 @@ body.focus #installBar{display:none}
  <p class="note" id="prefMsg" role="status">Меняется только интерфейс. Цвета скина остаются прежними.</p>
  <div id="installSettings" hidden>
   <button id="installFromSettings" data-i="download">Установить VoxelSeam</button>
-  <p class="note" id="installHint">Если приложение ещё не установлено, открой меню браузера и выбери «Установить приложение» или «На главный экран», если такой пункт есть.</p>
  </div>
  <div class="fitActions"><button data-close class="primary" data-i="check">Готово</button></div>
 </dialog>
@@ -985,7 +1004,13 @@ let language='ru';
 const englishLabels={
  "Установить VoxelSeam":"Install VoxelSeam",
  "Скрыть предложение установки":"Dismiss installation offer",
- "Если приложение ещё не установлено, открой меню браузера и выбери «Установить приложение» или «На главный экран», если такой пункт есть.":"If the app isn't installed yet, open the browser menu and choose Install app or Add to Home Screen if available.",
+ "Установка VoxelSeam":"Installing VoxelSeam",
+ "В Chrome нажми ⋮ → «Добавить на главный экран» → «Установить». В других браузерах ищи «Установить приложение» в меню.":"In Chrome, tap ⋮ → Add to Home screen → Install. In other browsers, look for Install app in the menu.",
+ "Открой сайт в Safari. Нажми «Поделиться» → «На экран Домой». Если есть переключатель «Открывать как веб-приложение», включи его и нажми «Добавить».":"Open this page in Safari. Tap Share → Add to Home Screen. Turn on Open as Web App if available, then tap Add.",
+ "Firefox на этом компьютере не поддерживает установку веб-приложений. Открой эту страницу в Chrome или Edge либо скачай редактор для работы без интернета.":"Firefox on this computer does not support web app installation. Open this page in Chrome or Edge, or download the editor for offline use.",
+ "В Chrome или Edge нажми значок установки справа в адресной строке. Если значка нет, проверь меню браузера или скачай редактор для работы без интернета.":"In Chrome or Edge, click the install icon on the right of the address bar. If it is missing, check the browser menu or download the editor for offline use.",
+ "Скачать VoxelSeam.zip":"Download VoxelSeam.zip",
+ "Распакуй архив и открой VoxelSeam.html в браузере.":"Unzip the archive and open VoxelSeam.html in your browser.",
  "Два пальца — масштаб и сдвиг":"Pinch to zoom or drag with two fingers",
  "Только Slim":"Slim only",
  "Деталь":"Partial",
@@ -3911,20 +3936,25 @@ chooseWorld(0);
 
  const standalone=matchMedia('(display-mode: standalone), (display-mode: minimal-ui), (display-mode: window-controls-overlay)');
  const key='voxelseam.install.hidden';
- const bar=$('installBar'),settings=$('installSettings'),hint=$('installHint');
- let pending=null,installed=false,dismissed=false;
+ const bar=$('installBar'),settings=$('installSettings'),guide=$('installGuide');
+ let pending=null,installed=false,dismissed=false,busy=false;
  try{dismissed=localStorage.getItem(key)==='1'}catch{}
  function renderInstall(){
   const inApp=installed||standalone.matches||navigator.standalone===true;
-  bar.hidden=inApp||dismissed||!pending;
+  // Showing the offer must not depend on the browser dispatching beforeinstallprompt.
+  bar.hidden=inApp||dismissed;
   settings.hidden=inApp;
-  $('installFromSettings').hidden=!pending;
-  hint.hidden=!!pending;
+  $('installNow').hidden=!pending;
+  for(const id of ['installApp','installFromSettings','installNow'])$(id).disabled=busy;
+  if(inApp&&guide.open)guide.close();
  }
  function hideOffer(){
   dismissed=true;
   try{localStorage.setItem(key,'1')}catch{}
   renderInstall();
+ }
+ function markInstalled(){
+  installed=true;pending=null;hideOffer();
  }
  window.addEventListener('beforeinstallprompt',event=>{
   if(typeof event.prompt!=='function')return;
@@ -3932,29 +3962,42 @@ chooseWorld(0);
   pending=event;
   renderInstall();
  });
- window.addEventListener('appinstalled',()=>{
-  installed=true;pending=null;renderInstall();
- });
+ window.addEventListener('appinstalled',markInstalled);
  standalone.addEventListener('change',renderInstall);
  window.addEventListener('storage',event=>{
   if(event.key===key){dismissed=event.newValue==='1';renderInstall()}
  });
+ function showGuide(){
+  const ua=navigator.userAgent;
+  const ios=/iPhone|iPad|iPod/.test(ua)||(/Macintosh/.test(ua)&&navigator.maxTouchPoints>1);
+  const target=ios?'ios':/Android/.test(ua)?'android':
+   /Firefox/.test(ua)&&/Linux|Macintosh/.test(ua)?'firefox':'desktop';
+  for(const el of guide.querySelectorAll('[data-platform]'))el.hidden=el.dataset.platform!==target;
+  if(!guide.open)guide.showModal();
+ }
  async function install(){
-  if(!pending)return;
+  if(busy||installed)return;
+  if(!pending&&typeof navigator.install!=='function')return showGuide();
   const event=pending;
-  pending=null;
-  renderInstall();
+  pending=null;busy=true;renderInstall();
   try{
-   const result=await event.prompt()||await event.userChoice;
-   if(result?.outcome==='accepted'){installed=true;renderInstall()}
-   else hideOffer();
-  }catch{
-   if(!$('preferences').open)$('settingsBtn').click();
-   hint.scrollIntoView({block:'nearest'});
+   if(event){
+    const result=await event.prompt()||await event.userChoice;
+    if(result?.outcome==='accepted')markInstalled();
+    else if(result?.outcome==='dismissed')hideOffer();
+    else showGuide();
+   }else{
+    await navigator.install();
+    markInstalled();
+   }
+  }catch(error){
+   if(error.name==='AbortError')hideOffer();
+   else showGuide();
+  }finally{
+   busy=false;renderInstall();
   }
  }
- action('installApp',install);
- action('installFromSettings',install);
+ for(const id of ['installApp','installFromSettings','installNow'])action(id,install);
  action('dismissInstall',hideOffer);
  renderInstall();
 })();

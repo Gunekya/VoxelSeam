@@ -12,20 +12,25 @@
 
  const standalone=matchMedia('(display-mode: standalone), (display-mode: minimal-ui), (display-mode: window-controls-overlay)');
  const key='voxelseam.install.hidden';
- const bar=$('installBar'),settings=$('installSettings'),hint=$('installHint');
- let pending=null,installed=false,dismissed=false;
+ const bar=$('installBar'),settings=$('installSettings'),guide=$('installGuide');
+ let pending=null,installed=false,dismissed=false,busy=false;
  try{dismissed=localStorage.getItem(key)==='1'}catch{}
  function renderInstall(){
   const inApp=installed||standalone.matches||navigator.standalone===true;
-  bar.hidden=inApp||dismissed||!pending;
+  // Showing the offer must not depend on the browser dispatching beforeinstallprompt.
+  bar.hidden=inApp||dismissed;
   settings.hidden=inApp;
-  $('installFromSettings').hidden=!pending;
-  hint.hidden=!!pending;
+  $('installNow').hidden=!pending;
+  for(const id of ['installApp','installFromSettings','installNow'])$(id).disabled=busy;
+  if(inApp&&guide.open)guide.close();
  }
  function hideOffer(){
   dismissed=true;
   try{localStorage.setItem(key,'1')}catch{}
   renderInstall();
+ }
+ function markInstalled(){
+  installed=true;pending=null;hideOffer();
  }
  window.addEventListener('beforeinstallprompt',event=>{
   if(typeof event.prompt!=='function')return;
@@ -33,29 +38,42 @@
   pending=event;
   renderInstall();
  });
- window.addEventListener('appinstalled',()=>{
-  installed=true;pending=null;renderInstall();
- });
+ window.addEventListener('appinstalled',markInstalled);
  standalone.addEventListener('change',renderInstall);
  window.addEventListener('storage',event=>{
   if(event.key===key){dismissed=event.newValue==='1';renderInstall()}
  });
+ function showGuide(){
+  const ua=navigator.userAgent;
+  const ios=/iPhone|iPad|iPod/.test(ua)||(/Macintosh/.test(ua)&&navigator.maxTouchPoints>1);
+  const target=ios?'ios':/Android/.test(ua)?'android':
+   /Firefox/.test(ua)&&/Linux|Macintosh/.test(ua)?'firefox':'desktop';
+  for(const el of guide.querySelectorAll('[data-platform]'))el.hidden=el.dataset.platform!==target;
+  if(!guide.open)guide.showModal();
+ }
  async function install(){
-  if(!pending)return;
+  if(busy||installed)return;
+  if(!pending&&typeof navigator.install!=='function')return showGuide();
   const event=pending;
-  pending=null;
-  renderInstall();
+  pending=null;busy=true;renderInstall();
   try{
-   const result=await event.prompt()||await event.userChoice;
-   if(result?.outcome==='accepted'){installed=true;renderInstall()}
-   else hideOffer();
-  }catch{
-   if(!$('preferences').open)$('settingsBtn').click();
-   hint.scrollIntoView({block:'nearest'});
+   if(event){
+    const result=await event.prompt()||await event.userChoice;
+    if(result?.outcome==='accepted')markInstalled();
+    else if(result?.outcome==='dismissed')hideOffer();
+    else showGuide();
+   }else{
+    await navigator.install();
+    markInstalled();
+   }
+  }catch(error){
+   if(error.name==='AbortError')hideOffer();
+   else showGuide();
+  }finally{
+   busy=false;renderInstall();
   }
  }
- action('installApp',install);
- action('installFromSettings',install);
+ for(const id of ['installApp','installFromSettings','installNow'])action(id,install);
  action('dismissInstall',hideOffer);
  renderInstall();
 })();
