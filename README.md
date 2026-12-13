@@ -23,7 +23,7 @@ Use the gear in the header to switch between English and Russian. Pick one of ei
 
 ## Install on Android
 
-At [VoxelSeam on GitHub Pages](https://gunekya.github.io/Skinlab/), tap **Install VoxelSeam** when the browser offers installation. Dismiss the strip with × to keep it hidden. Settings still offers installation or instructions for the browser menu. Open the editor online once to cache the editor and its scenes. Online searches still need a connection.
+At [VoxelSeam on GitHub Pages](https://gunekya.github.io/VoxelSeam/), tap **Install VoxelSeam** when the browser offers installation. Dismiss the strip with × to keep it hidden. Settings still offers installation or instructions for the browser menu. Open the editor online once to cache the editor and its scenes. Online searches still need a connection.
 
 Draw with one finger. Drag the background to rotate the model. Pinch to zoom or move two fingers together to pan in 3D and 2D.
 
@@ -69,7 +69,7 @@ Open [localhost:8080](http://127.0.0.1:8080/). To rebuild the standalone HTML wi
 node build.mjs
 ```
 
-For GitHub Pages, publish the contents of `dist/` at `https://gunekya.github.io/Skinlab/`. The installation prompt and service worker only start on that URL or its `index.html`. When publishing changes, increment the cache version in `dist/sw.js` and update its file list if assets change. Close old editor tabs to let a waiting worker activate.
+For GitHub Pages, publish the contents of `dist/` at `https://gunekya.github.io/VoxelSeam/`. The installation prompt and service worker only start on that URL or its `index.html`. When publishing changes, increment the cache version in `dist/sw.js` and update its file list if assets change. Close old editor tabs to let a waiting worker activate.
 
 - `dist/model.js` and `dist/editor.js` handle face coordinates, projection and drawing.
 - `dist/library.js`, `dist/patches.js` and `dist/transfer.js` handle local projects and reusable artwork.
