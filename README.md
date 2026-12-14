@@ -1,12 +1,18 @@
 # VoxelSeam — Free 3D Minecraft Skin Editor
 
-**Draw a skin, try on an outfit, and check the seams while the model walks.** VoxelSeam is a free, open-source Minecraft Java skin editor with direct 3D painting, a 2D layout, reusable patches, outfit transfer and offline support. It opens modern 64 × 64 and legacy 64 × 32 PNGs and exports a 64 × 64 PNG.
+**Draw a skin, try on an outfit, and check the seams while the model walks.** VoxelSeam is a free, open-source Minecraft skin maker for desktop and mobile browsers. Paint in 3D or on the 2D layout, reuse patches and transfer outfits, even offline. Open 64×64, 128×128 HD and legacy 64×32 skins. Export PNGs at 64×64 for Java Edition or 128×128 for HD workflows.
 
 [Guide](https://gunekya.github.io/VoxelSeam-Minecraft-Skin-Editor/about/) · [Quick start](#quick-start) · [Controls](#controls) · [Development](#development) · [Russian](#по-русски)
 
 [**Open VoxelSeam in your browser**](https://gunekya.github.io/VoxelSeam-Minecraft-Skin-Editor/) · [Download the portable ZIP](https://github.com/Gunekya/VoxelSeam-Minecraft-Skin-Editor/releases/latest/download/VoxelSeam.zip)
 
 ![VoxelSeam showing a purple hoodie on a slim 3D model, drawing tools and a color palette](docs/voxelseam.png)
+
+## Skin sizes
+
+- **New → Skin resolution** starts a 64×64 or 128×128 skin. Slim arms are 3 or 6 pixels wide, Classic arms are 4 or 8.
+- **Settings → Project resolution** resizes all layers. Undo immediately to recover fine detail after downsizing. Save a .voxelseam file before changing resolution if you plan to keep both versions.
+- **Download → PNG → 64 × 64** creates a Java copy without resizing your HD project. Check the front and back previews for missing one-pixel details.
 
 ## Quick start
 
@@ -133,6 +139,10 @@ The city panorama uses [Littlest Tokyo](https://sketchfab.com/models/94b24a60dc1
 VoxelSeam is an independent project. It is not affiliated with Mojang or Microsoft.
 
 ## По-русски
+
+VoxelSeam — бесплатный редактор скинов Майнкрафт для компьютера и телефона. Рисуй прямо на модели или на развёртке, переноси одежду между скинами и сохраняй проекты со слоями без регистрации.
+
+**Создать → Размер скина** позволяет выбрать 64 × 64 или 128 × 128. Для готового скина есть **Настройки → Размер проекта**. Если нужна только копия для Java, выбери **Скачать → PNG → 64 × 64**. Проверь тонкие линии на предпросмотре. HD-проект сохранит все детали.
 
 [**Открыть VoxelSeam в браузере**](https://gunekya.github.io/VoxelSeam-Minecraft-Skin-Editor/) · [Скачать ZIP](https://github.com/Gunekya/VoxelSeam-Minecraft-Skin-Editor/releases/latest/download/VoxelSeam.zip)
 

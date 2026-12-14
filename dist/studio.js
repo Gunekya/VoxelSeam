@@ -20,7 +20,7 @@ function unpackStack(s){
  return {activeSheet:s.activeSheet,sheets:s.sheets.map((l,i)=>{
   check(typeof l.name==='string'&&typeof l.group==='string'&&typeof l.hidden==='boolean'&&typeof l.locked==='boolean'&&Number.isInteger(l.opacity)&&l.opacity>=0&&l.opacity<=100);
   if(i===s.activeSheet)check(l.pixels===null);
-  else check(l.pixels&&!l.pixels.sheets);
+  else check(l.pixels&&!l.pixels.sheets&&l.pixels.indices?.length===s.indices.length);
   return {...l,pixels:l.pixels?unpack(l.pixels).data:null};
  })};
 }
@@ -29,7 +29,7 @@ function resetStack(image){
  activeSheet=image?.activeSheet||0;mask=null;special='';updateDock();
 }
 function convertStack(next){
- for(const l of sheets)if(l.pixels)l.pixels=changeArms(l.pixels,layout,atlas(next));
+ for(const l of sheets)if(l.pixels)l.pixels=changeArms(l.pixels,layout,atlas(next,layout.resolution));
  mask=null;updateDock();
 }
 function writable(){
@@ -50,10 +50,10 @@ function over(bg,fg,opacity=1){
 function composite(image=null,replacement=data){
  const list=image?image.sheets:sheets,base=image?image.data:replacement;
  if(!list||list.length===1&&!list[0].hidden&&list[0].opacity===100)return base;
- const output=blanks();
+ const output=Array(base.length).fill(null);
  for(const l of list)if(!l.hidden){
   const pixels=l.pixels||base;
-  for(let i=0;i<4096;i++)if(pixels[i])output[i]=over(output[i],pixels[i],l.opacity/100);
+  for(let i=0;i<base.length;i++)if(pixels[i])output[i]=over(output[i],pixels[i],l.opacity/100);
  }
  return output;
 }
@@ -81,13 +81,13 @@ function sheetControls(root){
  const i=activeSheet,l=sheets[i];
  const insert=p=>sheetChange(()=>{sheets.splice(i+1,0,p);return p});
  const bar=proRow(root);
- proButton(bar,'+ Слой','+ Layer',()=>insert(newSheet(blanks())));
+ proButton(bar,'+ Слой','+ Layer',()=>insert(newSheet(blanks(layout.resolution))));
  proButton(bar,'Копия','Duplicate',()=>insert({...l,pixels:data.slice(),locked:false,name:uniqueSheetName(l.name+' +')}));
  proButton(bar,'↑ Выше','↑ Up',()=>sheetChange(()=>{sheets.splice(i+1,0,...sheets.splice(i,1))})).disabled=i===sheets.length-1;
  proButton(bar,'↓ Ниже','↓ Down',()=>sheetChange(()=>{sheets.splice(i-1,0,...sheets.splice(i,1))})).disabled=!i;
  const lower=sheets[i-1];
  proButton(bar,'Объединить вниз','Merge down',()=>sheetChange(()=>{
-  lower.pixels=composite({sheets:[lower,l]});lower.opacity=100;sheets.splice(i,1);return lower;
+  lower.pixels=composite({sheets:[lower,l],data});lower.opacity=100;sheets.splice(i,1);return lower;
  })).disabled=!lower||l.locked||lower.locked||lower.hidden||l.hidden;
  proButton(bar,'Удалить','Delete',()=>sheetChange(()=>{sheets.splice(i,1);return sheets[i]||lower})).disabled=sheets.length===1||l.locked;
  const reverse=proButton(bar,'Отменить','Undo',()=>proHistory(false));reverse.id='layerUndo';reverse.disabled=!undo.length;
@@ -241,8 +241,8 @@ function ink(i,c,plain=false){
 }
 function selectedPixels(){
  if(!mask?.size)return null;
- const x=Math.min(...Array.from(mask,k=>k%64)),y=Math.min(...Array.from(mask,k=>k>>6));
- const pixels=Array.from(mask,k=>[k%64-x,(k>>6)-y,data[k]]);
+ const x=Math.min(...Array.from(mask,k=>k%layout.resolution)),y=Math.min(...Array.from(mask,k=>Math.floor(k/layout.resolution)));
+ const pixels=Array.from(mask,k=>[k%layout.resolution-x,(Math.floor(k/layout.resolution))-y,data[k]]);
  return {x,y,pixels,w:1+Math.max(...pixels.map(p=>p[0])),h:1+Math.max(...pixels.map(p=>p[1]))};
 }
 function stamp(sel,x,y,remove,turn=''){
@@ -250,8 +250,8 @@ function stamp(sel,x,y,remove,turn=''){
  for(const [a,b,c] of sel.pixels){
   const u=x+(turn==='rotate'?sel.h-1-b:turn==='flip'?sel.w-1-a:a);
   const v=y+(turn==='rotate'?a:turn==='vertical'?sel.h-1-b:b);
-  const k=v*64+u;
-  if(u<0||u>=64||!layout.map[k])return false;
+  const k=v*layout.resolution+u;
+  if(u<0||u>=layout.resolution||!layout.map[k])return false;
   next.push([k,c]);
  }
  if(remove)for(const k of mask)data[k]=null;
@@ -317,7 +317,7 @@ function specialDrag(x,y){
  if(special==='move'||special==='paste'){
   mask=prior;
   const move=special==='move';
-  moving.invalid=end<0||!stamp(move?chunk:clip,end%64+(move?chunk.x-origin%64:0),(end>>6)+(move?chunk.y-(origin>>6):0),move);
+  moving.invalid=end<0||!stamp(move?chunk:clip,end%layout.resolution+(move?chunk.x-origin%layout.resolution:0),(Math.floor(end/layout.resolution))+(move?chunk.y-(Math.floor(origin/layout.resolution)):0),move);
  }else if(['rect','lasso','linear','radial'].includes(special)){
   const gradient=special==='linear'||special==='radial';
   const dx=x-sx,dy=y-sy,len=Math.max(1,dx*dx+dy*dy);
@@ -386,11 +386,11 @@ function inspectionControls(root){
   panel.append(element('p','',bi('Прозрачные пиксели основы · ','Transparent base pixels · ')+gaps.size+'   /   '+bi('Контрастные стыки · ','High contrast edges · ')+pairs.length));
   const row=proRow(panel);row.classList.add('inspectPair');
   for(const [img,ru,en] of [[pixels,'Карта стыков','Seam map'],[composite(null,repaired),'После сглаживания','After blending']]){
-   const figure=element('div','',bi(ru,en)),cv=element('canvas');cv.width=cv.height=64;
+   const figure=element('div','',bi(ru,en)),cv=element('canvas');cv.width=cv.height=layout.resolution;
    const g=cv.getContext('2d');
    layout.map.forEach((h,k)=>{
     g.fillStyle=img===pixels&&gaps.has(k)?'#ff5577':img===pixels&&edges.has(k)?'#ffdf51':img[k]||'#282637';
-    g.fillRect(k%64,k>>6,1,1);
+    g.fillRect(k%layout.resolution,Math.floor(k/layout.resolution),1,1);
    });
    figure.append(cv);row.append(figure);
   }
@@ -517,7 +517,7 @@ function groupActions(root,l){
  proButton(controls,'Разгруппировать','Ungroup',()=>sheetChange(()=>members.forEach(s=>s.group='')));
  const contiguous=sheets.indexOf(members.at(-1))-sheets.indexOf(members[0])+1===members.length;
  const merge=proButton(controls,'Объединить группу','Merge group',()=>sheetChange(()=>{
-  const merged={...newSheet(composite({sheets:members})),name:l.group};
+  const merged={...newSheet(composite({sheets:members,data})),name:l.group};
   sheets.splice(sheets.indexOf(members[0]),members.length,merged);return merged;
  }));
  merge.disabled=!contiguous||members.length<2||members.some(s=>s.hidden||s.locked);
@@ -527,9 +527,9 @@ function transformActions(root){
  const source=selectedPixels(),grid=element('div','proGrid');root.append(grid);
  const width=proField(grid,'Ширина, пикс.','Width, px','number',source.w),height=proField(grid,'Высота, пикс.','Height, px','number',source.h);
  const dx=proField(grid,'По горизонтали','Horizontal offset','number',0),dy=proField(grid,'По вертикали','Vertical offset','number',0);
- for(const input of [width,height,dx,dy]){input.min=input===width||input===height?1:-63;input.max=64;input.required=true}
+ for(const input of [width,height,dx,dy]){input.min=input===width||input===height?1:1-layout.resolution;input.max=layout.resolution;input.required=true}
  const info=element('p');info.setAttribute('role','status');
- const thumb=element('canvas','transformPreview');thumb.width=thumb.height=64;
+ const thumb=element('canvas','transformPreview');thumb.width=thumb.height=layout.resolution;
  const apply=proButton(root,'Применить размер и сдвиг','Apply size and position',()=>{
   const result=preview();if(!result||!writable())return;
   begin();data=result.data;mask=result.mask;commit();updateDock();draw();showPro('select');
@@ -537,23 +537,23 @@ function transformActions(root){
  root.append(info,thumb);
  function preview(){
   const w=+width.value,h=+height.value;
-  const pixels=[],map=new Map(source.pixels.map(([x,y,c])=>[x+64*y,c]));
+  const pixels=[],map=new Map(source.pixels.map(([x,y,c])=>[x+layout.resolution*y,c]));
   let ok=[width,height,dx,dy].every(input=>input.validity.valid);
   if(ok)for(let y=0;y<h;y++)for(let x=0;x<w;x++){
-   const k=Math.floor((x+.5)*source.w/w)+64*Math.floor((y+.5)*source.h/h);
+   const k=Math.floor((x+.5)*source.w/w)+layout.resolution*Math.floor((y+.5)*source.h/h);
    if(map.has(k))pixels.push([x,y,map.get(k)]);
   }
   const next=data.slice(),selection=new Set();
   for(const k of mask)next[k]=null;
   for(const [x,y,c] of pixels){
-   const u=source.x+x+(+dx.value),v=source.y+y+(+dy.value),idx=u+64*v;
-   if(u<0||u>=64||v<0||v>=64||!layout.map[idx]){ok=false;break}
+   const u=source.x+x+(+dx.value),v=source.y+y+(+dy.value),idx=u+layout.resolution*v;
+   if(u<0||u>=layout.resolution||v<0||v>=layout.resolution||!layout.map[idx]){ok=false;break}
    selection.add(idx);if(c)next[idx]=c;
   }
   ok=ok&&selection.size>0;
   apply.disabled=!ok;info.textContent=ok?bi('Предпросмотр на развёртке','Texture preview'):bi('Выделение не помещается. Измени размер или сдвиг.','Selection does not fit. Adjust size or offset.');
-  const g=thumb.getContext('2d');g.clearRect(0,0,64,64);
-  (ok?next:data).forEach((c,i)=>{if(c){g.fillStyle=c;g.fillRect(i%64,i>>6,1,1)}});
+  const g=thumb.getContext('2d');g.clearRect(0,0,layout.resolution,layout.resolution);
+  (ok?next:data).forEach((c,i)=>{if(c){g.fillStyle=c;g.fillRect(i%layout.resolution,Math.floor(i/layout.resolution),1,1)}});
   return ok?{data:next,mask:selection}:null;
  }
  grid.oninput=preview;preview();

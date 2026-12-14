@@ -6,7 +6,7 @@
  const detail=$('partZoom');
  // Save the twelve faces in atlas order, without the rest of the skin.
  function partPixels(item,model){
-  const pixels=blanks();let k=0;
+  const pixels=blanks(model.resolution);let k=0;
   model.map.forEach(({face},i)=>{if(face.part===item.part)pixels[i]=item.pixels[k++]});
   return k===item.pixels.length?pixels:null;
  }
@@ -15,7 +15,7 @@
   center[2]=0;
   const faces=model.all.filter(f=>f.part===part).map(f=>({...f,o:f.o.map((v,i)=>v-center[i])}));
   const camera={yaw:rotation.yaw,pitch:rotation.pitch,dx:0,dy:0,zoom:1,previewScale:Math.min(el.width,el.height)/16};
-  const geometry=project({all:faces},el.width,el.height,camera,allParts);
+  const geometry=project({all:faces,resolution:model.resolution},el.width,el.height,camera,allParts);
   paintModel(el.getContext('2d'),geometry,pixels,camera,[true,true],allParts);
  }
  partNames.forEach((v,i)=>$('patchPart').add(new Option(v,i)));
@@ -32,12 +32,12 @@
     if(!item||!Array.isArray(item.pixels)||!Number.isInteger(item.part)||!partNames[item.part])continue;
     const card=element('div','patchCard'),button=element('button'),cv=element('canvas'),box=element('div','patchArt');
     if(item.whole){
-     const model=atlas(item.slim),pixels=partPixels(item,model);
+     const model=atlas(item.slim,item.resolution),pixels=partPixels(item,model);
      if(!pixels)continue;
      cv.width=cv.height=100;
      drawDetail(cv,model,pixels,item.part,{yaw:-.47,pitch:.25});
     }else{
-     if(item.w*item.h!==item.pixels.length||item.w>12||item.h>12)continue;
+     if(item.w*item.h!==item.pixels.length||item.w>24||item.h>24)continue;
      cv.width=item.w;cv.height=item.h;
      const g=cv.getContext('2d');
      item.pixels.forEach((c,i)=>{if(c){g.fillStyle=c;g.fillRect(i%item.w,Math.floor(i/item.w),1,1)}});
@@ -81,14 +81,14 @@
   next=data;
   if(!patch){
    const pixels=data.filter((c,i)=>layout.map[i]?.face.part===part);
-   output={whole:true,part,slim,pixels};
+   output={whole:true,part,slim,resolution:layout.resolution,pixels};
    $('patchHint').textContent=tr('Сохранятся все шесть граней и оба слоя. Потяни за модель или деталь, чтобы рассмотреть её со всех сторон.');
    const ink=pixels.some(Boolean);
    info.textContent=ink?tr(partNames[part])+tr(' · 6 граней · 2 слоя'):tr('На этой части нет рисунка.');
    $('confirmPatch').disabled=!ink;
   }else{
-   const source=atlas(patch.slim);
-   let pixels=partPixels(patch,source);
+   const source=atlas(patch.slim,layout.resolution);
+   let pixels=resizeSkin(partPixels(patch,atlas(patch.slim,patch.resolution)),layout.resolution);
    const fit=(part===2||part===3)&&patch.slim!==slim;
    if(fit)pixels=changeArms(pixels,source,layout);
    next=transferPixels(data,pixels,layout,[part],which,false);

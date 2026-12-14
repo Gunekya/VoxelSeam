@@ -9,7 +9,7 @@ function finishIntro(){
 }
 function historyEntry(old,structural){
  // Use reversible pixel patches for small strokes. Structural changes need a complete state.
- if(structural||old.slim!==slim||old.shadowEffect!==shadowEffect||old.name!==$('name').value)return old;
+ if(structural||old.data.length!==data.length||old.slim!==slim||old.shadowEffect!==shadowEffect||old.name!==$('name').value)return old;
  const changes=[];
  for(let i=0;i<data.length;i++)if(data[i]!==old.data[i]){
   changes.push([i,old.data[i]]);if(changes.length>384)return old;
@@ -94,6 +94,12 @@ function keyboardCanvas(e){
 }
 canvas.addEventListener('focus',()=>{tips();if(hover<0&&canvas.matches(':focus-visible'))keyboardCanvas({key:'ArrowRight',preventDefault(){}})});
 canvas.addEventListener('blur',()=>{keyAnchor=null;tips();hover=-1;draw()});
+function updateArmSizes(){
+ const hd=$('newSize').value==='128';
+ $('newModel').options[0].textContent=hd?bi('Slim · 6 пикселей','Slim · 6 pixels'):tr('Slim · 3 пикселя');
+ $('newModel').options[1].textContent=hd?bi('Classic · 8 пикселей','Classic · 8 pixels'):tr('Classic · 4 пикселя');
+}
+$('newSize').onchange=updateArmSizes;
 $('newModel').onchange=newPreview;
 action('openProject',()=>{lookup.close();$('projectFile').click()});
 action('saveEditable',()=>{portable(false);$('exportDialog').close()});
@@ -215,8 +221,9 @@ function compareWith(record){
   pair.append(item);return c;
  });
  const cam={yaw:-.34,pitch:.1,dx:0,dy:0,zoom:1,previewScale:9.1};
- const models=images.map(s=>atlas(s.slim));
- const pixels=images.map((s,i)=>displayPixels(composite(s),s.shadowEffect,models[i]));
+ const resolution=Math.max(...images.map(s=>skinSize(s.data)));
+ const models=images.map(s=>atlas(s.slim,resolution));
+ const pixels=images.map((s,i)=>displayPixels(resizeSkin(composite(s),resolution),s.shadowEffect,models[i]));
  const changed=pixels[0].reduce((n,c,i)=>n+(c!==pixels[1][i]),0);
  dlg.append(element('p','note',bi('Различий на развёртке · ','Different texture pixels · ')+changed));
  let highlight=false;

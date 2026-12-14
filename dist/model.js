@@ -2,9 +2,27 @@
 const clamp=(x,a,b)=>Math.max(a,Math.min(x,b));
 const partNames=['Голова','Туловище','Правая рука','Левая рука','Правая нога','Левая нога'];
 const sideNames=['Спереди','Справа','Сзади','Слева','Сверху','Снизу'];
-const blanks=()=>Array(4096).fill(null);
+const blanks=(resolution=64)=>Array(resolution*resolution).fill(null);
+function skinSize(pixels){
+ const size=Math.sqrt(pixels.length);
+ if(size!==64&&size!==128)throw Error('Unsupported skin resolution');
+ return size;
+}
+function resizeSkin(pixels,size){
+ const source=skinSize(pixels);
+ if(source===size)return pixels;
+ if(size!==64&&size!==128)throw Error('Unsupported skin resolution');
+ // Sample the centre of each destination texel. UV boundaries stay aligned.
+ const step=source/size,at=n=>Math.floor((n+.5)*step);
+ return Array.from({length:size*size},(_,i)=>pixels[at(Math.floor(i/size))*source+at(i%size)]);
+}
+function skinDimensions(width,height){
+ return width===64&&(height===64||height===32)||width===128&&height===128;
+}
 const mirrorPart=[0,1,3,2,5,4],mirrorSide=[0,3,2,1,4,5];
-function atlas(slim){
+function atlas(slim,resolution=64){
+ if(resolution!==64&&resolution!==128)throw Error('Unsupported skin resolution');
+ const density=resolution/64;
  const a=slim?3:4;
  const body=[
   [0,-12,8,8,8,0,0,32,0],
@@ -29,12 +47,13 @@ function atlas(slim){
   ];
   faces.forEach(([left,top,width,height,o,du,dv],side)=>{
    o[0]+=cx;o[1]+=cy;
-   let face={part,layer,side,width,height,left,top,o,du,dv,at:(i,j)=>left+i+64*(top+j)};
+   left*=density;top*=density;width*=density;height*=density;
+   let face={part,layer,side,width,height,left,top,o,du,dv,at:(i,j)=>left+i+resolution*(top+j)};
    all.push(face);
    for(let j=0;j<height;j++)for(let i=0;i<width;i++)map[face.at(i,j)]={face,i,j};
   });
  });
- return {all,map,face:(p,l,s)=>all[36*l+6*p+s]};
+ return {all,map,resolution,density,face:(p,l,s)=>all[36*l+6*p+s]};
 }
 // Each edge maps to [adjacent face, entry edge, reverse along the edge].
 // Edges are left, right, top, bottom. The underside is flipped in the PNG.
@@ -141,9 +160,10 @@ function starter(kind='purple',slim=true){
 // Orthographic projection and texture picking share exactly the same lookup table.
 function project(layout,W,H,view,visible){
  const {yaw,pitch,zoom,dx,dy,flat}=view;
+ const resolution=layout.resolution||64;
  let cx=W/2+dx,cy=H/2+dy+(flat||H<620||view.previewScale?0:-10);
  const margin=view.compact?28:H>=620?185:view.touch?158:130;
- let scale=zoom*(flat?(Math.min(H,W)-24)/64:Math.min((H-margin)/34,W/22));
+ let scale=zoom*(flat?(Math.min(H,W)-24)/resolution:Math.min((H-margin)/34,W/22));
  scale=view.previewScale??Math.max(scale,1);
  let co=Math.cos(yaw),si=Math.sin(yaw),cp=Math.cos(pitch),sp=Math.sin(pitch);
  const turn=([x,y,z])=>[(x*co+z*si)*scale,(y*cp+(z*co-x*si)*sp)*scale,(z*co-x*si)*cp-y*sp];
@@ -156,14 +176,15 @@ function project(layout,W,H,view,visible){
  const planes=view.buffers;
  // Grid entries are only read where a face wrote a new UV this frame.
  for(const p of planes){p.uv.fill(-1);p.depth.fill(-Infinity)}
- const lights=view.lights??=new Float32Array(4096);
+ if(view.lights?.length!==resolution*resolution)view.lights=new Float32Array(resolution*resolution);
+ const lights=view.lights;
  let xmin=W,xmax=0,ymin=H,ymax=0;
  for(let f of layout.all){
   if(!visible[f.part])continue;
   const {width:w,height:h}=f;
   const transform=view.pose?.[f.part];
   const spatial=(point,isVector)=>turn(transform?transform(point,isVector):point);
-  let [x,y,z]=flat?[(f.left-32)*scale,(f.top-32)*scale,0]:spatial(f.o,false);
+  let [x,y,z]=flat?[(f.left-resolution/2)*scale,(f.top-resolution/2)*scale,0]:spatial(f.o,false);
   let [a,b,c]=flat?[w*scale,0,0]:spatial(f.du,true);
   let [d,e,g]=flat?[0,h*scale,0]:spatial(f.dv,true);
   let det=a*e-b*d;

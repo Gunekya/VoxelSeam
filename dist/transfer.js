@@ -4,7 +4,7 @@ function transferPixels(target,source,model,selected,which,keepHands){
  const next=target.slice();
  model.map.forEach(({face:f,j},index)=>{
   if(!selected.includes(f.part)||(which!=='both'&&f.layer!==Number(which)))return;
-  if(keepHands&&(f.part===2||f.part===3)&&(f.side===5||(f.side<4&&j>=f.height-2)))return;
+  if(keepHands&&(f.part===2||f.part===3)&&(f.side===5||(f.side<4&&j>=f.height-2*model.density)))return;
   next[index]=source[index];
  });
  return next;
@@ -47,7 +47,8 @@ function updateFit(){
  $('keepHands').disabled=!arms;
  const narrow=$('donorType').value==='slim';
  const resize=arms&&narrow!==slim;
- const donorPixels=donor&&resize?changeArms(donor,atlas(narrow),layout):donor;
+ const fitted=donor&&resizeSkin(donor,layout.resolution);
+ const donorPixels=resize&&fitted?changeArms(fitted,atlas(narrow,layout.resolution),layout):fitted;
  proposed=donor?transferPixels(data,donorPixels,layout,selected,$('suitLayer').value,$('keepHands').checked):null;
  if(proposed&&mask&&$('preserveMask').checked)for(const k of mask)proposed[k]=data[k];
  const changed=proposed?.some((pixel,i)=>pixel!==data[i]);
@@ -62,6 +63,7 @@ function updateFit(){
   const mode=$('suitLayer').value;
   $('fitNote').textContent=bi('Заменятся ','Replaces ')+(mode==='both'?bi('основа и одежда','base and clothing'):mode==='1'?bi('только детали сверху','outer details only'):bi('только основа','base only'))+' · '+area+'. '+$('fitNote').textContent;
  }
+ if(donor&&skinSize(donor)!==layout.resolution)$('fitNote').textContent+=bi(' Размер подогнан под скин.',' Resized to match this skin.');
  fitHint.hidden=false;
  const changeType=$('suitLayer').value;
  fitHint.textContent=!changed?$('fitNote').textContent:
@@ -94,7 +96,7 @@ async function readSuit(file){
   if(request!==loadingId||!fitting.open)return;
   if(!donor)setSuit(null,true,tr('Выбери другой файл'));else{const previous=showBefore;updateFit();compare(previous)}
   $('fitWarning').hidden=false;
-  $('fitWarning').textContent=tr('Нужен скин PNG 64 × 64 или 64 × 32 до 5 МБ.');
+  $('fitWarning').textContent=tr('Нужен скин PNG 64 × 64, 128 × 128 или 64 × 32 до 5 МБ.');
  }
 }
 action('transfer',()=>{
@@ -102,7 +104,7 @@ action('transfer',()=>{
  fitView.yaw=-.43;fitView.pitch=.16;turning=null;
  $('suitLayer').value='both';$('keepHands').checked=true;$('fitMore').open=false;
  $('preserveMaskLabel').hidden=!mask;fitting.showModal();fitting.scrollTop=0;
- preset(0);setSuit(null,true,tr('Перетащи сюда PNG 64 × 64 или 64 × 32'));
+ preset(0);setSuit(null,true,tr('Перетащи сюда PNG 64 × 64, 128 × 128 или 64 × 32'));
  $('pickSuit').focus();
 });
 fitting.onclose=()=>{loadingId++;donor=proposed=null;turning=null};

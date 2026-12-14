@@ -19,7 +19,7 @@ lookup.onclose=clearPlayer;
 $('nick').oninput=clearPlayer;
 function renderThumb(el,pixels,narrow,yaw=-.3){
  const cam={flat:false,grid:false,zoom:1,dx:0,dy:0,previewScale:Math.min((el.height-9)/34,(el.width-6)/20),pitch:.12,yaw};
- paintModel(el.getContext('2d'),project(atlas(narrow),el.width,el.height,cam,allParts),pixels,cam,[true,true],allParts);
+ paintModel(el.getContext('2d'),project(atlas(narrow,skinSize(pixels)),el.width,el.height,cam,allParts),pixels,cam,[true,true],allParts);
 }
 $('lookupForm').onsubmit=async e=>{
  e.preventDefault();clearPlayer();
@@ -198,7 +198,7 @@ function newPreview(){
  }
 }
 function createSkinDialog(){
- closePanels();$('newModel').value='slim';chosenTemplate='purple';chosenPalette='';fromPicture=[];
+ closePanels();$('newSize').value='64';$('newModel').value='slim';updateArmSizes();chosenTemplate='purple';chosenPalette='';fromPicture=[];
  const group=$('templates');group.replaceChildren();
  for(const [kind,title] of templateTypes){
   const button=element('button','templateOption',tr(title)),thumbnail=element('canvas');
@@ -210,5 +210,5 @@ function createSkinDialog(){
 action('makeSkin',()=>{
  const name=templateTypes.find(([k])=>k===chosenTemplate)[1];
  $('newSkin').close();
- loadSkin(previewTemplate(),$('newModel').value==='slim',chosenTemplate==='blank'?tr(name):tr(chosenPalette||name)+tr(' · худи'),addSwatches(chosenRamp()||baseRamp()));
+ loadSkin(resizeSkin(previewTemplate(),+$('newSize').value),$('newModel').value==='slim',chosenTemplate==='blank'?tr(name):tr(chosenPalette||name)+tr(' · худи'),addSwatches(chosenRamp()||baseRamp()));
 });

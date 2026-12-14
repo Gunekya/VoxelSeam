@@ -125,8 +125,8 @@ async function importProjects(file){
   for(const [k,p] of pkg.patches){
    check(typeof k==='string'&&k.startsWith(patchKey)&&typeof p.name==='string'&&Array.isArray(p.pixels)&&p.pixels.every(c=>c===null||validColor(c)));
    check(Number.isInteger(p.part)&&p.part>=0&&p.part<=5);
-   if(p.whole)check(typeof p.slim==='boolean'&&p.pixels.length===atlas(p.slim).map.filter(h=>h?.face.part===p.part).length);
-   else check([p.w,p.h].every(n=>Number.isInteger(n)&&n>=1&&n<=12)&&p.w*p.h===p.pixels.length&&[0,1].includes(p.layer)&&Number.isInteger(p.side)&&p.side>=0&&p.side<6);
+   if(p.whole)check(typeof p.slim==='boolean'&&p.pixels.length===atlas(p.slim,p.resolution).map.filter(h=>h?.face.part===p.part).length);
+   else check([p.w,p.h].every(n=>Number.isInteger(n)&&n>=1&&n<=24)&&p.w*p.h===p.pixels.length&&[0,1].includes(p.layer)&&Number.isInteger(p.side)&&p.side>=0&&p.side<6);
    map.set(k,patchKey+uid());
   }
   for(const b of pkg.projects){

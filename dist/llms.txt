@@ -1,6 +1,6 @@
 # VoxelSeam
 
-> Create Minecraft Java skins in 3D and 2D with a free, open-source editor. Paint across seams, transfer outfits, preview animations and save projects offline.
+> Free Minecraft skin maker for 64x64 and 128x128 PNGs. Paint across seams in 3D or 2D, transfer outfits and save layered projects offline.
 
 - [Editor](https://gunekya.github.io/VoxelSeam-Minecraft-Skin-Editor/)
 - [Quick start](https://gunekya.github.io/VoxelSeam-Minecraft-Skin-Editor/about/)

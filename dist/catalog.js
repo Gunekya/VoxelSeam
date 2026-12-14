@@ -15,7 +15,7 @@
  query.oninput=links;
  function drawDetail(){
   const el=$('detailModel');
-  paintModel(el.getContext('2d'),project(atlas(selected.narrow),el.width,el.height,cam,allParts),selected.pixels,cam,[true,true],allParts);
+  paintModel(el.getContext('2d'),project(atlas(selected.narrow,skinSize(selected.pixels)),el.width,el.height,cam,allParts),selected.pixels,cam,[true,true],allParts);
  }
  function preview(item){
   selected=item;cam.yaw=-.4;cam.pitch=.15;
@@ -50,7 +50,7 @@
   thumb.width=130;thumb.height=160;
   renderThumb(thumb,item.pixels,item.narrow);
   // Some public entries contain a head or sleeve alone. Keep them after complete skins.
-  const geometry=atlas(item.narrow);
+  const geometry=atlas(item.narrow,skinSize(item.pixels));
   const partial=partNames.some((_,part)=>!geometry.map.some((hit,i)=>hit.face.part===part&&item.pixels[i]));
   button.classList.toggle('partial',partial);button.classList.toggle('slim',item.narrow);
   button.hidden=!item.narrow&&$('onlySlim').getAttribute('aria-pressed')==='true';
@@ -138,7 +138,7 @@
   try{
    const img=await readSkin(file);
    if(job===localJob&&dialog.open&&!detail.open)preview({...img,name:file.name.replace(/\.png$/i,'')});
-  }catch{if(job===localJob)status.textContent=tr('Нужен скин PNG 64 × 64 или 64 × 32 до 5 МБ.')}
+  }catch{if(job===localJob)status.textContent=tr('Нужен скин PNG 64 × 64, 128 × 128 или 64 × 32 до 5 МБ.')}
  }
  $('catalogInput').onchange=e=>{importPng(e.target.files[0]);e.target.value=''};
  dialog.ondragover=e=>{e.preventDefault();e.stopPropagation()};

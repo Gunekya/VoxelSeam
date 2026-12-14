@@ -2,6 +2,8 @@
 
 ## 0.1.1 — Technical Update
 
+- Added 128×128 HD skins, reversible project resizing, resolution-aware outfit and body-part transfer, and a separate PNG size selector with front and back previews.
+- Updated both language guides with steps for exporting a Java-ready copy from an HD project.
 - Replaced the blocking Pro dialog with a side panel and a portrait mobile drawer. Added direct mobile access, tool icons, six live brush samples, contextual controls and one-click pins for materials and commands.
 - Fixed Enter in tool search, added material lookup in English and Russian, and synchronized open layer and selection controls with canvas edits, undo and project changes.
 

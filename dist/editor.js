@@ -22,7 +22,10 @@ const snapshot=()=>({...stackSnapshot(),shadowEffect,data:data.slice(),slim,name
 function fitName(){ctx.font='700 16px Manrope, sans-serif';$('name').style.width=Math.ceil(ctx.measureText($('name').value).width+7)+'px'}
 function save(){return saveProject()}
 function syncModel(){
- layout=atlas(slim);$('type').value=slim?'slim':'wide';hover=-1;fitName();cache=null;
+ const resolution=skinSize(data);
+ layout=atlas(slim,resolution);$('projectSize').value=resolution;
+ if(png.width!==resolution)png.width=png.height=resolution;
+ $('type').value=slim?'slim':'wide';hover=-1;fitName();cache=null;
 }
 function restore(s){resetStack(s);if($('name').value!==s.name)exportName='';shadowEffect=s.shadowEffect||null;data=s.data.slice();slim=s.slim;$('name').value=s.name;syncModel();refresh()}
 function begin(){before=snapshot()}
@@ -55,7 +58,7 @@ function rgba(c){
  return [1,3,5,7].map(k=>k>=c.length?255:parseInt(c.slice(k,k+2),16));
 }
 function texture(){
- let img=tex.createImageData(64,64);
+ let img=tex.createImageData(layout.resolution,layout.resolution);
  displayPixels().forEach((c,i)=>img.data.set(rgba(c),4*i));tex.putImageData(img,0,0);
 }
 function refresh(){
@@ -63,8 +66,8 @@ function refresh(){
  $('undo').disabled=!undo.length;$('redo').disabled=!redo.length;
  updateEffectRow();texture();save();if(prefs.tabs)updateDock();draw();
  document.querySelectorAll('.layer img').forEach((img,l)=>{
-  let thumb=document.createElement('canvas');thumb.width=thumb.height=8;
-  thumb.getContext('2d').drawImage(png,8+l*32,8,8,8,0,0,8,8);
+  let thumb=document.createElement('canvas');const edge=8*layout.density;thumb.width=thumb.height=edge;
+  thumb.getContext('2d').drawImage(png,edge*(1+l*4),edge,edge,edge,0,0,edge,edge);
   img.src=thumb.toDataURL();
  });
 }
@@ -461,7 +464,7 @@ function reveal(){parts.fill(true);[...$('parts').children].forEach(b=>press(b,t
 action('reveal',reveal);
 $('type').onchange=()=>{
  const next=$('type').value==='slim';if(next===slim)return;
- begin();convertStack(next);data=changeArms(data,layout,atlas(next));slim=next;syncModel();commit();
+ begin();convertStack(next);data=changeArms(data,layout,atlas(next,layout.resolution));slim=next;syncModel();commit();
  message(tr('Рукава подогнаны под модель. Можно отменить'));
 };
 ['Основной','Верхний'].forEach((label,i)=>{
@@ -549,20 +552,23 @@ function loadSkin(pixels,isSlim,name,colors=custom){
 async function readSkin(file){
   if(file.size>5*1024*1024)throw Error();
   const scratch=document.createElement('canvas');
-  scratch.width=scratch.height=64;
+
   const tex=scratch.getContext('2d');
   let head=new DataView(await file.slice(0,24).arrayBuffer());
-  if(head.getUint32(0)!==0x89504e47||head.getUint32(4)!==0x0d0a1a0a||head.getUint32(16)!==64||![32,64].includes(head.getUint32(20)))throw Error();
+  if(head.getUint32(0)!==0x89504e47||head.getUint32(4)!==0x0d0a1a0a||!skinDimensions(head.getUint32(16),head.getUint32(20)))throw Error();
+  const resolution=head.getUint32(16);
+  scratch.width=scratch.height=resolution;
   let img=await createImageBitmap(file);
-  tex.clearRect(0,0,64,64);tex.drawImage(img,0,0);
-  let bytes=tex.getImageData(0,0,64,64).data,pixels=blanks();
-  for(let i=0;i<4096;i++){
+  if(img.width!==resolution||img.height!==head.getUint32(20)){img.close();throw Error()}
+  tex.drawImage(img,0,0);
+  let bytes=tex.getImageData(0,0,resolution,resolution).data,pixels=blanks(resolution);
+  for(let i=0;i<pixels.length;i++){
    let alpha=bytes[4*i+3];
    if(alpha)pixels[i]='#'+Array.from(bytes.slice(4*i,4*i+(alpha===255?3:4)),n=>n.toString(16).padStart(2,'0')).join('');
   }
-  let narrow=img.height===64;
+  let narrow=img.height===resolution;
   if(narrow){
-   const wide=atlas(false),thin=atlas(true);
+   const wide=atlas(false,resolution),thin=atlas(true,resolution);
    narrow=!pixels.some((c,i)=>c&&wide.map[i]?.face.layer===0&&!thin.map[i]);
   }else{
    const wide=atlas(false);
@@ -578,7 +584,7 @@ async function openFile(file){
   if(document.querySelector('dialog[open]:not(#proDialog)'))return;
   loadSkin(pixels,narrow,file.name.replace(/\.png$/i,''));
   message(narrow?tr('Открыто · Узкие руки (Slim)'):tr('Открыто · Широкие руки'));
- }catch{message(tr('Открой PNG со скином 64 × 64 или 64 × 32'))}
+ }catch{message(tr('Открой PNG со скином 64 × 64, 128 × 128 или 64 × 32'))}
 }
 action('open',()=>openLookup(false));
 $('file').onchange=e=>{openFile(e.target.files[0]);e.target.value=''};
@@ -597,7 +603,7 @@ window.ondrop=e=>{
   else if(file?.type==='image/png'&&file.size<=5*1024*1024){
    file.slice(0,24).arrayBuffer().then(buffer=>{
     const h=new DataView(buffer);
-    if(buffer.byteLength>=24&&(h.getUint32(16)!==64||![32,64].includes(h.getUint32(20))))loadReference(file);
+    if(buffer.byteLength>=24&&(!skinDimensions(h.getUint32(16),h.getUint32(20))))loadReference(file);
     else openFile(file);
    });
   }else openFile(file);
@@ -621,18 +627,36 @@ function validateName(){
 function showExport(){
  if(moving||document.querySelector('dialog[open]:not(#proDialog)'))return;
  closePanels();hideAngles();space=false;
- const full=Array(6).fill(true);
- for(const [id,yaw] of [['exportFront',-.26],['exportBack',Math.PI-.26]]){
-  const el=$(id),camera={flat:false,grid:false,zoom:1,dx:0,dy:0,previewScale:4.6,pitch:.1,yaw};
-  const geometry=project(layout,el.width,el.height,camera,full);
-  paintModel(el.getContext('2d'),geometry,displayPixels(),camera,[true,true],full);
- }
+ $('pngSize').value=layout.resolution;updateSizeHint();
  $('exportModel').textContent=slim?tr('Узкие руки (Slim)'):tr('Широкие руки');
  $('exportHidden').hidden=parts.every(Boolean)&&layers.every(Boolean);
  const merged=composite();$('exportWarning').hidden=!layout.map.some(({face},i)=>face.layer===0&&rgba(merged[i])[3]!==255);
  $('filename').value=cleanStem(exportName||$('name').value)||tr('Мой скин');
  validateName();$('exportDialog').showModal();$('filename').focus();$('filename').select();
 }
+function updateSizeHint(){
+ const size=+$('pngSize').value,output=resizeSkin(displayPixels(),size);
+ const geometryModel=size===layout.resolution?layout:atlas(slim,size);
+ const full=Array(6).fill(true);
+ for(const [id,yaw] of [['exportFront',-.26],['exportBack',Math.PI-.26]]){
+  const el=$(id),camera={flat:false,grid:false,zoom:1,dx:0,dy:0,previewScale:4.6,pitch:.1,yaw};
+  const geometry=project(geometryModel,el.width,el.height,camera,full);
+  paintModel(el.getContext('2d'),geometry,output,camera,[true,true],full);
+ }
+ const hint=$('resolutionHint'),hd=$('pngSize').value==='128';
+ hint.hidden=!hd&&layout.resolution===64;
+ hint.textContent=hd?bi('Для Java выбери 64 × 64. Размер проекта останется прежним.','Choose 64 × 64 for Java. Project resolution stays unchanged.'):
+  bi('Уменьшится только PNG. Проект сохранит все детали 128 × 128.','Only the PNG is reduced. Your project keeps all 128 × 128 details.');
+}
+$('pngSize').onchange=updateSizeHint;
+$('projectSize').onchange=e=>{
+ const next=+e.target.value;
+ if(moving||layout.resolution===next){e.target.value=layout.resolution;return}
+ begin();
+ data=resizeSkin(data,next);
+ for(const sheet of sheets)if(sheet.pixels)sheet.pixels=resizeSkin(sheet.pixels,next);
+ mask=null;special='';syncModel();choose(0);commit(true);
+};
 action('export',showExport);
 action('exportClose',()=>$('exportDialog').close());
 action('cancelExport',()=>$('exportDialog').close());
@@ -647,7 +671,14 @@ $('exportForm').onsubmit=e=>{
  if(!stem)return;
  texture();
  const link=document.createElement('a');
- link.download=stem+'.png';link.href=png.toDataURL('image/png');
+ const size=+$('pngSize').value;
+ let output=png;
+ if(size!==layout.resolution){
+  output=document.createElement('canvas');output.width=output.height=size;
+  const g=output.getContext('2d'),image=g.createImageData(size,size);
+  resizeSkin(displayPixels(),size).forEach((c,i)=>image.data.set(rgba(c),4*i));g.putImageData(image,0,0);
+ }
+ link.download=stem+'.png';link.href=output.toDataURL('image/png');
  document.body.append(link);link.click();link.remove();
  exportName=stem;save();$('exportDialog').close();
  message(tr('В игре выбери ')+(slim?tr('узкие руки (Slim)'):tr('широкие руки')));

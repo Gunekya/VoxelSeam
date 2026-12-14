@@ -216,6 +216,39 @@ try{
   await page.close();
  }
  console.log(engine,'Pro panel, materials, shortcuts, pinning and non-modal undo passed');
+ const hd=await open();
+ await hd.click('#new');await hd.selectOption('#newSize','128');
+ assert.equal(await hd.inputValue('#newModel'),'slim');
+ await hd.click('#makeSkin');await hd.waitForFunction(()=>cache&&layout.resolution===128);
+ assert.deepEqual(await hd.evaluate(()=>[data.length,layout.face(2,1,0).width]),[16384,6]);
+ await hd.evaluate(()=>setColor('#00ff0080'));
+ await hd.mouse.click(...await point(hd,1,5,11));
+ await hd.click('#flat');await hd.waitForFunction(()=>cache);
+ await hd.evaluate(()=>setColor('#cc11aa'));
+ await hd.mouse.click(...await point(hd,3,3,15));
+ const hdPixels=()=>hd.evaluate(()=>[layout.resolution,data[layout.face(1,1,0).at(5,11)],data[layout.face(3,1,0).at(3,15)],data.filter(x=>x==='#cc11aa').length]);
+ const expectedHD=[128,'#00ff0080','#cc11aa',1];
+ assert.deepEqual(await hdPixels(),expectedHD);
+ await stored(hd);await hd.reload();await hd.waitForFunction(()=>!document.body.inert&&!!cache&&!!book);
+ assert.deepEqual(await hdPixels(),expectedHD);
+ const hdProject=await download(hd,()=>hd.evaluate(()=>portable(false)));
+ await hd.click('#export');
+ const hdPng=await download(hd,()=>hd.click('#downloadPng'));
+ assert.deepEqual([hdPng.readUInt32BE(16),hdPng.readUInt32BE(20)],[128,128]);
+ await hd.click('#export');await hd.selectOption('#pngSize','64');
+ const java=await download(hd,()=>hd.click('#downloadPng'));
+ assert.deepEqual([java.readUInt32BE(16),java.readUInt32BE(20)],[64,64]);
+ assert.deepEqual(await hdPixels(),expectedHD);
+ await hd.click('#settingsBtn');await hd.selectOption('#projectSize','64');await hd.keyboard.press('Escape');
+ assert.equal(await hd.evaluate(()=>data.length),4096);
+ await hd.keyboard.press('Control+z');assert.deepEqual(await hdPixels(),expectedHD);
+ for(const [selector,name,mimeType,buffer] of [['#file','hd.png','image/png',hdPng],['#projectFile','hd.voxelseam','application/json',hdProject]]){
+  await hd.evaluate(()=>loadSkin(blanks(),true,'empty'));
+  await hd.setInputFiles(selector,{name,mimeType,buffer});
+  await hd.waitForFunction(()=>layout.resolution===128&&cache);
+  assert.deepEqual(await hdPixels(),expectedHD);
+ }
+ await hd.close();console.log(engine,'128px editing, persistence, resize, PNG and project round trips passed');
  const full=await open(1250,800,()=>{
   const put=IDBObjectStore.prototype.put;
   IDBObjectStore.prototype.put=function(value,key){

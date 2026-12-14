@@ -22,7 +22,7 @@ function updateGuide(){
   const {scale,cx,cy}=cache;
   ctx.save();
   ctx.strokeStyle='#211739';ctx.lineWidth=3;
-  const border=()=>ctx.strokeRect(cx+(f.left-32)*scale,cy+(f.top-32)*scale,f.width*scale,f.height*scale);
+  const border=()=>ctx.strokeRect(cx+(f.left-layout.resolution/2)*scale,cy+(f.top-layout.resolution/2)*scale,f.width*scale,f.height*scale);
   border();ctx.strokeStyle='#f0daff';ctx.lineWidth=1.5;border();
   ctx.restore();
  }

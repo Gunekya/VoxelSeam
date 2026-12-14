@@ -1073,3 +1073,7 @@ main:has(#proDialog[open]) #stage:not(.split):has(#proDock:not([hidden])) .foot{
  #proDialog .materialGrid canvas{height:19px}
  #proDialog .toolGrid button{min-height:44px;padding-block:3px;gap:3px}
 }
+select.sizeChoice{width:auto;min-width:118px;padding:8px 10px;background:var(--bg);border:1px solid var(--line);border-radius:8px;appearance:auto}
+.exportInfo{flex-wrap:wrap;gap:7px}
+#resolutionHint{margin:-4px 0 12px;font-size:13px;color:var(--muted)}
+#newSkin .proField select{max-width:60%}

@@ -15,8 +15,8 @@ function pack(s){
  return {indices,dict,...packStack(s),shadowEffect:s.shadowEffect||null,slim:s.slim,name:s.name};
 }
 function unpack(s){
- if(s.indices?.length!==4096||!Array.isArray(s.dict))throw Error('Invalid project');
- check(typeof s.slim==='boolean'&&typeof s.name==='string'&&s.name.length<=256&&typeof s.indices==='string'&&s.dict.length<=4096);
+ if(![4096,16384].includes(s.indices?.length)||!Array.isArray(s.dict))throw Error('Invalid project');
+ check(typeof s.slim==='boolean'&&typeof s.name==='string'&&s.name.length<=256&&typeof s.indices==='string'&&s.dict.length<=s.indices.length);
  if(s.shadowEffect){
   const fx=s.shadowEffect;
   check(['soft','classic','joints','anime'].includes(fx.style)&&Number.isFinite(fx.strength)&&fx.strength>=0&&fx.strength<=100&&typeof fx.area==='string'&&typeof fx.layer==='string');
@@ -117,7 +117,7 @@ function libButton(parent,text,label,fn,ico){
 function selectProject(item,copy){
  const img=unpack(item.current);
  if(selectSuit){
-  loadingId++;setSuit(displayPixels(composite(img),img.shadowEffect,atlas(img.slim)),img.slim,img.name);$('library').close();return;
+  loadingId++;setSuit(displayPixels(composite(img),img.shadowEffect,atlas(img.slim,skinSize(img.indices||img.data))),img.slim,img.name);$('library').close();return;
  }
  save();
  $('library').close();
@@ -143,7 +143,7 @@ function makeCard(record,history){
  const preview=element('canvas');preview.width=156;preview.height=158;
  const cam={flat:false,grid:false,zoom:1,dx:0,dy:0,previewScale:4.35,pitch:.16,yaw:-.42};
  const full=Array(6).fill(true);
- const renderThumb=()=>paintModel(preview.getContext('2d'),project(atlas(img.slim),156,158,cam,full),displayPixels(composite(unpack(img)),img.shadowEffect,atlas(img.slim)),cam,[true,true],full);
+ const renderThumb=()=>paintModel(preview.getContext('2d'),project(atlas(img.slim,skinSize(img.indices||img.data)),156,158,cam,full),displayPixels(composite(unpack(img)),img.shadowEffect,atlas(img.slim,skinSize(img.indices||img.data))),cam,[true,true],full);
  preview.paint=renderThumb;thumbObserver.observe(preview);
  const trashed=!!record.deletedAt;
  const open=()=>trashed?toggleTrash(record,false):history?goBack(record.id):active&&!selectSuit?$('library').close():selectProject(record,false);
