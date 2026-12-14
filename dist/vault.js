@@ -6,9 +6,10 @@ const vault=(()=>{
  const mark=()=>{
   const flag=unsafe||(dirty.size&&!pending)?'error':pending?'pending':'done';
   const label=flag==='error'?bi('Нет записи на диск. Скачай проект через галерею','Storage failed. Download the project from Gallery'):
-   pending?bi('Сохранение…','Saving…'):tr('В галерее');
+   pending?bi('Сохранение…','Saving…'):bi('Сохранено','Saved');
   $('gallery').dataset.state=flag;
-  $('gallery').title=label;
+  $('gallery').title=tr('Галерея')+' · '+label;
+  $('gallery').setAttribute('aria-label',$('gallery').title);
   $('saved').textContent=label;
   if(flag==='error')$('libStatus').textContent=label;
   $('storageAlert').hidden=flag!=='error';$('storageAlert').textContent=label;
@@ -156,9 +157,9 @@ async function importProjects(file){
 function projectActions(bar,page){
  const trash=page==='trash';
  const btn=(ru,en,fn)=>libButton(bar,bi(ru,en),bi(ru,en),fn);
- btn('Проект ↓','Project ↓',()=>portable(false));
- btn('Вся библиотека ↓','Library ↓',()=>portable(true));
- btn('Открыть .voxelseam','Open .voxelseam',()=>$('projectFile').click());
+ btn('Скачать проект','Download project',()=>portable(false));
+ btn('Скачать всю библиотеку','Back up library',()=>portable(true));
+ btn('Открыть проект','Open project',()=>$('projectFile').click());
  btn(trash?'Галерея':'Корзина',trash?'Gallery':'Trash',()=>openLibrary(trash?'gallery':'trash'));
 }
 $('projectFile').onchange=e=>{importProjects(e.target.files[0]);e.target.value=''};

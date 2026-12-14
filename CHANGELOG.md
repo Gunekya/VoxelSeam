@@ -6,7 +6,11 @@
 - Added IndexedDB migration, project files, library backups, a trash view and a visible storage warning. Import creates copies.
 - Added Pro tools for layers, masked drawing, selection, gradients, shapes, textures, cross-face fill, custom shortcuts and seam checks. The eyedropper keeps alpha.
 - Added starred outfits, protection for selected pixels during transfer, a wider editable 3D view beside 2D and a left-handed layout.
-- Added PNG frame export and WebM recording in browsers that support it.
+- Added PNG frame export, animated GIF downloads and WebM recording in browsers that support it.
+- Made the first drawing step, mobile tools and PNG versus project downloads explicit. Added keyboard painting, a skip link, selection feedback and layer undo in Pro.
+- Added outfit samples, clearer before/after controls and recovery when the next outfit file fails to load. Undo also restores the surface revealed by an outfit change.
+- Added group operations, selection resizing, floating desktop panels, synchronized comparisons and variant creation.
+- Store small strokes as pixel changes and redraw a smaller region for local edits when the camera is unchanged.
 - Bounded photo decoding and rendering buffers. Added lazy gallery previews and tests for storage, geometry, export and touch controls.
 
 ## 0.1.0 — Just for Fun Edition

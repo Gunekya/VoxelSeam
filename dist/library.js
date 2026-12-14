@@ -180,6 +180,7 @@ function makeCard(record,history){
   }
   openLibrary(libraryPage);
  },'trash-2');
+ if(!selectSuit&&!active&&!trashed)proButton(card,'Сравнить','Compare',()=>compareWith(record)).className='compareSkin';
  $('cards').append(card);
 }
 function toggleTrash(record,trash){

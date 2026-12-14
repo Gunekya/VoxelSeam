@@ -784,11 +784,186 @@ body.light .skinCard .outfitStar{color:#ffdd83}
 @media(min-width:911px){#stage:not(.split) #proDock{top:auto;bottom:6px}#stage:not(.split):has(#proDock:not([hidden])) #tips{visibility:hidden}}
 @media(max-width:910px){#stage:not(.split) #proDock{top:60px}}
 @media(max-height:500px) and (orientation:landscape){#stage:not(.split) #proDock{top:auto;bottom:4px;max-width:48%}}
+
+/* Everyday drawing, compact controls and accessible keyboard focus. */
+.srOnly{position:absolute;width:1px;height:1px;overflow:hidden;clip-path:inset(50%);white-space:nowrap}
+#canvas:focus-visible{outline:2px solid var(--purple);outline-offset:-3px}
+#tips.first{color:var(--bright);font-weight:680;display:flex}
+#jumpToCanvas{position:fixed;top:-120px;left:8px;z-index:80;background:var(--active);color:var(--bright)}
+#jumpToCanvas:focus{top:8px}
+#leftBottom{background:var(--panel);z-index:2}
+@media(min-width:911px){
+ #left .toolScroll{overflow:auto;scrollbar-width:thin;min-height:0;flex:auto}
+ #leftBottom{flex-shrink:0}
+}
+#leftBottom button{flex-shrink:1}
+@media(min-width:911px) and (max-height:940px){
+ #left section{padding-block:10px}
+ #left h2{margin-bottom:7px}
+ #left #tools button,#left #patchBtn,#left #pro{height:clamp(30px,4vh,37px)}
+ #left #parts{height:clamp(82px,12vh,114px);margin-block:8px}
+ #left #size{margin-block:12px}
+}
+@media(max-width:910px){#left .toolScroll{display:contents}}
+#new{color:var(--accent-text,var(--purple));background:var(--accent-soft,#372d52)}
+#transfer{background:transparent;color:var(--bright)}
+#transfer:hover{background:var(--active)}
+#moreActions,#quickSurface{display:none}
+#moreDialog{width:min(360px,93vw)}
+#moreDialog>button{width:100%;height:46px;justify-content:flex-start;padding:0 12px}
+#moreDialog .note{font-size:13px;margin:12px}
+#mobileTools>span,#mobileColor>span{pointer-events:none;display:grid;line-height:1.16;gap:3px;text-align:left}
+nav small{display:block;color:var(--muted);font-size:11px}
+#openProject{margin-top:8px}
+.projectDownload{margin-top:15px;border-top:1px solid var(--line);padding-top:12px}
+.projectDownload small{display:block;font-size:12px;color:var(--muted);margin:7px 0}
+#saveEditable{margin:0;height:39px}
+#newModel{background:var(--field,#292936);border-radius:8px;padding:8px}
+#fitMore{margin:2px 0;font-size:13px}
+#fitMore summary{cursor:pointer;color:var(--accent-text,#d8c6ff);padding:8px 0}
+#fitMore[open]>*{margin-bottom:8px}
+#fitMore #fitParts{gap:4px}
+#fitNote{line-height:1.4;min-height:0}
+#fitting:not(.hasOutfit) :is(#fitMore,#fitPresets,h3,.keep){display:none}
+#fitting .fitActions{position:sticky;bottom:-22px;background:var(--panel);margin-top:8px;padding:10px 0;z-index:4;border-top:1px solid var(--line)}
+#fitting .fitActions button{height:42px}
+#fitting .fitOptions{gap:8px}
+#fitting #demoSuit,#fitPresets button{min-height:38px}
+#fitting .suitChoices{gap:6px;justify-content:space-evenly}
+#fitting .suitChoices button{margin:0;padding:0 6px}
+#fitting button:disabled,.proRow button:disabled{opacity:.62}
+#proDialog .proRow.sheet{display:grid;grid-template-columns:minmax(0,1fr) auto auto}
+#proDialog .sheet button:first-child{display:block;text-overflow:ellipsis;text-align:left;min-width:0}
+#proDialog .proHead{position:sticky;top:-26px;padding:7px 0;z-index:2;background:var(--panel)}
+#proDialog .proBody [role=status]{font-size:13px;color:var(--accent-text,var(--purple))}
+#proDialog .proBody button{white-space:normal;height:auto;min-height:38px}
+#proDialog .sheet button{padding-inline:7px}
+#proDialog>.proRow:last-child:empty{margin:0}
+#proDialog #layerUndo{margin-left:auto}
+#motionDialog .proRow{justify-content:center;gap:4px;flex-wrap:wrap}
+#motionDialog .proRow button{padding:0 8px}
+#storageAlert{height:auto;max-height:110px}
+@media(min-width:911px){
+ header .actions #new span,header .actions #open span{display:inline}
+ header .actions #new{gap:6px;padding-inline:9px}
+ body:not(.focus) #saved{font-size:11px}
+ #stage:has(#proDock:not([hidden])) .foot{bottom:42px;gap:0}
+ #stage:has(#proDock:not([hidden])) #tips{display:none}
+}
+@media(max-width:1160px) and (min-width:911px){
+ header .brand{font-size:0;padding-right:6px;gap:0}
+ header .actions #transfer span{display:inline}
+ header .actions #transfer{font-size:12px;gap:4px;padding-inline:4px}
+ header #name{max-width:10vw}
+}
+@media(max-width:910px){
+ #quickSurface{display:flex;gap:6px;padding:9px 14px;order:-3;border-bottom:1px solid var(--line)}
+ #quickSurface button{flex:1}
+ #right>section:has(#palette){order:-2;padding-top:10px;padding-bottom:12px}
+ #right>section:has(#palette) h2{margin-bottom:8px}
+ #right #palette{gap:7px}
+ #right #palette button{min-height:24px}
+ #leftBottom{position:static}
+ #tips.first{font-size:12px;text-align:center;padding:0 8px}
+ #moreActions{display:flex;font-size:15px;letter-spacing:1px}
+ header .libraryActions #browse,header .libraryActions #historyBtn,header .actions #settingsBtn{display:none}
+ header #new span,header #open span{display:inline}
+ header .actions #new,header .actions #open,header .actions #export{padding-inline:8px!important;gap:5px!important;font-size:13px!important}
+ header .actions #transfer span{display:none}
+ header .actions,.libraryActions{gap:4px!important}
+ #proDialog .proHead{top:-13px}
+ #stage:has(#proDock:not([hidden])) .foot{gap:2px}
+}
+@media(max-width:640px){
+ #fitting{padding:12px}
+ #fitting .fitActions{bottom:-12px}
+ #fitting .fitPreview{height:clamp(170px,34dvh,286px);grid-template-rows:auto minmax(0,1fr) auto;padding:5px}
+ #fitting .fitGrid{display:grid;grid-template-columns:1fr}
+ #fitSource{font-size:12px}
+ #fitting .fitOptions{gap:5px}
+ #fitTitle{font-size:19px!important}
+ #fitting .fitActions button{font-size:13px}
+ header #transfer,header .libraryActions #gallery{display:none}
+ header .actions{margin:0;justify-content:space-between;flex:1}
+ header .actions #new,header .actions #open,header .actions #export{padding-inline:7px!important;font-size:13px!important}
+ header .actions #open{border:0}
+ header .actions #open svg{display:none}
+ #proDialog .sheet button{padding-inline:5px;font-size:12px}
+ #proDialog .proHead{top:-14px}
+ nav:has(#brushModes:not([hidden])) :is(#mobileTools,#mobileColor)>span{display:none}
+}
+@media(max-width:370px){
+ header .actions #new svg{display:none}
+ header .actions #new,header .actions #open,header .actions #export{font-size:12px!important;padding-inline:6px!important}
+}
+@media(max-height:500px) and (orientation:landscape){
+ #fitting{padding:8px 14px;width:min(760px,98vw);max-height:98dvh;overflow:auto}
+ #fitting .fitGrid{grid-template-columns:42% 1fr;height:calc(98dvh - 110px);gap:10px;margin-top:3px;grid-template-rows:minmax(0,1fr)}
+ #fitting .fitPreview{height:100%;grid-template-rows:auto minmax(0,1fr) auto;padding:4px}
+ #fitting .fitOptions{overflow:auto;gap:5px;padding-right:5px}
+ #fitting .fitOptions>*{flex-shrink:0}
+ #fitting .fitActions{padding:5px 0;margin-top:4px;bottom:-8px}
+ #fitting #fitTitle{font-size:17px}
+ #exportDialog{padding:12px 16px;width:min(730px,97vw);max-height:96dvh}
+ #exportDialog .exportViews{margin:0;float:left;width:36%;padding:5px;margin-right:14px}
+ #exportDialog .exportInfo{margin:4px 0 7px}
+ #exportDialog .exportViews canvas{max-width:90px}
+ #exportDialog .exportActions{margin-top:9px}
+ #exportDialog .projectDownload{clear:both;margin-top:8px;padding-top:7px}
+ #exportDialog .projectDownload small{margin-bottom:0}
+ #exportDialog .row h2{font-size:17px}
+ #stage:not(.split) #tips.first{display:none}
+ #leftBottom{position:static}
+}
+.groupHeader{background:var(--field,#29293a);padding:4px;border-radius:8px;overflow-wrap:anywhere}
+.groupHeader>button:first-child{max-width:100%;margin-right:auto}
+#proDialog canvas.transformPreview{position:static;width:min(100%,240px);height:auto;display:block;margin:auto;image-rendering:pixelated;background:#201e2c;cursor:default;touch-action:pan-y}
+#proDialog .sheet button:first-child{white-space:nowrap}
+#moreActions{letter-spacing:normal}
+#moreActions:after{content:'';position:absolute;top:3px;right:2px;width:7px;height:7px;background:#67d8ab;border-radius:50%}
+#moreActions{position:relative}
+.libraryActions:has(#gallery[data-state=error]) #moreActions:after{background:#ff647f}
+.libraryActions:has(#gallery[data-state=pending]) #moreActions:after{background:#ffcf65}
+@media(min-width:1210px) and (max-width:1510px){header #saved{display:flex;max-width:100px}}
+@media(max-width:910px){#moreActions{font-size:12px;padding:0 6px!important}}
+@media(max-width:399px){header .actions{margin-left:7px}}
+#fitting .fitActions{align-items:center}
+#fitting .fitActions p{font-size:12px;line-height:1.28;margin:0 auto 0 0;color:var(--muted)}
+@media(max-width:640px){#fitting .fitActions{flex-wrap:wrap;gap:6px 12px}#fitting .fitActions p{flex-basis:100%}}
+#proDock button[aria-pressed=true]{border-color:var(--purple)}
+
+.floatGrip{display:none}
+@media(min-width:1061px){
+ body:not(.focus) main:has(.floatingPanel){display:block}
+ main:has(.floatingPanel) #stage{height:100%}
+ main:has(.floatingPanel) .panelGrip{display:none}
+ aside.floatingPanel{position:fixed;z-index:6;max-height:calc(100dvh - var(--topBound) - 24px);border:1px solid var(--line);border-radius:14px;box-shadow:0 10px 24px #08071855}
+ aside.floatingPanel:focus-within{z-index:7}
+ #left.floatingPanel{width:var(--panel-tools)}
+ #right.floatingPanel{width:var(--panel-colors)}
+ .floatingPanel .floatGrip{display:flex;position:sticky;top:0;align-items:center;justify-content:space-between;padding:3px 12px;cursor:move;touch-action:none;z-index:4;background:var(--panel);border-bottom:1px solid var(--line);color:var(--muted)}
+ .floatGrip button{font-size:12px;padding:0 8px;height:30px}
+}
+.compareSkin{width:100%;margin-top:5px;color:var(--accent-text,var(--purple));font-size:13px;background:var(--accent-soft,#312b44)}
+.variantCompare{width:min(628px,96vw)}
+.comparePair{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:10px;text-align:center}
+.comparePair strong{display:block;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.comparePair canvas{position:static;width:100%;height:auto;background:var(--stage-core,#373449);border-radius:10px;margin-top:8px}
+
+@media(max-height:500px) and (orientation:landscape){
+ #stage:not(.split) .foot:has(#tips.first){overflow:visible}
+ #stage:not(.split) .foot #tips.first{display:block;position:fixed;left:8px;bottom:57px;width:124px;padding:4px;line-height:1.28;text-align:center;white-space:normal}
+ .navTop #stage:not(.split) .foot #tips.first{bottom:4px}
+ #stage:not(.split) .top{padding-bottom:32px}
+}
+@media(min-width:641px){#moreActions:after{display:none}}
+#fitting .fitActions p{color:var(--bright)}
 </style>
 </head>
 <body>
+<button id="jumpToCanvas">Перейти к рисованию</button>
 <noscript>VoxelSeam edits Minecraft skins in 3D and needs JavaScript. <a href="about/">English guide</a> · <a href="ru/">Руководство</a></noscript>
-<input hidden id="projectFile" type="file" accept=".voxelseam"><button id="storageAlert" hidden></button>
+<input hidden id="projectFile" type="file" accept=".voxelseam"><button id="storageAlert" aria-live="assertive" hidden></button>
 <div id="installBar" hidden>
  <button id="installApp"><img src="data:image/svg+xml;base64,PHN2ZyB4bWxucz0iaHR0cDovL3d3dy53My5vcmcvMjAwMC9zdmciIHZpZXdCb3g9IjAgMCAzNiAzNiI+PHBhdGggZmlsbD0iI2M2YWZmZiIgZD0iTTIgOSAxOCAxbDE2IDgtMTYgOXoiLz48cGF0aCBmaWxsPSIjYTA4MWZmIiBkPSJNMiA5bDE2IDggMSAxOEwyIDI2eiIvPjxwYXRoIGZpbGw9IiM3MTUyZDYiIGQ9Ik0xOCAxN2wxNi04djE3bC0xNiA5eiIvPjxwYXRoIHN0cm9rZT0iIzIzMTgzMyIgc3Ryb2tlLXdpZHRoPSIzLjMiIGQ9Ik03IDE2djVtNi0ydjUiLz48cGF0aCBmaWxsPSIjZWJlM2ZmIiBkPSJtMjIgMTggNC0ydjRsLTQgMnptNCAyIDQtMnY0bC00IDJ6Ii8+PC9zdmc+Cg==" width="23" height="23" alt="">Установить VoxelSeam</button>
  <button id="dismissInstall" data-i="x" title="Скрыть предложение установки"></button>
@@ -804,16 +979,17 @@ body.light .skinCard .outfitStar{color:#ffdd83}
 <span id="saved" role="status"></span>
 <div class="actions">
 <button id="new" title="Создать скин" data-i="file-plus-2"><span>Создать</span></button>
-<button id="transfer" title="Перенос тела" aria-label="Перенос тела"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linejoin="round" aria-hidden="true"><path d="M8 3a4 4 0 0 0 8 0l6 3-2 6-3-1v10H7V11l-3 1-2-6Z"/></svg><span>Перенос тела</span></button>
-<button id="open" class="outline" data-i="folder-open" title="Открыть PNG или найти по нику"><span>Открыть</span></button>
+<button id="transfer" title="Примерить одежду с другого скина" aria-label="Перенести костюм"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linejoin="round" aria-hidden="true"><path d="M8 3a4 4 0 0 0 8 0l6 3-2 6-3-1v10H7V11l-3 1-2-6Z"/></svg><span>Перенести костюм</span></button>
+<button id="open" class="outline" data-i="folder-open" title="Открыть скин, проект или найти по нику"><span>Открыть</span></button>
 <input type="file" id="file" accept="image/png" hidden>
-<button id="export" data-i="download" class="primary" title="Скачать PNG (Ctrl + S)">Скачать<span>&nbsp;PNG</span></button>
+<button id="export" data-i="download" class="primary" title="Скачать скин или проект (Ctrl + S)">Скачать</button>
 <button id="settingsBtn" title="Настройки" aria-label="Настройки"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linejoin="round" aria-hidden="true"><path d="M10 2h4l.7 2.4 2 .9 2.2-1.1 2.8 3-1.1 2.1.8 1.8 1.6.4v2.1l-2 .9-.6 1.6.9 2-2.7 2.5-2.2-.8-1.8.8L14 23h-4l-.7-2.4-1.9-.8-2.1.9-2.7-2.8 1-2.1-.8-1.7L1 13.5v-3L3 10l.7-1.9-1-2L5.5 3.5l2.1 1 1.7-.7Z"/><circle cx="12" cy="12.4" r="3.5"/></svg></button>
 </div>
 </header>
 <main>
 <aside id="left">
-<section><h2>Инструменты</h2><div id="tools"></div><button id="pro" title="Ctrl + K" data-i="grid-3x3">Pro <kbd>Ctrl K</kbd></button><button id="patchBtn" data-i="squares-unite">Мои нашивки</button></section>
+<div class="toolScroll">
+<section><h2>Инструменты</h2><div id="tools"></div><button id="pro" title="Дополнительные инструменты (Ctrl + K)" data-i="grid-3x3">Pro · Ещё <kbd>Ctrl K</kbd></button><button id="patchBtn" data-i="squares-unite">Мои нашивки</button></section>
 <section class="settings">
 <div id="brushModes" role="group" aria-label="Режим инструмента" hidden>
  <button id="lightBrush" data-i="sun-medium" aria-pressed="true" title="Осветлить пиксели">Свет</button>
@@ -832,11 +1008,12 @@ body.light .skinCard .outfitStar{color:#ffdd83}
 <div id="parts" aria-label="Видимость частей тела"></div>
 <p class="small">Нажми, чтобы скрыть</p>
 </section>
+</div>
 <div id="leftBottom"><button id="refBtn" data-i="image" title="Окно с изображением">Референс</button><button id="help" title="Как рисовать?" data-i="circle-help"></button></div>
 </aside>
 <div id="stage">
 <canvas id="worldMain" class="panorama" hidden aria-hidden="true"></canvas>
-<canvas id="canvas" aria-label="Область редактирования скина"></canvas>
+<canvas id="canvas" tabindex="0" aria-describedby="canvasHelp" aria-label="Область редактирования скина"></canvas>
 <div id="guide" hidden>
  <button id="hints" data-i="circle-help" aria-pressed="true" title="Показывать названия частей и граней">Подсказки</button>
  <div id="miniBox"><canvas id="mini" aria-label="Объёмный вид. Перетащи, чтобы повернуть"></canvas></div>
@@ -867,6 +1044,7 @@ body.light .skinCard .outfitStar{color:#ffdd83}
 </div>
 <button id="quickBack" data-i="undo-2" hidden></button>
 <div id="strokeFace" hidden></div>
+<span id="canvasHelp" class="srOnly">Стрелки перемещают курсор, пробел рисует. Поворот с помощью Shift и стрелок.</span>
 <div id="toast" role="status"></div>
 <div id="drop">Скин или фото для референса</div>
 </div>
@@ -882,16 +1060,16 @@ body.light .skinCard .outfitStar{color:#ffdd83}
 <h2 class="row">Палитра<span class="paletteHead"><button id="extractBtn" title="Получить палитру из изображения" data-i="image">Из фото</button><button id="add" data-i="plus" title="Добавить текущий цвет"></button></span></h2>
 <div id="palette"></div>
 </section>
-<section class="layers"><h2>Слои</h2>
+<section class="layers"><h2>Слои скина</h2>
 <div id="layerList"></div>
 <div class="layer" id="effectRow" hidden><button id="editEffect" data-i="sparkles"><span></span></button><button id="toggleEffect"></button></div>
 </section>
 </aside>
 </main>
 <nav>
-<button id="mobileTools" data-i="pencil" aria-label="Инструменты">Инструменты</button>
+<button id="mobileTools" aria-controls="left" data-i="pencil" aria-label="Инструменты">Инструменты</button>
 <button id="mobileHelp" data-i="circle-help" title="Справка"></button>
-<button id="mobileColor" aria-label="Цвет и слои">Цвет и слои</button>
+<button id="mobileColor" aria-controls="right" aria-label="Цвет и слои">Цвет и слои</button>
 </nav>
 <div id="refWindow" hidden role="region" aria-label="Референс">
  <div id="refHandle"><i data-i="grip-horizontal"></i>Референс<button id="removeRef" title="Удалить фото из проекта" data-i="trash-2"></button><button data-i="minus" id="hideRef" title="Скрыть референс"></button></div>
@@ -956,6 +1134,7 @@ body.light .skinCard .outfitStar{color:#ffdd83}
 <dialog id="lookup" class="studio extraDialog" aria-labelledby="lookupTitle">
  <div class="row studioHead"><h2 id="lookupTitle">Открыть скин</h2><button data-close data-i="x" title="Закрыть"></button></div>
  <button id="openPng" class="outline" data-i="folder-open">Выбрать PNG на устройстве</button>
+ <button id="openProject" class="outline" data-i="folder-open">Открыть проект .voxelseam</button>
  <form id="lookupForm">
   <label for="nick">Ник игрока Minecraft Java</label>
   <div class="nickRow"><input id="nick" placeholder="Например, Alex" maxlength="16" spellcheck="false" autocomplete="off" required><button class="primary" type="submit" id="searchNick">Найти</button></div>
@@ -967,10 +1146,11 @@ body.light .skinCard .outfitStar{color:#ffdd83}
   <div class="row"><strong id="nickLabel"></strong><button class="primary" id="takeNick">Открыть</button></div>
  </div>
 </dialog>
-<dialog id="newSkin" class="studio extraDialog">
- <div class="row studioHead"><h2>Создать скин</h2><button data-close data-i="x" title="Закрыть"></button></div>
+<dialog id="newSkin" class="studio extraDialog" aria-labelledby="createTitle">
+ <div class="row studioHead"><h2 id="createTitle">Создать скин</h2><button data-close data-i="x" title="Закрыть"></button></div>
  <div id="templates"></div>
- <div class="row"><strong>Стартовая палитра</strong><button id="newPhoto" data-i="image">Из фото</button></div>
+ <label class="proField">Ширина рук<select id="newModel"><option value="slim">Slim · 3 пикселя</option><option value="wide">Classic · 4 пикселя</option></select></label>
+ <div class="row"><strong>Цвета по желанию</strong><button id="newPhoto" data-i="image">Из фото</button></div>
  <div id="startPalettes"></div>
  <p class="note">Палитра задаёт цвета худи и обуви. Для чистой основы она появится в панели рисования.</p>
  <div class="fitActions"><button data-close>Отмена</button><button id="makeSkin" class="primary" data-i="check">Создать</button></div>
@@ -1072,14 +1252,14 @@ body.light .skinCard .outfitStar{color:#ffdd83}
  Фото <a href="https://polyhaven.com/a/small_cave">Small Cave</a>, <a href="https://polyhaven.com/a/kloppenheim_06">Kloppenheim 06</a> и <a href="https://polyhaven.com/a/sunset_forest">Sunset Forest</a> с <a href="https://polyhaven.com/license">Poly Haven (CC0)</a>. Для города модель <a href="https://sketchfab.com/models/94b24a60dc1b48248de50bf087c0f042">Littlest Tokyo</a> от Glen Fox (glenatron) размножена и повёрнута для кругового рендера. Лицензия <a href="https://creativecommons.org/licenses/by/4.0/">CC BY 4.0</a>.</details>
  <div class="fitActions"><button data-close class="primary" data-i="check">Готово</button></div>
 </dialog>
-<dialog id="motionDialog" class="studio">
+<dialog id="motionDialog" class="studio" aria-label="В движении">
  <div class="row studioHead"><h2>В движении</h2><button id="motionWorld" data-i="image">Фон</button><button data-close data-i="x" title="Закрыть"></button></div>
  <div class="tabs" id="poses"><button>Покой</button><button>Ходьба</button><button>Бег</button><button>Красться</button></div>
  <div class="demoScene"><canvas class="panorama" id="worldMotion" hidden aria-hidden="true"></canvas><canvas id="player" width="360" height="420" aria-label="Потяни, чтобы повернуть скин"></canvas></div>
  <div class="playback"><button id="playback" data-i="pause" title="Пауза"></button><input id="timebar" type="range" min="0" max="1000" value="0" aria-label="Кадр движения"><div class="select"><select id="speed" aria-label="Скорость"><option value=".25">0,25×</option><option value=".5">0,5×</option><option value="1" selected>1×</option><option value="1.5">1,5×</option></select><i data-i="chevron-down"></i></div><button id="sideView" data-i="rotate-3d" title="Повернуть на 90°"></button></div>
  <p class="small">Потяни за модель, чтобы осмотреть её со всех сторон.</p>
 </dialog>
-<dialog id="library" class="studio">
+<dialog id="library" class="studio" aria-label="Галерея и история">
  <div class="row studioHead"><div class="tabs"><button id="galleryTab" data-i="images">Галерея</button><button id="historyTab" data-i="history">История</button></div><button data-close data-i="x" title="Закрыть"></button></div>
  <div id="libraryIntro"></div>
  <div id="libraryBar"></div>
@@ -1088,7 +1268,7 @@ body.light .skinCard .outfitStar{color:#ffdd83}
 </dialog>
 <dialog id="dialog"><form method="dialog"><button data-i="x" title="Закрыть"></button></form><div id="content"></div></dialog>
 <dialog id="exportDialog" aria-labelledby="exportTitle">
- <div class="row"><h2 id="exportTitle">Скачать скин</h2><button id="exportClose" data-i="x" title="Закрыть"></button></div>
+ <div class="row"><h2 id="exportTitle">Скин для Minecraft</h2><button id="exportClose" data-i="x" title="Закрыть"></button></div>
  <div class="exportViews">
   <figure><canvas id="exportFront" width="160" height="164" aria-label="Скин спереди"></canvas><figcaption>Спереди</figcaption></figure>
   <figure><canvas id="exportBack" width="160" height="164" aria-label="Скин сзади"></canvas><figcaption>Сзади</figcaption></figure>
@@ -1102,9 +1282,11 @@ body.light .skinCard .outfitStar{color:#ffdd83}
   <div id="filenameNote" role="status" hidden></div>
   <div class="exportActions"><button type="button" id="cancelExport">Отмена</button><button type="submit" class="primary" data-i="download" id="downloadPng">Скачать PNG</button></div>
  </form>
+ <div class="projectDownload"><button id="saveEditable" class="outline" data-i="download">Скачать проект .voxelseam</button>
+ <small>Для продолжения работы со слоями и историей. Фото из проекта тоже попадёт в файл.</small></div>
 </dialog>
 <dialog id="fitting" aria-labelledby="fitTitle">
- <div class="row"><h2 id="fitTitle">Перенос тела</h2><button id="fitClose" data-i="x" title="Закрыть без изменений"></button></div>
+ <div class="row"><h2 id="fitTitle">Перенести костюм</h2><button id="fitClose" data-i="x" title="Закрыть без изменений"></button></div>
  <div class="fitGrid">
   <div class="fitPreview">
    <div class="float" id="compare"><button id="original" aria-pressed="false">До</button><button id="result" aria-pressed="true">После</button></div>
@@ -1112,6 +1294,7 @@ body.light .skinCard .outfitStar{color:#ffdd83}
    <button id="turnAround" data-i="rotate-3d" title="Повернуть на 180°">Повернуть</button>
   </div>
   <div class="fitOptions">
+   <strong>Откуда взять одежду?</strong>
    <button class="outline" id="pickSuit" data-i="folder-open">Выбрать второй PNG</button>
    <input type="file" id="suitFile" accept="image/png" hidden>
    <div id="fitSource">
@@ -1119,13 +1302,15 @@ body.light .skinCard .outfitStar{color:#ffdd83}
     <div class="suitChoices"><button id="demoSuit">Примерить образец</button><button id="nickSuit" data-i="user-round">По нику</button><button id="searchSuit" title="Поиск скинов">Поиск</button><button id="gallerySuit" data-i="images">Из галереи</button></div>
    </div>
    <div id="fitWarning" role="alert" hidden></div>
+   <details id="fitMore"><summary>Настроить руки и детали одежды</summary>
    <div id="fitModel" hidden>
     <label for="donorType">Руки на втором скине</label>
     <div class="select"><select id="donorType"><option value="slim">Узкие</option><option value="wide">Широкие</option></select><i data-i="chevron-down"></i></div>
    </div>
-   <h3>Что перенести</h3>
-   <div id="fitPresets"><button>Костюм</button><button>Верх</button><button>Низ</button></div>
    <div id="fitParts"></div>
+   <div id="fitLayerSlot"></div></details>
+   <h3>Что примерить?</h3>
+   <div id="fitPresets"><button>Костюм</button><button>Верх</button><button>Низ</button></div>
    <label class="keep" id="preserveMaskLabel" hidden><input type="checkbox" id="preserveMask" checked>Сохранить выделение</label>
    <label class="keep"><input type="checkbox" id="keepHands">Оставить свои кисти рук</label>
    <div class="select"><select id="suitLayer" aria-label="Какие слои переносить">
@@ -1134,13 +1319,35 @@ body.light .skinCard .outfitStar{color:#ffdd83}
    <div id="fitNote" aria-live="polite"></div>
   </div>
  </div>
- <div class="fitActions"><button id="fitCancel">Отмена</button><button id="applySuit" class="primary" data-i="check" disabled>Перенести</button></div>
+ <div class="fitActions"><button id="fitCancel">Отмена</button><button id="applySuit" class="primary" data-i="check" disabled>Надеть костюм</button></div>
 </dialog>
 <script>document.body.inert=true</script><script>'use strict';
 // Capture only interface labels present before the first project is loaded.
 // User names, checkpoint titles and search results never enter the dictionary.
 let language='ru';
 const englishLabels={
+ "Перейти к рисованию":"Skip to drawing",
+ "Откуда взять одежду?":"Choose an outfit source",
+ "Настроить руки и детали одежды":"Arm model and specific parts",
+ "Что примерить?":"What to try on",
+ "Надеть костюм":"Apply outfit",
+ "Примерить одежду с другого скина":"Try on clothes from another skin",
+ "Перенести костюм":"Transfer outfit",
+ "Открыть скин, проект или найти по нику":"Open a skin, project or player",
+ "Скачать скин или проект (Ctrl + S)":"Download skin or project (Ctrl + S)",
+ "Дополнительные инструменты (Ctrl + K)":"More tools (Ctrl + K)",
+ "Pro · Ещё":"Pro · More",
+ "Слои скина":"Skin layers",
+ "Открыть проект .voxelseam":"Open a .voxelseam project",
+ "Ширина рук":"Arm width",
+ "Slim · 3 пикселя":"Slim · 3 pixels",
+ "Classic · 4 пикселя":"Classic · 4 pixels",
+ "Цвета по желанию":"Optional colors",
+ "Скин для Minecraft":"Skin for Minecraft",
+ "Скачать проект .voxelseam":"Download .voxelseam project",
+ "Для продолжения работы со слоями и историей. Фото из проекта тоже попадёт в файл.":"Keep layers and history for later editing. Your reference photo is included.",
+ "Стрелки перемещают курсор, пробел рисует. Поворот с помощью Shift и стрелок.":"Move with arrow keys, draw with Space. Shift and arrows rotate.",
+ "Галерея и история":"Gallery and history",
  "Удалить фото из проекта":"Remove photo from project",
  "2D развёртка":"2D layout",
  "Сохранить выделение":"Protect selected pixels",
@@ -1596,8 +1803,8 @@ const englishLabels={
 };
 function tr(value){return language==='en'&&Object.hasOwn(englishLabels,value)?englishLabels[value]:value}
 function helpText(){
- return language==='en'?"<h2>How to draw</h2><p><strong>Start with a skin.</strong> Drag in a PNG, open a player by username or choose a template under New. Use Search for online skins.</p><p><strong>My patches.</strong> Choose From skin and save an entire body part or draw a rectangle on one face. Exclude removes unwanted pixels. Open another skin and select the patch to try it on.</p><p><strong>Transfer outfit.</strong> Choose another skin by file, username or gallery. Outfit keeps your head. Keep my hands preserves the bottom two rows and the underside of each hand.</p><p><strong>Draw</strong> with the left button or a finger. Pinch with two fingers to zoom or drag with both to pan. Drag the background or use the right button to rotate. Scroll to zoom, hold Space and drag to pan. Use the cube for preset angles and R to reset.</p><p><strong>Fill.</strong> Color fills matching connected pixels on one face. Face covers the entire face of the selected layer, including transparent pixels. Mirror also fills the opposite side.</p><p><strong>Light &amp; shade.</strong> Choose Light or Shade below the tools or in the bottom bar on a phone. Choose the base layer if the outer layer is empty. Shift also darkens.</p><p><strong>Wrap seams</strong> continues the pencil, eraser and shading brush onto the next face of the same part in 2D or 3D. Release to switch parts.</p><p><strong>Outer layer</strong> is for hair, clothing and accessories. Hide it to reach the base. Transparent base pixels can turn black in the game.</p><p><strong>2D layout</strong> selects a layer when you click its face. Hints show the part and face. Drag the preview to stop auto-rotation.</p><p><strong>Ctrl + click</strong> or Alt + click samples a color. Ctrl + right-click undoes a stroke. M toggles mirroring, G toggles the grid. Ctrl + Z undoes, Ctrl + Y redoes.</p><p><strong>Reference.</strong> Drop or paste an image with Ctrl + V. Drag the title to move it, the corner to resize it, and scroll to zoom. Ctrl + click samples a color.</p><p><strong>Replace color</strong> lets you select a color and similar shades. Shading adds an editable layer. Motion previews the skin in action. Scene adjusts the background and preview lighting.</p><p><strong>Gallery</strong> stores projects in this browser. Create checkpoints in History with Ctrl + Shift + S. Ctrl + S downloads a PNG including hidden parts.</p>":
- "<h2>Как рисовать?</h2><p><strong>Начни со скина.</strong> Перетащи PNG в окно или нажми «Открыть». В «Открыть» можно найти скин по нику Java Edition. «Поиск» показывает скины MineSkin, а шестерёнка меняет язык и цвет интерфейса. При создании скина выбери палитру или получи её из фото.</p><p><strong>Мои нашивки.</strong> Нажми «Из скина». В режиме «Часть целиком» можно сохранить, например, голову со всех сторон. Для небольшого рисунка выбери «Участок», укажи грань и обведи деталь на сетке. «Исключить» убирает фон из выделения. Сохрани, открой другой скин и нажми на нашивку для примерки. Вставку можно отменить.</p><p><strong>Перенос тела.</strong> Открой свой скин, нажми на футболку и выбери второй PNG, скин из галереи или найди игрока по нику. «Костюм» оставляет твою голову. «Оставить свои кисти рук» сохраняет два нижних ряда пикселей и нижнюю грань каждой руки.</p><p><strong>Рисуй на модели</strong> левой кнопкой или пальцем. Разведи два пальца для увеличения, сведи для уменьшения. Веди двумя пальцами вместе для сдвига. Для поворота тяни за фон или зажми правую кнопку. Колесо меняет масштаб, пробел с перетаскиванием сдвигает модель. Кубик у масштаба переключает ракурс. R возвращает вид.</p><p><strong>Заливка.</strong> «Цвет» меняет соседние пиксели одного цвета в пределах грани. «Сторона» закрашивает всю грань выбранного слоя, включая прозрачные пиксели. Симметрия дублирует заливку.</p><p><strong>Свет и тень.</strong> Выбери «Свет» или «Тень» под инструментами, на телефоне — внизу экрана. Если верхний слой пуст, выбери основной в панели цвета.</p><p><strong>Через шов.</strong> Включи под «Симметрией» и веди карандаш, ластик или кисть «Свет и тень» за край грани. В 2D и 3D мазок продолжится по той же части тела. Чтобы начать на другой части, отпусти кнопку мыши.</p><p><strong>Верхний слой</strong> подходит для одежды, волос и деталей. Чтобы добраться до основы, скрой верхний слой значком глаза. Прозрачные участки основы в игре могут стать чёрными.</p><p><strong>Вид 2D</strong> показывает обе развёртки. Нажатие на грань выбирает её слой. «Подсказки» показывают часть тела, сторону и слой под курсором. Модель поворачивается к выбранной грани. Чтобы зафиксировать ракурс, потяни за модель или отключи «Автоповорот».</p><p><strong>Ctrl + ЛКМ</strong> или Alt + ЛКМ берёт цвет со скина. <strong>Ctrl + ПКМ</strong> отменяет последнее действие. <strong>Shift</strong> с инструментом «Свет и тень» затемняет. <strong>M</strong> включает симметрию, <strong>G</strong> — сетку. <strong>Ctrl + Z</strong> отменяет, <strong>Ctrl + Y</strong> повторяет.</p><p><strong>Референс.</strong> Перетащи фото в окно или вставь через Ctrl + V. Заголовок двигает окно, угол меняет размер, колесо приближает. Ctrl + ЛКМ на фото берёт цвет.</p><p><strong>Замена цвета.</strong> Нажми на участок модели, выбери новый цвет и настрой диапазон оттенков. «Тени» учитывают направление света и форму частей тела. «Движение» позволяет осмотреть скин на ходу.</p><p>Кнопка «Фон» рядом с масштабом меняет панораму и гамму для 3D и движения. На PNG это не влияет.</p><p>В галерее этого браузера хранятся твои проекты. В истории можно создать контрольную точку (Ctrl + Shift + S). Перед сменой скина нажми <strong>Ctrl + S</strong> или «Скачать PNG», задай имя и нажми Enter. В файл войдут оба слоя и все скрытые части.</p>";
+ return language==='en'?"<h2>How to draw</h2><p><strong>Start with a skin.</strong> Drag in a PNG, open a player by username or choose a template under New. Use Search for online skins.</p><p><strong>My patches.</strong> Choose From skin and save an entire body part or draw a rectangle on one face. Exclude removes unwanted pixels. Open another skin and select the patch to try it on.</p><p><strong>Transfer outfit.</strong> Choose Try a sample, a file or a gallery skin. Compare Before and After, then press Apply outfit. On phones, open Menu first. Outfit keeps your head. Keep my hands preserves the bottom two rows and the underside of each hand.</p><p><strong>Draw</strong> with the left button or a finger. Pinch with two fingers to zoom or drag with both to pan. Drag the background or use the right button to rotate. Scroll to zoom, hold Space and drag to pan. Use the cube for preset angles and R to reset.</p><p><strong>Fill.</strong> Color fills matching connected pixels on one face. Face covers the entire face of the selected layer, including transparent pixels. Mirror also fills the opposite side.</p><p><strong>Light &amp; shade.</strong> Choose Light or Shade below the tools or in the bottom bar on a phone. Choose the base layer if the outer layer is empty. Shift also darkens.</p><p><strong>Wrap seams</strong> continues the pencil, eraser and shading brush onto the next face of the same part in 2D or 3D. Release to switch parts.</p><p><strong>Outer layer</strong> is for hair, clothing and accessories. Hide it to reach the base. Transparent base pixels can turn black in the game.</p><p><strong>2D layout</strong> selects a layer when you click its face. Hints show the part and face. Drag the preview to stop auto-rotation.</p><p><strong>Ctrl + click</strong> or Alt + click samples a color. Ctrl + right-click undoes a stroke. M toggles mirroring, G toggles the grid. Ctrl + Z undoes, Ctrl + Y redoes.</p><p><strong>Reference.</strong> Drop or paste an image with Ctrl + V. Drag the title to move it, the corner to resize it, and scroll to zoom. Ctrl + click samples a color.</p><p><strong>Replace color</strong> lets you select a color and similar shades. Shading adds an editable layer. Motion previews the skin in action. Scene adjusts the background and preview lighting.</p><p><strong>Gallery</strong> stores projects in this browser. Ctrl + Shift + S opens History to create a checkpoint. Ctrl + S opens the download dialog. The PNG includes hidden parts.</p>":
+ "<h2>Как рисовать?</h2><p><strong>Начни со скина.</strong> Перетащи PNG в окно или нажми «Открыть». В «Открыть» можно найти скин по нику Java Edition. «Поиск» показывает скины MineSkin, а шестерёнка меняет язык и цвет интерфейса. При создании скина выбери палитру или получи её из фото.</p><p><strong>Мои нашивки.</strong> Нажми «Из скина». В режиме «Часть целиком» можно сохранить, например, голову со всех сторон. Для небольшого рисунка выбери «Участок», укажи грань и обведи деталь на сетке. «Исключить» убирает фон из выделения. Сохрани, открой другой скин и нажми на нашивку для примерки. Вставку можно отменить.</p><p><strong>Перенести костюм.</strong> Выбери «Примерить образец», второй PNG или скин из галереи. Сравни «До» и «После», затем нажми «Надеть костюм». На телефоне эта функция доступна в «Меню». «Костюм» оставляет твою голову. «Оставить свои кисти рук» сохраняет два нижних ряда пикселей и нижнюю грань каждой руки.</p><p><strong>Рисуй на модели</strong> левой кнопкой или пальцем. Разведи два пальца для увеличения, сведи для уменьшения. Веди двумя пальцами вместе для сдвига. Для поворота тяни за фон или зажми правую кнопку. Колесо меняет масштаб, пробел с перетаскиванием сдвигает модель. Кубик у масштаба переключает ракурс. R возвращает вид.</p><p><strong>Заливка.</strong> «Цвет» меняет соседние пиксели одного цвета в пределах грани. «Сторона» закрашивает всю грань выбранного слоя, включая прозрачные пиксели. Симметрия дублирует заливку.</p><p><strong>Свет и тень.</strong> Выбери «Свет» или «Тень» под инструментами, на телефоне — внизу экрана. Если верхний слой пуст, выбери основной в панели цвета.</p><p><strong>Через шов.</strong> Включи под «Симметрией» и веди карандаш, ластик или кисть «Свет и тень» за край грани. В 2D и 3D мазок продолжится по той же части тела. Чтобы начать на другой части, отпусти кнопку мыши.</p><p><strong>Верхний слой</strong> подходит для одежды, волос и деталей. Чтобы добраться до основы, скрой верхний слой значком глаза. Прозрачные участки основы в игре могут стать чёрными.</p><p><strong>Вид 2D</strong> показывает обе развёртки. Нажатие на грань выбирает её слой. «Подсказки» показывают часть тела, сторону и слой под курсором. Модель поворачивается к выбранной грани. Чтобы зафиксировать ракурс, потяни за модель или отключи «Автоповорот».</p><p><strong>Ctrl + ЛКМ</strong> или Alt + ЛКМ берёт цвет со скина. <strong>Ctrl + ПКМ</strong> отменяет последнее действие. <strong>Shift</strong> с инструментом «Свет и тень» затемняет. <strong>M</strong> включает симметрию, <strong>G</strong> — сетку. <strong>Ctrl + Z</strong> отменяет, <strong>Ctrl + Y</strong> повторяет.</p><p><strong>Референс.</strong> Перетащи фото в окно или вставь через Ctrl + V. Заголовок двигает окно, угол меняет размер, колесо приближает. Ctrl + ЛКМ на фото берёт цвет.</p><p><strong>Замена цвета.</strong> Нажми на участок модели, выбери новый цвет и настрой диапазон оттенков. «Тени» учитывают направление света и форму частей тела. «Движение» позволяет осмотреть скин на ходу.</p><p>Кнопка «Фон» рядом с масштабом меняет панораму и гамму для 3D и движения. На PNG это не влияет.</p><p>В галерее этого браузера хранятся твои проекты. В истории можно создать контрольную точку (Ctrl + Shift + S). Перед сменой скина нажми <strong>Ctrl + S</strong> или «Скачать PNG», задай имя и нажми Enter. В файл войдут оба слоя и все скрытые части.</p>";
 }
 const localized=[];
 function renderLanguage(){
@@ -2011,6 +2218,7 @@ function makeCard(record,history){
   }
   openLibrary(libraryPage);
  },'trash-2');
+ if(!selectSuit&&!active&&!trashed)proButton(card,'Сравнить','Compare',()=>compareWith(record)).className='compareSkin';
  $('cards').append(card);
 }
 function toggleTrash(record,trash){
@@ -2102,13 +2310,25 @@ function begin(){before=snapshot()}
 function commit(force=false){
  if(!before)return;
  if(force||before.shadowEffect!==shadowEffect||before.slim!==slim||before.name!==$('name').value||data.some((c,i)=>c!==before.data[i])){
-  countEdit();undo.push(before);if(undo.length>80)undo.shift();redo=[];refresh();
+  finishIntro();countEdit();undo.push(historyEntry(before,force));if(undo.length>80)undo.shift();redo=[];refresh();
  }
  before=null;
 }
 function historyMove(src,dest){
  if(!src.length||moving)return;
- dest.push(snapshot());restore(src.pop());
+ const entry=src.pop();
+ const surface=entry.surface&&{layer,layers:layers.slice()};
+ if(surface){layer=entry.surface.layer;layers=entry.surface.layers.slice();showLayers()}
+ if(entry.changes){
+  const pixels=entry.sheet===activeSheet?data:sheets[entry.sheet].pixels;
+  dest.push({...entry,surface,changes:entry.changes.map(([k])=>[k,pixels[k]])});
+  if(entry.sheet!==activeSheet){
+   sheets[activeSheet].pixels=data;activeSheet=entry.sheet;data=pixels.slice();sheets[activeSheet].pixels=null;
+  }
+  for(const [k,c] of entry.changes)data[k]=c;
+  updateDock();refresh();return;
+ }
+ dest.push({...snapshot(),surface});restore(entry);
 }
 action('undo',()=>historyMove(undo,redo));action('redo',()=>historyMove(redo,undo));
 function rgba(c){
@@ -2150,20 +2370,43 @@ function render(){
 }
 function paintModel(ctx,cache,data,view,layers,parts,layer=1,hilite=new Set()){
  const {width:W,height:H}=ctx.canvas;
- const {planes:[base,outer],lights,scale,cx,cy,xmin,xmax,ymin,ymax}=cache;
+ const {planes:[base,outer],lights,scale,cx,cy}=cache;
+ let {xmin,xmax,ymin,ymax}=cache;
+ // Restrict repaint to changed texels while the 3D camera and visibility stay fixed.
+ const state=[view.grid,layer,...layers].join('/');
+ const partial=view.trackCenters&&!view.flat&&cache.painted===state&&cache.lut===view.lightTable;
+ cache.painted=state;cache.lut=view.lightTable;
+ const affected=partial?new Set():null;
+ if(partial){
+  for(const k of cache.marks)if(!hilite.has(k))affected.add(k);
+  for(const k of hilite)if(!cache.marks.has(k))affected.add(k);
+ }
+ cache.marks=hilite;
  // Reuse the canvas-sized pixel buffer and parse only changed texture colors.
  if(view.frameImage?.width!==W||view.frameImage.height!==H)view.frameImage=ctx.createImageData(W,H);
  const im=view.frameImage,pix=im.data;
- pix.fill(0);
+ if(!partial)pix.fill(0);
  let colors=view.colors;
  if(!colors){
   const prev=view.lastPixels??=[];
   colors=view.rgbaPixels??=[];
   for(let i=0;i<data.length;i++){
    if(prev[i]!==data[i]||!colors[i]){
-    prev[i]=data[i];colors[i]=rgba(data[i]);
+    prev[i]=data[i];colors[i]=rgba(data[i]);affected?.add(i);
    }
   }
+ }
+ if(partial){
+  let x0=W,y0=H,x1=0,y1=0;
+  const pad=Math.ceil(scale*1.25)+2;
+  for(const idx of affected){
+   const point=cache.centers.get(idx);if(!point)continue;
+   const [x,y]=point;
+   x0=Math.min(x0,Math.floor(x)-pad);x1=Math.max(x1,Math.ceil(x)+pad);
+   y0=Math.min(y0,Math.floor(y)-pad);y1=Math.max(y1,Math.ceil(y)+pad);
+  }
+  xmin=Math.max(xmin,x0);xmax=Math.min(xmax,x1);ymin=Math.max(ymin,y0);ymax=Math.min(ymax,y1);
+  if(xmin>=xmax||ymin>=ymax)return;
  }
  const grid=view.grid&&scale>4;
  const lut=!view.flat&&view.lightTable;
@@ -2185,8 +2428,11 @@ function paintModel(ctx,cache,data,view,layers,parts,layer=1,hilite=new Set()){
   }
   pix[p+3]=alpha||a?.[3]?255:marked?185:line?145:view.flat?190:92;
  }
- ctx.putImageData(im,0,0);
- ctx.save();ctx.globalCompositeOperation='destination-over';
+ if(partial)ctx.putImageData(im,0,0,xmin,ymin,xmax-xmin,ymax-ymin);
+ else ctx.putImageData(im,0,0);
+ ctx.save();
+ if(partial){ctx.beginPath();ctx.rect(xmin,ymin,xmax-xmin,ymax-ymin);ctx.clip()}
+ ctx.globalCompositeOperation='destination-over';
  if(!view.flat&&(parts[4]||parts[5])){
   ctx.translate(cx,cy+scale*16*Math.cos(view.pitch));ctx.scale(scale,scale*.23);
   let glow=ctx.createRadialGradient(0,0,0,0,0,8.5);glow.addColorStop(0,'#090712b0');glow.addColorStop(1,'#0d0a1a00');ctx.fillStyle=glow;ctx.fillRect(-9,-9,18,18);
@@ -2239,12 +2485,7 @@ function mode(flat){
  $('stage').classList.toggle('split',flat);$('guide').hidden=!flat;
  hideAngles();$('angle').hidden=flat;view.flat=flat;press($('flat'),flat);press($('three'),!flat);home();tips();
 }
-function tips(){
- const touch=matchMedia('(pointer:coarse)').matches;
- $('tips').innerHTML=(touch?[['hand',tr('Два пальца — масштаб и сдвиг')],['move',view.flat?tr('Фон — сдвиг'):tr('Фон — поворот')]]:[
-  ['mouse-pointer-2',tr('ЛКМ — рисовать')],['rotate-3d',view.flat?tr('ПКМ — сдвиг'):tr('ПКМ — вращать')],['mouse',tr('Колесо — масштаб')]
- ]).map(([i,t])=>'<span>'+icon(i)+t+'</span>').join('');
-}
+function tips(){editorTips()}
 action('flat',()=>mode(true));action('three',()=>mode(false));
 action('grid',()=>{press($('grid'),view.grid=!view.grid);draw()});
 action('focus',()=>{let on=document.body.classList.toggle('focus');$('focus').innerHTML=icon(on?'minimize':'maximize');$('focus').title=on?tr('Вернуть панели'):tr('Скрыть панели');updateDock()});
@@ -2282,7 +2523,7 @@ function choose(t){
  $('lightBrush').hidden=$('darkBrush').hidden=t!==4;
  $('fillColor').hidden=$('fillFace').hidden=t!==2;
  tool=t;[...$('tools').children].forEach((el,i)=>press(el,i===t));
- hover=-1;draw();closePanels();
+ hover=-1;draw();closePanels();tips();
 }
 toolDefs.forEach(([i,title,key,hint],t)=>{
  let b=document.createElement('button');b.innerHTML=icon(i)+title+'<kbd>'+key+'</kbd>';b.title=hint+' ('+key+')';
@@ -2409,7 +2650,7 @@ function startStroke(e){
   else message(tr('Здесь прозрачный пиксель'));
   return;
  }
- if(kind==='paint'&&!writable()&&!['wand','rect','lasso'].includes(special))return;
+ if(kind==='paint'&&!['wand','rect','lasso'].includes(special)&&!writable())return;
  if(e.pointerType!=='touch')canvas.setPointerCapture(e.pointerId);
  moving={id:e.pointerId,x,y,kind,step:0,pen:e.pointerType==='pen',pressure:e.pressure||1,seen:new Set(),startLayer:layer,startLayers:layers.slice()};
  if(kind==='paint'){
@@ -2505,7 +2746,7 @@ $('type').onchange=()=>{
 ['Основной','Верхний'].forEach((label,i)=>{
  let row=document.createElement('div');row.className='layer';row.innerHTML='<button><img alt="">'+label+'</button><button></button>';
  row.firstChild.title=i?'Аксессуары, одежда и волосы':'Основа скина';
- row.firstChild.onclick=()=>{chooseLayer(i);closePanels()};
+ row.firstChild.onclick=()=>{chooseSurface(i);closePanels()};
  row.lastChild.onclick=()=>{
   layers[i]=!layers[i];
   if(!layers[i]&&layer===i){layer=1-i;layers[layer]=true}
@@ -2521,7 +2762,7 @@ function showLayers(){
   row.lastChild.innerHTML=icon(layers[i]?'eye':'eye-off');
   row.lastChild.title=(layers[i]?tr('Скрыть '):tr('Показать '))+(i?tr('верхний слой'):tr('основной слой'));
   row.lastChild.setAttribute('aria-label',row.lastChild.title);
- });draw();
+ });draw();tips();
 }
 const swatches=['#fffaff','#c8c8d8','#88899f','#53556b','#343345','#242330','#11111b',
  '#ff6b79','#ff9952','#ffda5f','#73df88','#4bded5','#649bff','#9664ff',
@@ -2697,11 +2938,16 @@ action('new',()=>createSkinDialog());
 action('help',()=>modal(helpText()));
 function closePanels(){
  let open=document.querySelectorAll('aside.show');open.forEach(p=>p.classList.remove('show'));
- press($('mobileTools'),false);press($('mobileColor'),false);return open.length>0;
+ for(const id of ['mobileTools','mobileColor']){press($(id),false);$(id).setAttribute('aria-expanded','false')}
+ if(open.length&&narrowEditor.matches)$(open[0].id==='left'?'mobileTools':'mobileColor').focus({preventScroll:true});
+ return open.length>0;
 }
 for(let [id,panel] of [['mobileTools','left'],['mobileColor','right']])action(id,()=>{
  const show=!$(panel).classList.contains('show');closePanels();
- if(show){$(panel).classList.add('show');press($(id),true)}
+ if(show){
+  $(panel).classList.add('show');press($(id),true);$(id).setAttribute('aria-expanded','true');
+  $(panel).scrollTop=0;$(panel).querySelector(panel==='left'?'#tools button':'#quickSurface button').focus({preventScroll:true});
+ }
 });
 action('mobileHelp',()=>$('help').click());
 window.onkeydown=e=>{
@@ -2713,10 +2959,12 @@ window.onkeydown=e=>{
   return;
  }
  if(document.querySelector('dialog[open]'))return;
+ if(e.key==='Escape'&&document.querySelector('aside.show')){closePanels();return}
  if(['INPUT','SELECT'].includes(e.target.tagName)){
   if(e.key==='Enter'||e.key==='Escape')e.target.blur();return;
  }
  if(moving)return;
+ if(e.target===canvas&&keyboardCanvas(e))return;
  if(e.ctrlKey||e.metaKey){
   if(e.code==='KeyK'){e.preventDefault();showPro(proTab,true);return}
   if(e.code==='KeyC'&&mask){e.preventDefault();clip=selectedPixels();message(bi('Скопировано','Copied'));return}
@@ -2800,10 +3048,24 @@ function updateFit(){
  $('applySuit').disabled=!changed;
  $('original').disabled=$('result').disabled=!donor;
  $('fitNote').textContent=!selected.length?tr('Выбери хотя бы одну часть.'):
-  !donor?tr('Сейчас показан твой скин.'):!changed?tr('Выбранные части совпадают.'):
-  (boxes[0].checked?tr('Голова тоже изменится. '):tr('Голова останется твоей. '))+
+  !donor?bi('Выбери скин с одеждой или примерь образец.','Choose an outfit skin or try the sample.'):!changed?tr('Выбранные части совпадают.'):
+  (boxes[0].checked?bi('Внимание, лицо и волосы тоже изменятся. ','This also replaces your face and hair. '):bi('Лицо и волосы останутся твоими. ','Your face and hair will stay the same. '))+
   (resize?tr('Рукава подогнаны под ')+(slim?'Slim.':tr('широкие руки.')):'');
- compare(false);
+ if(donor&&changed){
+  const area=selected.map(k=>tr(partNames[k]).toLowerCase()).join(', ');
+  const mode=$('suitLayer').value;
+  $('fitNote').textContent=bi('Заменятся ','Replaces ')+(mode==='both'?bi('основа и одежда','base and clothing'):mode==='1'?bi('только детали сверху','outer details only'):bi('только основа','base only'))+' · '+area+'. '+$('fitNote').textContent;
+ }
+ fitHint.hidden=false;
+ const changeType=$('suitLayer').value;
+ fitHint.textContent=!changed?$('fitNote').textContent:
+  (changeType==='both'?bi('Заменятся основа и одежда. ','Replaces base and clothing. '):changeType==='1'?bi('Изменится только одежда. ','Outer details only. '):bi('Изменится только основа. ','Base only. '))+
+  (boxes[0].checked?bi('Лицо тоже изменится.','Face will change too.'):bi('Лицо сохранится.','Face stays yours.'));
+ $('fitNote').hidden=!changed;
+ fitting.classList.toggle('hasOutfit',!!donor);
+ $('applySuit').title=$('applySuit').disabled?$('fitNote').textContent:bi('Надеть выбранные вещи. Можно отменить','Apply the outfit. You can undo this');
+ $('applySuit').setAttribute('aria-describedby','fitNote');
+ compare(false);if(!donor)press($('result'),false);
 }
 function setSuit(pixels,narrow,name){
  donor=pixels;
@@ -2812,7 +3074,7 @@ function setSuit(pixels,narrow,name){
  $('fitModel').hidden=!pixels;
  $('demoSuit').hidden=!!pixels;
  $('fitWarning').hidden=true;
- $('pickSuit').lastChild.textContent=pixels?tr('Другой PNG'):tr('Выбрать второй скин');
+ $('pickSuit').lastChild.textContent=pixels?tr('Другой PNG'):bi('Выбрать скин с одеждой','Choose outfit skin');
  updateFit();
 }
 async function readSuit(file){
@@ -2824,7 +3086,7 @@ async function readSuit(file){
   if(request===loadingId&&fitting.open)setSuit(pixels,narrow,file.name);
  }catch{
   if(request!==loadingId||!fitting.open)return;
-  setSuit(null,true,tr('Выбери другой файл'));
+  if(!donor)setSuit(null,true,tr('Выбери другой файл'));else{const previous=showBefore;updateFit();compare(previous)}
   $('fitWarning').hidden=false;
   $('fitWarning').textContent=tr('Нужен скин PNG 64 × 64 или 64 × 32 до 5 МБ.');
  }
@@ -2832,7 +3094,7 @@ async function readSuit(file){
 action('transfer',()=>{
  closePanels();hideAngles();space=false;
  fitView.yaw=-.43;fitView.pitch=.16;turning=null;
- $('suitLayer').value='both';$('keepHands').checked=false;
+ $('suitLayer').value='both';$('keepHands').checked=true;$('fitMore').open=false;
  $('preserveMaskLabel').hidden=!mask;fitting.showModal();fitting.scrollTop=0;
  preset(0);setSuit(null,true,tr('Перетащи сюда PNG 64 × 64 или 64 × 32'));
  $('pickSuit').focus();
@@ -2842,7 +3104,7 @@ action('fitCancel',()=>fitting.close());
 action('fitClose',()=>fitting.close());
 action('pickSuit',()=>$('suitFile').click());
 $('suitFile').onchange=e=>{readSuit(e.target.files[0]);e.target.value=''};
-action('demoSuit',()=>{loadingId++;setSuit(starter('mint',slim),slim,tr('Образец · Мятный худи'))});
+action('demoSuit',()=>{loadingId++;setSuit(starter('mint',slim),slim,tr('Образец · Мятный худи'));$('result').focus({preventScroll:true})});
 for(const id of ['suitLayer','keepHands','donorType','preserveMask'])$(id).onchange=updateFit;
 action('original',()=>compare(true));
 action('result',()=>compare(false));
@@ -2859,8 +3121,18 @@ preview.onpointermove=e=>{
 preview.onlostpointercapture=()=>turning=null;
 action('applySuit',()=>{
  if(!proposed||$('applySuit').disabled)return;
- if(!writable())return;begin();data=proposed;commit();fitting.close();
- reveal();layers=[true,true];showLayers();mode(false);
+ if(!writable())return;
+ const changedLayers=new Set();
+ layout.map.forEach(({face},i)=>{if(data[i]!==proposed[i])changedLayers.add(face.layer)});
+ begin();data=proposed;commit();fitting.close();
+ if(changedLayers.size===1){
+  const [changed]=changedLayers;
+  if(!layers[changed]){
+   undo.at(-1).surface={layer,layers:layers.slice()};
+   chooseLayer(changed);
+  }
+ }
+ showLayers();
  message(tr(view.touch?'Готово · Отмена стрелкой вверху слева':'Готово! Отменить перенос — Ctrl + Z'));
 });
 </script><script>'use strict';
@@ -3398,11 +3670,11 @@ function openLookup(suit){
  closePanels();clearPlayer();suitLookup=suit;
  $('lookupTitle').textContent=suit?tr('Примерить по нику'):tr('Открыть скин');
  $('takeNick').textContent=suit?tr('Примерить'):tr('Открыть в редакторе');
- $('openPng').hidden=suit;
- lookup.showModal();$('nick').focus();$('nick').select();
+ $('openPng').hidden=false;
+ $('openProject').hidden=suit;lookup.showModal();(suit?$('nick'):$('openPng')).focus();
 }
 action('nickSuit',()=>openLookup(true));
-action('openPng',()=>{lookup.close();$('file').click()});
+action('openPng',()=>{lookup.close();$(suitLookup?'suitFile':'file').click()});
 lookup.onclose=clearPlayer;
 $('nick').oninput=clearPlayer;
 function renderThumb(el,pixels,narrow,yaw=-.3){
@@ -3559,7 +3831,7 @@ let chosenTemplate='purple',chosenPalette='',fromPicture=[];
 function baseRamp(){return (templateRamps[chosenTemplate]||templateRamps.purple).map(c=>'#'+c)}
 function chosenRamp(){return chosenPalette==='Из фото'?fromPicture:suggested[chosenPalette]}
 function previewTemplate(){
- const base=starter(chosenTemplate,true),ramp=chosenRamp();
+ const base=starter(chosenTemplate,$("newModel").value==="slim"),ramp=chosenRamp();
  if(!ramp||chosenTemplate==='blank')return base;
  return base.map(c=>{
   const rank=c?templateRamps[chosenTemplate].indexOf(c.slice(1)):-1;
@@ -3571,14 +3843,14 @@ function newPreview(){
   const kind=templateTypes[i][0];
   press(el,kind===chosenTemplate);
   el.lastChild.textContent=kind===chosenTemplate&&kind!=="blank"&&chosenPalette?tr(chosenPalette):tr(templateTypes[i][1]);
-  renderThumb(el.firstChild,kind===chosenTemplate?previewTemplate():starter(kind,true),true);
+  renderThumb(el.firstChild,kind===chosenTemplate?previewTemplate():starter(kind,$('newModel').value==='slim'),$('newModel').value==='slim');
  });
  const group=$('startPalettes');group.replaceChildren();
  const options={'':baseRamp(),...suggested};
  if(fromPicture.length)options['Из фото']=fromPicture;
  for(const [name,ramp] of Object.entries(options)){
   const b=element('button','palettePreset',tr(name)||tr('Исходная'));
-  b.append(chips(ramp));press(b,chosenPalette===name);
+  b.setAttribute('aria-label',b.textContent);b.append(chips(ramp));press(b,chosenPalette===name);
   b.onclick=()=>{
    chosenPalette=name;newPreview();
    group.querySelector('[aria-pressed=true]').focus({preventScroll:true});
@@ -3586,7 +3858,7 @@ function newPreview(){
  }
 }
 function createSkinDialog(){
- closePanels();chosenTemplate='purple';chosenPalette='';fromPicture=[];
+ closePanels();$('newModel').value='slim';chosenTemplate='purple';chosenPalette='';fromPicture=[];
  const group=$('templates');group.replaceChildren();
  for(const [kind,title] of templateTypes){
   const button=element('button','templateOption',tr(title)),thumbnail=element('canvas');
@@ -3598,7 +3870,7 @@ function createSkinDialog(){
 action('makeSkin',()=>{
  const name=templateTypes.find(([k])=>k===chosenTemplate)[1];
  $('newSkin').close();
- loadSkin(previewTemplate(),true,chosenTemplate==='blank'?tr(name):tr(chosenPalette||name)+tr(' · худи'),addSwatches(chosenRamp()||baseRamp()));
+ loadSkin(previewTemplate(),$('newModel').value==='slim',chosenTemplate==='blank'?tr(name):tr(chosenPalette||name)+tr(' · худи'),addSwatches(chosenRamp()||baseRamp()));
 });
 </script><script>'use strict';
 (()=>{
@@ -4283,9 +4555,10 @@ const vault=(()=>{
  const mark=()=>{
   const flag=unsafe||(dirty.size&&!pending)?'error':pending?'pending':'done';
   const label=flag==='error'?bi('Нет записи на диск. Скачай проект через галерею','Storage failed. Download the project from Gallery'):
-   pending?bi('Сохранение…','Saving…'):tr('В галерее');
+   pending?bi('Сохранение…','Saving…'):bi('Сохранено','Saved');
   $('gallery').dataset.state=flag;
-  $('gallery').title=label;
+  $('gallery').title=tr('Галерея')+' · '+label;
+  $('gallery').setAttribute('aria-label',$('gallery').title);
   $('saved').textContent=label;
   if(flag==='error')$('libStatus').textContent=label;
   $('storageAlert').hidden=flag!=='error';$('storageAlert').textContent=label;
@@ -4433,15 +4706,20 @@ async function importProjects(file){
 function projectActions(bar,page){
  const trash=page==='trash';
  const btn=(ru,en,fn)=>libButton(bar,bi(ru,en),bi(ru,en),fn);
- btn('Проект ↓','Project ↓',()=>portable(false));
- btn('Вся библиотека ↓','Library ↓',()=>portable(true));
- btn('Открыть .voxelseam','Open .voxelseam',()=>$('projectFile').click());
+ btn('Скачать проект','Download project',()=>portable(false));
+ btn('Скачать всю библиотеку','Back up library',()=>portable(true));
+ btn('Открыть проект','Open project',()=>$('projectFile').click());
  btn(trash?'Галерея':'Корзина',trash?'Gallery':'Trash',()=>openLibrary(trash?'gallery':'trash'));
 }
 $('projectFile').onchange=e=>{importProjects(e.target.files[0]);e.target.value=''};
 </script><script>'use strict';
 // A paint layer spans both Minecraft UV sets. Only the active buffer is mutable.
-function newSheet(pixels=null){return {name:bi('Слой','Layer'),group:'',opacity:100,hidden:false,locked:false,pixels}}
+function uniqueSheetName(base){
+ let name=base,n=2;
+ while(sheets.some(s=>s.name===name))name=base+' '+n++;
+ return name;
+}
+function newSheet(pixels=null){return {name:pixels?uniqueSheetName(bi('Слой','Layer')):bi('Слой','Layer'),group:'',opacity:100,hidden:false,locked:false,pixels}}
 let sheets=[newSheet()],activeSheet=0,mask=null,clip=null,special='';
 function stackSnapshot(){
  return {sheets:sheets.map((s,i)=>({...s,pixels:i===activeSheet?null:s.pixels})),activeSheet};
@@ -4471,7 +4749,7 @@ function convertStack(next){
 function writable(){
  const l=sheets[activeSheet];
  if(!l.locked&&!l.hidden)return true;
- message(bi('Слой скрыт или заблокирован','Layer hidden or locked'));return false;
+ message(l.locked?bi('Слой заблокирован. Открой Pro → Слои','Layer locked. Open Pro → Layers'):bi('Слой скрыт. Открой Pro → Слои','Layer hidden. Open Pro → Layers'));return false;
 }
 function hexPixel(arr){
  const a=arr.map(n=>clamp(Math.round(n),0,255));
@@ -4494,42 +4772,77 @@ function composite(image=null,replacement=data){
  return output;
 }
 function sheetChange(fn,history=true){
+ const focus=document.activeElement,wasButton=focus?.tagName==='BUTTON',label=focus?.getAttribute('aria-label');
+ const row=focus?.closest('.sheet'),buttonIndex=row?[...row.children].indexOf(focus):-1;
+ const sheetIndex=row?.dataset.sheet;
  begin();const current=sheets[activeSheet];current.pixels=data.slice();
  const next=fn(current)||current;
  activeSheet=sheets.indexOf(next);data=next.pixels.slice();next.pixels=null;
  if(history)commit(true);else{before=null;save();draw()}
  showPro('layers');updateDock();
+ if(wasButton){
+  const buttons=Array.from(proDialog.querySelectorAll('button:not(:disabled)'));
+  (proDialog.querySelector('[data-sheet="'+sheetIndex+'"]')?.children[buttonIndex]||buttons.find(b=>b.getAttribute('aria-label')===label)||proDialog.querySelector('.sheet button[aria-pressed=true]'))?.focus();
+ }
 }
 function sheetControls(root){
  const i=activeSheet,l=sheets[i];
  const insert=p=>sheetChange(()=>{sheets.splice(i+1,0,p);return p});
  const bar=proRow(root);
  proButton(bar,'+ Слой','+ Layer',()=>insert(newSheet(blanks())));
- proButton(bar,'Копия','Duplicate',()=>insert({...l,pixels:data.slice(),locked:false,name:l.name+' +'}));
- proButton(bar,'↑','↑',()=>sheetChange(()=>{sheets.splice(i+1,0,...sheets.splice(i,1))})).disabled=i===sheets.length-1;
- proButton(bar,'↓','↓',()=>sheetChange(()=>{sheets.splice(i-1,0,...sheets.splice(i,1))})).disabled=!i;
+ proButton(bar,'Копия','Duplicate',()=>insert({...l,pixels:data.slice(),locked:false,name:uniqueSheetName(l.name+' +')}));
+ proButton(bar,'↑ Выше','↑ Up',()=>sheetChange(()=>{sheets.splice(i+1,0,...sheets.splice(i,1))})).disabled=i===sheets.length-1;
+ proButton(bar,'↓ Ниже','↓ Down',()=>sheetChange(()=>{sheets.splice(i-1,0,...sheets.splice(i,1))})).disabled=!i;
  const lower=sheets[i-1];
  proButton(bar,'Объединить вниз','Merge down',()=>sheetChange(()=>{
   lower.pixels=composite({sheets:[lower,l]});lower.opacity=100;sheets.splice(i,1);return lower;
  })).disabled=!lower||l.locked||lower.locked||lower.hidden||l.hidden;
  proButton(bar,'Удалить','Delete',()=>sheetChange(()=>{sheets.splice(i,1);return sheets[i]||lower})).disabled=sheets.length===1||l.locked;
+ const reverse=proButton(bar,'Отменить','Undo',()=>proHistory(false));reverse.id='layerUndo';reverse.disabled=!undo.length;
+ proButton(bar,'Повторить','Redo',()=>proHistory(true)).disabled=!redo.length;
+ const shown=new Set();
  for(let k=sheets.length-1;k>=0;k--){
-  const s=sheets[k],row=proRow(root);row.classList.add('sheet');
+  const group=sheets[k].group;
+  if(group&&!shown.has(group)){
+   shown.add(group);const head=proRow(root);head.classList.add('groupHeader');
+   const members=sheets.filter(s=>s.group===group);
+   const folded=collapsedGroups.has(group);
+   libButton(head,(folded?'▸ ':'▾ ')+group+' · '+members.length,group,()=>{
+    if(folded)collapsedGroups.delete(group);else collapsedGroups.add(group);showPro();
+   }).setAttribute('aria-expanded',!folded);
+   const hidden=members.every(s=>s.hidden),locked=members.every(s=>s.locked);
+   proButton(head,hidden?'Показать все':'Скрыть все',hidden?'Show all':'Hide all',()=>sheetChange(()=>members.forEach(s=>s.hidden=!hidden)));
+   proButton(head,locked?'Разблокировать все':'Защитить все',locked?'Unlock all':'Lock all',()=>sheetChange(()=>members.forEach(s=>s.locked=!locked)));
+  }
+  if(group&&collapsedGroups.has(group))continue;
+  const s=sheets[k],row=proRow(root);row.classList.add('sheet');row.dataset.sheet=k;
   const label=(s.group?s.group+' / ':'')+s.name+' · '+s.opacity+'%';
   press(libButton(row,label,label,()=>sheetChange(()=>s,false)),k===i);
   proButton(row,s.hidden?'Показать':'Скрыть',s.hidden?'Show':'Hide',()=>sheetChange(()=>{s.hidden=!s.hidden}));
-  proButton(row,s.locked?'Открыть':'Замок',s.locked?'Unlock':'Lock',()=>sheetChange(()=>{s.locked=!s.locked}));
+  proButton(row,s.locked?'Разблокировать':'Заблокировать',s.locked?'Unlock':'Lock',()=>sheetChange(()=>{s.locked=!s.locked}));
  }
  for(const [key,ru,en] of [['name','Имя','Name'],['group','Группа','Group'],['opacity','Непрозрачность %','Opacity %']]){
   const input=proField(root,ru,en,key==='opacity'?'number':'text',l[key]);
   input.maxLength=42;input.min=0;input.max=100;
-  input.onchange=()=>sheetChange(()=>{l[key]=key==='opacity'?clamp(Math.round(+input.value),0,100):input.value.trim()|| (key==='group'?'':bi('Слой','Layer'))});
+  input.dataset.sheetField=key;
+  if(key==='group'){
+   const list=element('datalist');list.id='paintGroups';
+   for(const g of shown)list.append(new Option(g,g));
+   input.setAttribute('list',list.id);root.append(list);
+  }
+  input.onchange=()=>{
+   begin();l[key]=key==='opacity'?clamp(Math.round(+input.value),0,100):input.value.trim()||(key==='group'?'':bi('Слой','Layer'));
+   input.value=l[key];commit(true);updateDock();
+   const selected=root.querySelector('.sheet button[aria-pressed=true]');
+   if(selected){selected.textContent=(l.group?l.group+' / ':'')+l.name+' · '+l.opacity+'%';selected.title=selected.textContent;selected.setAttribute('aria-label',selected.title)}
+   if(key==='group'){collapsedGroups.delete(l.group);showPro();proDialog.querySelector('[data-sheet-field=group]').focus()}
+   else reverse.disabled=false;
+  };
  }
  if(l.group){
-  const group=sheets.filter(s=>s.group===l.group);
-  proButton(root,'Видимость группы','Group visibility',()=>sheetChange(()=>{const hide=!l.hidden;for(const s of group)s.hidden=hide}));
-  proButton(root,'Замок группы','Group lock',()=>sheetChange(()=>{const lock=!l.locked;for(const s of group)s.locked=lock}));
+  groupActions(root,l);
  }
+ root.append(element('p','',bi('Впиши общее имя в поле «Группа», чтобы связать слои. Для объединения нужны два видимых разблокированных слоя.','Enter a shared group name to link layers. Merge requires two visible unlocked layers.')));
  root.append(element('p','',bi('Слои рисования охватывают основу и одежду. PNG объединяет видимые слои. Файл .voxelseam сохраняет все.','Each layer covers both base and clothing. PNG flattens visible layers. A .voxelseam file keeps them all.')));
 }
 const prefsKey='voxelseam.workspace';
@@ -4560,7 +4873,7 @@ function showPro(tab=proTab,search=false){
  if(moving)return;
  closePanels();space=false;proTab=tab;proDialog.replaceChildren();
  const head=proRow(proDialog);head.classList.add('proHead');
- const find=element('input');find.type='search';find.placeholder=bi('Найти инструмент','Find a tool');head.append(find);
+ const find=element('input');find.type='search';find.placeholder=bi('Найти инструмент','Find a tool');find.setAttribute('aria-label',find.placeholder);head.append(find);
  proButton(head,'Готово','Done',()=>proDialog.close()).className='primary';
  const tabs=proRow(proDialog);
  for(const [key,labels] of Object.entries(proTabs))press(proButton(tabs,...labels,()=>showPro(key)),key===tab);
@@ -4570,11 +4883,12 @@ function showPro(tab=proTab,search=false){
   const text=find.value.toLowerCase().trim();
   content.hidden=!!text;results.replaceChildren();
   if(!text)return;
-  for(const [key,labels] of Object.entries(proTabs))if(labels.join(' ').toLowerCase().includes(text))proButton(results,...labels,()=>showPro(key));
+  for(const [key,labels] of Object.entries(proTabs))if((labels.join(' ')+(key==='layers'?' слой layer':'' )).toLowerCase().includes(text))proButton(results,...labels,()=>showPro(key));
   for(const [key,labels] of Object.entries(actionsPro))if(labels.join(' ').toLowerCase().includes(text))commandButton(results,key);
   toolDefs.forEach(([,label],i)=>{if((label+tr(label)).toLowerCase().includes(text))libButton(results,tr(label),tr(label),()=>{choose(i);proDialog.close()})});
+  if(!results.childElementCount)results.append(element('p','',bi('Ничего не найдено. Попробуй «слой» или «лассо».','No matches. Try “layer” or “lasso”.')));
  };
- find.onkeydown=e=>{if(e.key==='Enter')results.firstChild?.click()};
+ find.onkeydown=e=>{if(e.key==='Enter')results.querySelector('button')?.click()};
  ({layers:sheetControls,draw:brushControls,select:selectionControls,inspect:inspectionControls,space:workspaceControls})[tab](content);
  if(!proDialog.open)proDialog.showModal();
  proDialog.scrollTop=0;
@@ -4584,10 +4898,10 @@ action('pro',()=>showPro());
 const actionsPro={
  line:['Линия','Line'],box:['Прямоугольник','Rectangle'],solid:['Прямоугольник ■','Solid rectangle'],oval:['Эллипс','Ellipse'],disk:['Эллипс ●','Solid ellipse'],
  linear:['Градиент','Gradient'],radial:['Радиальный','Radial'],seamFill:['Залить через швы','Seam fill'],allFill:['Заменить везде','Replace all'],
- rect:['Выделить','Select rectangle'],lasso:['Лассо','Lasso'],wand:['Волшебная палочка','Magic wand'],move:['Переместить','Move'],paste:['Вставить','Paste']
+ rect:['Рамка','Select rectangle'],lasso:['Лассо','Lasso'],wand:['Волшебная палочка','Magic wand'],move:['Переместить','Move'],paste:['Вставить','Paste']
 };
 function activate(key){
- choose(0);special=key;updateDock();proDialog.close();
+ choose(0);special=key;press($('tools').firstChild,!key);updateDock();tips();proDialog.close();
 }
 function commandButton(root,key){
  const b=proButton(root,...actionsPro[key],()=>activate(key));press(b,special===key);
@@ -4597,7 +4911,7 @@ function commandButton(root,key){
 }
 function updateDock(){
  dock.replaceChildren();
- dock.hidden=!(special||mask||sheets.length>1||prefs.tabs||prefs.pins.length||document.body.classList.contains('focus'));
+ dock.hidden=!(special||mask||sheets[activeSheet].locked||sheets[activeSheet].hidden||sheets.length>1||prefs.tabs||prefs.pins.length||document.body.classList.contains('focus'));
  if(dock.hidden)return;
  if(prefs.tabs){
   const tabs=element('div','projectTabs');tabs.setAttribute('aria-label',bi('Проекты','Projects'));
@@ -4609,10 +4923,14 @@ function updateDock(){
   }
   dock.append(tabs);
  }
- const lbl=special?bi(...actionsPro[special]):mask?bi('Выделено','Selected')+' '+mask.size:sheets.length>1?sheets[activeSheet].name:'Pro';
- libButton(dock,lbl,lbl,()=>showPro(mask?'select':sheets.length>1?'layers':proTab));
+ const sheet=sheets[activeSheet],selectionTool=['wand','lasso','rect','paste','move'].includes(special);
+ let lbl=special?bi(...actionsPro[special]):mask?bi('Выделено','Selected'):'';
+ if(mask)lbl+=' · '+mask.size;
+ if(!lbl)lbl=sheets.length>1?sheet.name:'Pro';
+ libButton(dock,lbl,lbl,()=>showPro(selectionTool||mask?'select':special?'draw':sheets.length>1?'layers':proTab));
+ if(sheet.locked||sheet.hidden)proButton(dock,sheet.locked?'Заблокирован':'Скрыт',sheet.locked?'Locked':'Hidden',()=>showPro('layers'));
  for(const k of prefs.pins)if(!['move','paste'].includes(k))commandButton(dock,k);
- if(mask||special)proButton(dock,'×','×',()=>{mask=null;choose(0);draw()}).title=bi('Снять выделение','Deselect');
+ if(mask||special)proButton(dock,mask?'Снять':'Готово',mask?'Deselect':'Done',()=>{mask=null;choose(0);draw()}).title=bi('Снять выделение','Deselect');
 }
 function brushControls(root){
  const fav=proRow(root);
@@ -4703,6 +5021,7 @@ function stamp(sel,x,y,remove,turn=''){
  return true;
 }
 function selectionControls(root){
+ root.append(element('p','',!mask?bi('Сначала выбери рамку или лассо и обведи рисунок. Для вставки скопируй выделение.','Choose a rectangle or lasso and outline the artwork. Copy a selection before pasting.'):bi('Выделено пикселей · ','Selected pixels · ')+mask.size));
  const bar=proRow(root);
  for(const key of ['rect','lasso','wand','move','paste'])commandButton(bar,key);
  const row=proRow(root);
@@ -4724,6 +5043,7 @@ function selectionControls(root){
  proButton(row,'Снять','Deselect',()=>{mask=null;activate('')});
  proButton(row,'Рисовать внутри','Paint inside',()=>activate('')).disabled=!mask;
  setting(root,'extend','Добавлять к выделению','Add to selection');
+ if(mask)transformActions(root);
  root.append(element('p','',bi('Обведи пиксели на видимых гранях. Перемещение и поворот работают по сетке PNG. Вставка начинается с левого верхнего угла.','Outline pixels on visible faces. Move and rotate use PNG coordinates. Paste starts at the top left.')));
 }
 function mixPixel(a,b,t){
@@ -4851,6 +5171,10 @@ function workspaceControls(root){
   ['width','Панель кистей','Tools width',220,330],['right','Панель цвета','Colors width',265,360],
   ['scale','Размер кнопок %','Button scale %',85,115]
  ])setting(grid,...args);
+ if(innerWidth>=1061){
+  setting(grid,'floating','Свободные панели','Floating panels');
+  root.append(element('p','',bi('Потяни панель за верхнюю ручку. «Закрепить» вернёт обе панели на место.','Drag either panel by the top handle. Dock restores both panels.')));
+ }
  root.append(element('h2','',bi('Горячие клавиши','Keyboard shortcuts')));
  const keys=element('div','proGrid');root.append(keys);
  toolDefs.forEach(([,label],i)=>{
@@ -4876,7 +5200,7 @@ function applyWorkspace(){
  [...$('tools').children].forEach((b,i)=>{
   b.querySelector('kbd').textContent=prefs.keys[i];b.title=tr(toolDefs[i][3])+' ('+prefs.keys[i]+')';
  });
- updateDock();
+ updateDock();placeFloating();
 }
 localized.push(()=>{if(book)applyWorkspace()});
 for(const [id,key,min,max] of [['left','width',220,330],['right','right',265,360]]){
@@ -4926,6 +5250,419 @@ localized.push(()=>{
  turnBtn.textContent=bi('Вращение','Turntable');motionActions.children[1].textContent=bi('Кадр PNG','Frame PNG');
  videoButton.textContent=bi('WebM · 5 с','WebM · 5 s');
 });
+
+const collapsedGroups=new Set();
+function proHistory(forward){
+ historyMove(forward?redo:undo,forward?undo:redo);showPro('layers');
+ proDialog.querySelector('#layerUndo:not(:disabled),.sheet [aria-pressed=true]')?.focus();
+}
+proDialog.addEventListener('keydown',e=>{
+ if(e.target.matches('input,select')||proTab!=='layers'||!(e.ctrlKey||e.metaKey))return;
+ if(['KeyZ','KeyY'].includes(e.code)){e.preventDefault();e.stopPropagation();proHistory(e.shiftKey||e.code==='KeyY')}
+});
+function groupActions(root,l){
+ const members=sheets.filter(s=>s.group===l.group),others=sheets.filter(s=>s.group!==l.group);
+ const controls=proRow(root);
+ for(const top of [true,false]){
+  proButton(controls,top?'Группу наверх':'Группу вниз',top?'Group to top':'Group to bottom',()=>sheetChange(()=>{
+   sheets=top?[...others,...members]:[...members,...others];
+  })).disabled=!others.length;
+ }
+ proButton(controls,'Копия группы','Duplicate group',()=>sheetChange(()=>{
+  let group=l.group+' +';while(sheets.some(s=>s.group===group))group+='+';
+  const copies=members.map(s=>({...s,group,pixels:s.pixels.slice()}));sheets.push(...copies);
+  return copies[members.indexOf(l)];
+ }));
+ proButton(controls,'Разгруппировать','Ungroup',()=>sheetChange(()=>members.forEach(s=>s.group='')));
+ const contiguous=sheets.indexOf(members.at(-1))-sheets.indexOf(members[0])+1===members.length;
+ const merge=proButton(controls,'Объединить группу','Merge group',()=>sheetChange(()=>{
+  const merged={...newSheet(composite({sheets:members})),name:l.group};
+  sheets.splice(sheets.indexOf(members[0]),members.length,merged);return merged;
+ }));
+ merge.disabled=!contiguous||members.length<2||members.some(s=>s.hidden||s.locked);
+ if(merge.disabled)merge.title=bi('Расположи рядом два или больше видимых незаблокированных слоя группы','Place at least two visible unlocked group members together');
+}
+function transformActions(root){
+ const source=selectedPixels(),grid=element('div','proGrid');root.append(grid);
+ const width=proField(grid,'Ширина, пикс.','Width, px','number',source.w),height=proField(grid,'Высота, пикс.','Height, px','number',source.h);
+ const dx=proField(grid,'По горизонтали','Horizontal offset','number',0),dy=proField(grid,'По вертикали','Vertical offset','number',0);
+ for(const input of [width,height,dx,dy]){input.min=input===width||input===height?1:-63;input.max=64;input.required=true}
+ const info=element('p');info.setAttribute('role','status');
+ const thumb=element('canvas','transformPreview');thumb.width=thumb.height=64;
+ const apply=proButton(root,'Применить размер и сдвиг','Apply size and position',()=>{
+  const result=preview();if(!result||!writable())return;
+  begin();data=result.data;mask=result.mask;commit();updateDock();draw();showPro('select');
+ });
+ root.append(info,thumb);
+ function preview(){
+  const w=+width.value,h=+height.value;
+  const pixels=[],map=new Map(source.pixels.map(([x,y,c])=>[x+64*y,c]));
+  let ok=[width,height,dx,dy].every(input=>input.validity.valid);
+  if(ok)for(let y=0;y<h;y++)for(let x=0;x<w;x++){
+   const k=Math.floor((x+.5)*source.w/w)+64*Math.floor((y+.5)*source.h/h);
+   if(map.has(k))pixels.push([x,y,map.get(k)]);
+  }
+  const next=data.slice(),selection=new Set();
+  for(const k of mask)next[k]=null;
+  for(const [x,y,c] of pixels){
+   const u=source.x+x+(+dx.value),v=source.y+y+(+dy.value),idx=u+64*v;
+   if(u<0||u>=64||v<0||v>=64||!layout.map[idx]){ok=false;break}
+   selection.add(idx);if(c)next[idx]=c;
+  }
+  ok=ok&&selection.size>0;
+  apply.disabled=!ok;info.textContent=ok?bi('Предпросмотр на развёртке','Texture preview'):bi('Выделение не помещается. Измени размер или сдвиг.','Selection does not fit. Adjust size or offset.');
+  const g=thumb.getContext('2d');g.clearRect(0,0,64,64);
+  (ok?next:data).forEach((c,i)=>{if(c){g.fillStyle=c;g.fillRect(i%64,i>>6,1,1)}});
+  return ok?{data:next,mask:selection}:null;
+ }
+ grid.oninput=preview;preview();
+}
+</script><script>'use strict';
+// A separate 256-color table per frame preserves flat skin colors even over a panorama.
+// The encoder also runs without a worker in browsers that restrict blob URLs.
+function gifFrame(bytes,w,h,delay){
+ const colors=new Map(),keys=new Uint32Array(w*h);
+ for(let i=0;i<keys.length;i++){
+  const p=i*4,key=bytes[p]<<16|bytes[p+1]<<8|bytes[p+2];
+  keys[i]=key;colors.set(key,(colors.get(key)||0)+1);
+ }
+ const ranked=Array.from(colors.keys()).sort((a,b)=>colors.get(b)-colors.get(a));
+ const table=ranked.slice(0,256);
+ // For photos, reserve half of the palette for less common color ranges.
+ if(ranked.length>256){
+  const bins=new Set();
+  table.length=128;
+  for(const key of ranked){
+   const bin=key&0xe0e0e0;
+   if(!bins.has(bin)&&!table.includes(key))table.push(key);
+   bins.add(bin);if(table.length===256)break;
+  }
+ }
+ const index=new Map(table.map((c,i)=>[c,i])),near=new Map();
+ function lookup(key){
+  if(index.has(key))return index.get(key);
+  const bin=key&0xf8f8f8;
+  if(near.has(bin))return near.get(bin);
+  let min=Infinity,best=0;
+  for(let i=0;i<table.length;i++){
+   const k=table[i],dist=((key>>16)-(k>>16))**2+((key>>8&255)-(k>>8&255))**2+((key&255)-(k&255))**2;
+   if(dist<min){min=dist;best=i}
+  }
+  near.set(bin,best);return best;
+ }
+ const result=[33,249,4,4,delay&255,delay>>8,0,0,44,0,0,0,0,w&255,w>>8,h&255,h>>8,135];
+ for(let i=0;i<256;i++){const c=table[i]||0;result.push(c>>16,c>>8&255,c&255)}
+ result.push(8);
+ const codes=new Map();
+ let next=258,width=9,bits=0,count=0,block=[];
+ function flush(){if(block.length)result.push(block.length,...block);block=[]}
+ function write(code){
+  bits|=code<<count;count+=width;
+  while(count>=8){block.push(bits&255);if(block.length===255)flush();bits>>>=8;count-=8}
+  if(next===(1<<width)&&width<12)width++;
+ }
+ write(256);
+ let prefix=lookup(keys[0]);
+ for(let i=1;i<keys.length;i++){
+  const letter=lookup(keys[i]),key=prefix*256+letter;
+  if(codes.has(key)){prefix=codes.get(key);continue}
+  write(prefix);
+  if(next<4096)codes.set(key,next++);
+  else{write(256);codes.clear();next=258;width=9}
+  prefix=letter;
+ }
+ write(prefix);write(257);if(count)block.push(bits&255);flush();result.push(0);
+ return Uint8Array.from(result);
+}
+let gifJob=null;
+const gifButton=proButton(motionActions,'GIF','GIF',async()=>{
+ if(gifJob){gifJob.cancel=true;return}
+ if(recording)return;
+ const job=gifJob={cancel:false},w=240,h=280,frames=36;
+ const output=[Uint8Array.from([71,73,70,56,57,97,w&255,w>>8,h&255,h>>8,112,0,0,33,255,11,78,69,84,83,67,65,80,69,50,46,48,3,1,0,0,0])];
+ const frameCanvas=element('canvas');frameCanvas.width=w;frameCanvas.height=h;
+ const g=frameCanvas.getContext('2d',{willReadFrequently:true});
+ const wasPlaying=playing,yaw=motionCam.yaw,t=cycle,spin=rotating,pose=poseIndex;
+ const period=1/[.32,1.08,1.63,.69][pose]/Number($('speed').value);
+ const loops=spin?Math.max(1,Math.round(5/period)):1;
+ const delay=Math.max(2,Math.round((spin?5:period)*100/frames));
+ const controls=Array.from($('motionDialog').querySelectorAll('button:not([data-close]),select,input')).filter(b=>b!==gifButton&&!b.disabled);
+ controls.forEach(b=>b.disabled=true);scene.style.pointerEvents='none';playback(false);
+ let worker,url;
+ try{
+  try{
+   url=URL.createObjectURL(new Blob([gifFrame.toString(),'\nself.onmessage=e=>{const out=gifFrame(...e.data);postMessage(out,[out.buffer])}'],{type:'text/javascript'}));
+   worker=new Worker(url);
+  }catch{}
+  for(let i=0;i<frames;i++){
+   await new Promise(resolve=>requestAnimationFrame(resolve));
+   if(job.cancel||!$('motionDialog').open)return;
+   gifButton.textContent=bi('Отмена','Cancel')+' · '+Math.round(i/frames*100)+'%';
+   cycle=(t+i*loops/frames)%1;motionCam.yaw=yaw+(spin?2*Math.PI*i/frames:0);
+   frameMotion(performance.now());captureFrame();
+   g.fillStyle='#252333';g.fillRect(0,0,w,h);g.drawImage(capture,0,0,w,h);
+   const pixels=g.getImageData(0,0,w,h).data;
+   let encoded;
+   if(worker){
+    try{encoded=await new Promise((resolve,reject)=>{
+     worker.onmessage=e=>resolve(e.data);worker.onerror=reject;worker.postMessage([pixels,w,h,delay]);
+    })}catch{worker.terminate();worker=null}
+   }
+   output.push(encoded||gifFrame(pixels,w,h,delay));
+  }
+  if(!job.cancel){output.push(Uint8Array.of(59));downloadFile(new Blob(output,{type:'image/gif'}),'VoxelSeam.gif')}
+ }catch{gifButton.title=bi('Не удалось создать GIF','GIF export failed');message(gifButton.title)}
+ finally{
+  worker?.terminate();if(url)URL.revokeObjectURL(url);
+  controls.forEach(b=>b.disabled=false);scene.style.pointerEvents='';
+  gifButton.textContent='GIF';gifJob=null;cycle=t;motionCam.yaw=yaw;
+  if($('motionDialog').open)playback(wasPlaying);
+ }
+});
+$('motionDialog').addEventListener('close',()=>{if(gifJob)gifJob.cancel=true});
+localized.push(()=>gifButton.title=bi('Скачать зацикленную анимацию с текущим фоном','Download a looping animation with this background'));
+</script><script>'use strict';
+action('jumpToCanvas',()=>{closePanels();canvas.focus()});
+let firstMark=true;
+try{firstMark=!localStorage.getItem('voxelseam.painted')}catch{}
+function finishIntro(){
+ if(!firstMark)return;
+ firstMark=false;try{localStorage.setItem('voxelseam.painted','1')}catch{}
+ editorTips();
+}
+function historyEntry(old,structural){
+ // Use reversible pixel patches for small strokes. Structural changes need a complete state.
+ if(structural||old.slim!==slim||old.shadowEffect!==shadowEffect||old.name!==$('name').value)return old;
+ const changes=[];
+ for(let i=0;i<data.length;i++)if(data[i]!==old.data[i]){
+  changes.push([i,old.data[i]]);if(changes.length>384)return old;
+ }
+ return {changes,sheet:old.activeSheet};
+}
+function editorTips(){
+ const touch=narrowEditor.matches||matchMedia('(pointer:coarse)').matches;
+ const name=special?bi(...actionsPro[special]):tr(toolDefs[tool][1]);
+ const surface=layer?bi('Одежда','Outer'):bi('Основа','Base');
+ const tip=$('tips');
+ tip.classList.toggle('first',firstMark&&tool===0&&!special);
+ tip.textContent=firstMark&&tool===0&&!special?
+  bi(touch?'Выбери цвет и коснись скина':'Выбери цвет справа и рисуй прямо на модели',touch?'Pick a color and tap the skin':'Choose a color on the right, then draw on the model'):
+  touch?bi('Два пальца — масштаб и сдвиг','Pinch to zoom, drag with two fingers'):
+  view.flat?bi('Левая кнопка — рисовать · Правая — сдвиг','Left click to paint · Right drag to pan'):
+  bi('Левая кнопка — рисовать · Правая — вращать','Left click to paint · Right drag to rotate');
+ $('canvasHelp').textContent=special==='rect'?bi('Пробел — первый угол, стрелки — размер, пробел — второй угол','Space starts a rectangle, arrows resize it, Space finishes it'):view.flat?bi('Стрелки — курсор · Пробел — рисовать · Shift + стрелки — сдвиг','Arrows move · Space paints · Shift + arrows pan'):bi('Стрелки — курсор · Пробел — рисовать · Shift + стрелки — поворот','Arrows move · Space paints · Shift + arrows rotate');
+ if(document.activeElement===canvas&&canvas.matches(':focus-visible'))tip.textContent=$('canvasHelp').textContent;
+ for(const [id,title,sub] of [['mobileTools',tr('Инструменты'),name],['mobileColor',tr('Цвет и слои'),surface]]){
+  const btn=$(id);if(!btn.querySelector('.mobileLabel'))continue;
+  // Keep the touch target alive when the canvas blurs between pointerdown and click.
+  const label=btn.querySelector('.mobileLabel'),detail=btn.querySelector('small');
+  if(label.textContent!==title)label.textContent=title;
+  if(detail.textContent!==sub)detail.textContent=sub;
+  btn.setAttribute('aria-label',title+' · '+sub);
+ }
+ for(const [i,b] of Array.from($('quickSurface').children).entries())press(b,i===layer);
+}
+function chooseSurface(i){
+ if(!view.flat){
+  layers[1]=!!i;
+  if(!i)message(narrowEditor.matches?bi('Одежда скрыта. Нажми «Одежда», чтобы вернуть её.','Outer layer hidden. Choose Outer to show it again.'):bi('Одежда скрыта. Нажми «Верхний», чтобы вернуть её.','Outer layer hidden. Choose Outer to show it again.'));
+ }
+ chooseLayer(i);
+}
+let keyAnchor=null;
+function keyboardCanvas(e){
+ if(e.key==='Escape')keyAnchor=null;
+ const arrows={ArrowUp:[0,-1],ArrowDown:[0,1],ArrowLeft:[-1,0],ArrowRight:[1,0]};
+ const dir=arrows[e.key];
+ if(!dir&&!['Space','Enter'].includes(e.code))return false;
+ e.preventDefault();
+ if(dir&&e.shiftKey){
+  if(view.flat){view.dx-=dir[0]*12;view.dy-=dir[1]*12}
+  else{view.yaw+=dir[0]*Math.PI/8;view.pitch=clamp(view.pitch+dir[1]*Math.PI/8,-halfPi,halfPi)}
+  invalidate();return true;
+ }
+ if(!cache)render();
+ if(!cache)return true;
+ const center=cache.centers.get(hover),[x,y]=center||[cache.cx,cache.cy];
+ let best=Infinity,idx=-1;
+ for(const [k,[u,v]] of cache.centers){
+  if(pixel(u,v)!==k)continue;
+  const dx=u-x,dy=v-y;
+  let score=dx*dx+dy*dy;
+  if(dir&&center){
+   if(dx*dir[0]+dy*dir[1]<=.05)continue;
+   score+=5*(dx*dir[1]-dy*dir[0])**2;
+  }
+  if(score<best){best=score;idx=k}
+ }
+ if(idx<0)return true;
+ hover=idx;draw();
+ if(dir)return true;
+ if(special==='rect'){
+  if(e.repeat)return true;
+  const [endX,endY]=cache.centers.get(idx);
+  if(!keyAnchor){keyAnchor=[endX,endY];message(bi('Выбери второй угол стрелками и нажми пробел','Use arrows and Space for the other corner'));return true}
+  const [u,v]=keyAnchor;keyAnchor=null;
+  const next=new Set(prefs.extend&&mask||[]);
+  for(const [k,[a,b]] of cache.centers)if((a-endX)*(a-u)<=.01&&(b-endY)*(b-v)<=.01&&pixel(a,b)===k)next.add(k);
+  mask=next.size?next:null;draw();updateDock();return true;
+ }
+ if(tool===3){const c=composite()[idx];if(c)setColor(c);return true}
+ if(tool===5||!writable())return true;
+ const [u,v]=cache.centers.get(idx);
+ if(view.flat)chooseLayer(layout.map[idx].face.layer);
+ moving={step:0,seen:new Set(),kind:'paint'};
+ begin();if(special)specialStart(idx,u,v);else dab(idx,e.shiftKey);
+ moving=null;commit();updateDock();return true;
+}
+canvas.addEventListener('focus',()=>{tips();if(hover<0&&canvas.matches(':focus-visible'))keyboardCanvas({key:'ArrowRight',preventDefault(){}})});
+canvas.addEventListener('blur',()=>{keyAnchor=null;tips();hover=-1;draw()});
+$('newModel').onchange=newPreview;
+action('openProject',()=>{lookup.close();$('projectFile').click()});
+action('saveEditable',()=>{portable(false);$('exportDialog').close()});
+$('fitLayerSlot').append($('suitLayer').parentElement);
+$('fitMore').before($('fitPresets').previousElementSibling,$('fitPresets'));
+$('fitMore').before($('keepHands').parentElement,$('preserveMaskLabel'));
+$('fitMore').after($('fitNote'));
+const fitHint=element('p');$('fitCancel').before(fitHint);
+$('fitMore').ontoggle=fitDraw;
+for(const id of ['mobileTools','mobileColor']){
+ const btn=$(id),label=element('span');
+ for(const n of [...btn.childNodes])if(n.nodeType===3)n.remove();
+ label.append(element('span','mobileLabel'),element('small'));btn.append(label);
+}
+const quickSurface=element('div');quickSurface.id='quickSurface';
+$('right').prepend(quickSurface);
+proButton(quickSurface,'Основа','Base',()=>{chooseSurface(0);closePanels()});
+proButton(quickSurface,'Одежда','Outer',()=>{chooseSurface(1);closePanels()});
+const quickTools=element('dialog','studio');quickTools.id='moreDialog';
+const more=element('button');more.id='moreActions';more.textContent='•••';
+document.querySelector('.libraryActions').prepend(more);
+document.body.append(quickTools);
+more.onclick=()=>{
+ closePanels();quickTools.replaceChildren();
+ const header=proRow(quickTools);header.classList.add('proHead');
+ header.append(element('strong','','VoxelSeam'));
+ proButton(header,'Закрыть','Close',()=>quickTools.close());
+ for(const [id,ru,en] of [['gallery','Галерея','Gallery'],['transfer','Перенести костюм','Transfer outfit'],['browse','Поиск скинов','Search skins'],['historyBtn','История и контрольные точки','History and checkpoints'],['settingsBtn','Настройки','Settings'],['help','Как рисовать','Drawing help']]){
+  const b=proButton(quickTools,ru,en,()=>{quickTools.close();$(id).click()});
+  const svg=$(id).querySelector('svg');if(svg)b.prepend(svg.cloneNode(true));
+ }
+ quickTools.append(element('p','note',$('gallery').title));
+ quickTools.showModal();
+};
+localized.push(()=>{
+ more.textContent=bi('Меню','Menu');more.title=bi('Меню VoxelSeam','VoxelSeam menu');more.setAttribute('aria-label',more.title);
+ quickTools.setAttribute('aria-label',more.title);
+ proDialog.setAttribute('aria-label',bi('Дополнительные инструменты','Advanced tools'));
+ quickSurface.children[0].textContent=bi('Основа','Base');quickSurface.children[1].textContent=bi('Одежда','Outer');
+ $('suitLayer').options[0].textContent=bi('Всё на выбранных частях','All details on selected parts');
+ $('suitLayer').options[1].textContent=bi('Только верхняя одежда','Outer clothing only');
+ $('suitLayer').options[2].textContent=bi('Только основа','Base only');
+ if(book)editorTips();
+});
+const disabledHints={
+ undo:['Пока нечего отменять','Nothing to undo yet'],redo:['Сначала отмени правку','Undo an edit first'],
+ original:['Сначала выбери одежду','Choose an outfit first'],result:['Сначала выбери одежду','Choose an outfit first'],
+ applyAdjust:['Выбери другой цвет или область','Select another color or area'],
+ downloadPng:['Исправь имя файла','Correct the file name'],
+ keepHands:['Сначала выбери руки','Select arms first'],out:['Минимальный масштаб','Minimum zoom'],in:['Максимальный масштаб','Maximum zoom']
+};
+function describeButton(btn){
+ const caption=btn.textContent.trim().replace(/\s+/g,' ');
+ if(btn.disabled&&disabledHints[btn.id]){
+  if(!btn.dataset.enabledTitle)btn.dataset.enabledTitle=btn.title||caption;
+  btn.title=bi(...disabledHints[btn.id]);
+ }else if(btn.dataset.enabledTitle){
+  btn.title=btn.dataset.enabledTitle;delete btn.dataset.enabledTitle;
+ }else if(!btn.title)btn.title=btn.getAttribute('aria-label')||caption;
+ if(!caption&&btn.title&&!btn.hasAttribute('aria-label'))btn.setAttribute('aria-label',btn.title);
+}
+document.addEventListener('DOMContentLoaded',()=>{
+ document.querySelectorAll('button').forEach(describeButton);
+ new MutationObserver(list=>{
+  for(const entry of list){
+   if(entry.type==='attributes'){if(entry.target.matches('button'))describeButton(entry.target);continue}
+   for(const node of entry.addedNodes)if(node.nodeType===1){
+    if(node.matches('button'))describeButton(node);
+    node.querySelectorAll('button').forEach(describeButton);
+   }
+  }
+ }).observe(document.body,{subtree:true,childList:true,attributes:true,attributeFilter:['disabled']});
+});
+
+// Optional detached panels keep their positions on large screens.
+function placeFloating(){
+ for(const id of ['left','right']){
+  const panel=$(id),pos=prefs.positions?.[id];
+  const floating=!!prefs.floating&&innerWidth>=1061&&!document.body.classList.contains('focus');
+  panel.classList.toggle('floatingPanel',floating);
+  if(!floating){panel.style.removeProperty('left');panel.style.removeProperty('top');continue}
+  const startLeft=(id==='left')!==!!prefs.swap;
+  const header=document.querySelector('header').getBoundingClientRect();
+  const top=Math.max(0,header.bottom);
+  panel.style.setProperty('--topBound',top+'px');
+  panel.style.left=clamp(pos?.x??(startLeft?12:innerWidth-panel.offsetWidth-12),0,Math.max(0,innerWidth-panel.offsetWidth))+'px';
+  panel.style.top=clamp(pos?.y??top+12,top,Math.max(top,innerHeight-panel.offsetHeight))+'px';
+ }
+}
+for(const id of ['left','right']){
+ const panel=$(id),handle=element('div','floatGrip');
+ handle.innerHTML=icon('grip-horizontal');panel.prepend(handle);
+ const dockButton=proButton(handle,'Закрепить','Dock',()=>{prefs.floating=false;remember();applyWorkspace()});
+ localized.push(()=>{dockButton.textContent=bi('Закрепить','Dock');handle.title=bi('Перетащи панель','Drag panel')});
+ dragHandle(handle,(dx,dy)=>{
+  const rect=panel.getBoundingClientRect();
+  prefs.positions??={};prefs.positions[id]={x:rect.left+dx,y:rect.top+dy};
+  placeFloating();
+ });
+ handle.addEventListener('lostpointercapture',remember);
+}
+window.addEventListener('resize',placeFloating);
+$('focus').addEventListener('click',placeFloating);
+new ResizeObserver(placeFloating).observe($('installBar'));
+function compareWith(record){
+ const img=unpack(record.image||record.current),dlg=element('dialog','studio variantCompare');
+ const heading=bi('Сравнить с текущим скином','Compare with current skin');
+ dlg.setAttribute('aria-label',heading);document.body.append(dlg);
+ const top=proRow(dlg);top.classList.add('proHead');top.append(element('strong','',heading));
+ proButton(top,'Закрыть','Close',()=>dlg.close());
+ const pair=element('div','comparePair');dlg.append(pair);
+ const images=[snapshot(),img];
+ const canvases=images.map((s,i)=>{
+  const item=element('div'),c=element('canvas');c.width=276;c.height=340;
+  item.append(element('strong','',i?(record.title||s.name):bi('Сейчас','Current')),c);
+  pair.append(item);return c;
+ });
+ const cam={yaw:-.34,pitch:.1,dx:0,dy:0,zoom:1,previewScale:9.1};
+ const models=images.map(s=>atlas(s.slim));
+ const pixels=images.map((s,i)=>displayPixels(composite(s),s.shadowEffect,models[i]));
+ const changed=pixels[0].reduce((n,c,i)=>n+(c!==pixels[1][i]),0);
+ dlg.append(element('p','note',bi('Различий на развёртке · ','Different texture pixels · ')+changed));
+ let highlight=false;
+ function preview(){
+  const marks=new Set();
+  if(highlight)pixels[0].forEach((c,i)=>{if(c!==pixels[1][i])marks.add(i)});
+  canvases.forEach((c,i)=>{
+   const model=models[i],geometry=project(model,c.width,c.height,cam,allParts);
+   if(highlight)for(const k of [...marks]){
+    const p=model.map[k];if(p&&!p.face.layer)marks.add(model.face(p.face.part,1,p.face.side).at(p.i,p.j));
+   }
+   paintModel(c.getContext('2d'),geometry,pixels[i],cam,[true,true],allParts,1,marks);
+  });
+ }
+ for(const c of canvases)draggableView(c,cam,preview);
+ const actions=proRow(dlg);
+ proButton(actions,'Повернуть','Rotate',()=>{cam.yaw+=Math.PI/2;preview()});
+ const toggle=proButton(actions,'Подсветить отличия','Highlight changes',()=>{press(toggle,highlight=!highlight);preview()});
+ press(toggle,false);toggle.disabled=!changed;
+ if(!changed)toggle.title=bi('Нет отличий между скинами','The two skins are identical');
+ proButton(actions,'Создать вариант','Create variant',()=>{
+  dlg.close();
+  selectProject(record.current?record:{...book,current:record.image},true);
+ });
+ dlg.onclose=()=>dlg.remove();dlg.showModal();preview();
+}
 </script><script>'use strict';
 (()=>{
  // Keep the portable file, other projects on this host and embedded previews untouched.

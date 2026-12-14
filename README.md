@@ -13,7 +13,10 @@
 1. Open the editor in your browser, or unzip the portable package and open **VoxelSeam.html** in a modern browser. If you have the source code only, see [Development](#development).
 2. Pick **New** for a template, **Open** for a file or Java username, or **Search** to browse public skins.
 3. Choose **Slim** or **Classic** arms. Use the same model when equipping the exported skin.
-4. Save your work with **Download PNG**. The editor runs offline. Online search requires a connection.
+4. Pick a color and draw directly on the model. On a phone, use **Color & layers**. Select **Base** to see under the clothing. Choose **Outer** to bring it back.
+5. For Minecraft, choose **Download → Download PNG**. To keep editing later, choose **Download → Download .voxelseam project**. The editor works offline. Online search requires a connection.
+
+To try on clothes, choose **Transfer outfit → Try a sample** or select another skin. On a phone, start in **Menu**. Compare **Before** and **After**, then choose **Apply outfit**. Undo restores your previous look.
 
 Use the gear in the header to switch between English and Russian. Pick one of eight colors or enter a custom hex value. The theme changes the interface only.
 
@@ -24,12 +27,12 @@ Use the gear in the header to switch between English and Russian. Pick one of ei
 | Workspace | Try this |
 | --- | --- |
 | Draw | Pick a second color for a linear or radial gradient. Try fabric, metal, leather, noise or dithering. Save a brush preset or pin the active drawing command with ★. |
-| Layers | Add, rename, lock, duplicate, reorder or merge paint layers. Give layers the same group name to toggle visibility or lock together. Each paint layer covers both Minecraft texture layers. |
-| Select | Outline visible pixels with a rectangle or lasso, or use the wand. Copy with Ctrl + C and paste with Ctrl + V, then click the destination. Moving and rotating use the PNG grid. Protect the selection when transferring an outfit. |
+| Layers | Add, rename, lock, duplicate, reorder or merge paint layers. Give layers the same group name to toggle visibility or lock together. Collapse, duplicate, move or merge a group from its row. Each paint layer covers both Minecraft texture layers. |
+| Select | Outline visible pixels with a rectangle or lasso, or use the wand. Copy with Ctrl + C and paste with Ctrl + V, then click the destination. Preview the size, offset, rotation and reflection on the PNG grid. Protect the selection when transferring an outfit. |
 | Seams | Check for transparent base pixels and contrast across face boundaries. Preview the blend before applying it to painted pairs. Intentional stripes can trigger warnings. |
-| Workspace | Toggle project tabs, a wide 3D view beside 2D, a left-handed layout, finger rotation while using a pen, or the light theme. Reassign the six main tools and resize desktop panels. |
+| Workspace | Toggle project tabs, a wide 3D view beside 2D, a left-handed layout, finger rotation while using a pen, or the light theme. Reassign the six main tools and resize desktop panels. Enable Floating panels on wide screens to drag them. |
 
-Use **Gallery → ★ Outfits** to find starred skins. **Motion** can rotate the model, save a PNG frame or record a five-second WebM in compatible browsers.
+Use **Gallery → ★ Outfits** to find starred skins. Choose **Compare** on another skin in Gallery or a saved checkpoint to rotate both looks together, highlight changes or create a variant. **Motion** can rotate the model, export a PNG frame, create a looping GIF or record a five-second WebM in compatible browsers.
 
 ## Three things to try
 
@@ -66,12 +69,16 @@ On a phone, open **Tools** and pick **Fill** or **Light & shade**. The mode butt
 | Rotate, pan, zoom | Right drag in 3D, Space + drag, scroll |
 | Mirror, grid, reset view | M, G, R |
 | Undo, redo | Ctrl + Z or Ctrl + right-click, Ctrl + Y |
-| Create a checkpoint | Ctrl + Shift + S |
-| Download PNG | Ctrl + S |
+| Open History to create a checkpoint | Ctrl + Shift + S |
+| Open Download | Ctrl + S |
+| Jump to drawing on first launch | Tab, then Enter |
+| Move the cursor and paint | Arrow keys, then Space |
+| Rotate in 3D or pan in 2D | Shift + arrow keys |
+| Select a rectangle with the Rectangle selection tool | Space, arrow keys, Space |
 
 ## Storage and online features
 
-**Gallery → Project ↓** saves a versioned `.voxelseam` file with paint layers, model type, editable shading, custom colors, checkpoints, linked patches and the current reference image. Remove private photos before sharing. **Library ↓** also includes unused patches and projects in Trash. Opening a file creates copies. Import is limited to 128 MiB. Checkpoints store art, model and shading. The undo stack lasts for the current editing session.
+**Download → Download .voxelseam project** saves a versioned `.voxelseam` file with paint layers, model type, editable shading, custom colors, checkpoints, linked patches and the current reference image. Remove private photos before sharing. **Gallery → Back up library** also includes unused patches and projects in Trash. Opening a file creates copies. Import is limited to 128 MiB. Checkpoints store art, model and shading. The undo stack lasts for the current editing session.
 
 The gallery uses IndexedDB. On first launch the editor copies legacy projects and patches from localStorage on the same origin. It leaves the old records intact. Settings stay in localStorage. Green on the gallery button means saved, amber means writing. A red warning means you should download your work before leaving. References accept PNG, JPEG or WebP up to 16 MiB, 16 megapixels and 8192 pixels per side. The stored reference is scaled to at most 1280 pixels on its longest side.
 
@@ -87,6 +94,8 @@ A PNG includes the pixel layers and enabled shading. It does not carry project h
 | Username lookup | [MineTools](https://minetools.eu/) receives the username and [MCHeads](https://mc-heads.net/) receives the player ID. |
 
 Public results are supplied by third parties. Availability and rate limits vary. Check the original creator’s permissions before reusing or sharing skins.
+
+[Проверка интерфейса 0.1.1 и результаты повторных прогонов](docs/ux-review-ru.md)
 
 ## Development
 
@@ -133,6 +142,7 @@ VoxelSeam is an independent project. It is not affiliated with Mojang or Microso
 - **Заливка** → «Цвет» меняет соседние пиксели одного цвета. «Сторона» закрашивает всю выбранную грань текущего слоя, включая прозрачные пиксели.
 - **Свет и тень** → «Свет» осветляет, «Тень» затемняет. На телефоне переключатели находятся внизу экрана. Чтобы переименовать скин, нажми на имя вверху панели инструментов.
 - **Поиск** показывает общедоступные скины MineSkin. Попробуй «худи» или «кот». Переключатель **Только Slim** оставит загруженные модели с узкими руками. NameMC открывается отдельно, скачанный PNG можно перетащить в поиск.
-- **Мои нашивки** сохраняют выделенный узор или часть тела целиком. **Перенос тела** позволяет примерить чужой костюм на свой скин.
+- **Мои нашивки** сохраняют выделенный узор или часть тела целиком. В «Перенести костюм» нажми «Примерить образец» или открой второй PNG. Сравни «До» и «После», затем нажми «Надеть костюм». На телефоне начни с «Меню».
+- В галерее нажми **Сравнить** на другом скине, чтобы подсветить отличия или сделать отдельный вариант. Во вкладке движения можно сохранить GIF.
 - Включи **Через шов**, чтобы провести линию вокруг рукава. В **Движении** проверь, как выглядит скин при ходьбе или беге.
-- **Ctrl + Shift + S** создаёт контрольную точку. **Ctrl + S** сохраняет PNG. Скачай **Галерея → Проект ↓**, чтобы сохранить слои, палитру, тени, нашивки, фото и контрольные точки в файле `.voxelseam`. Перед отправкой удали личные фото из проекта. **Вся библиотека ↓** включает и корзину. При импорте создаются копии.
+- **Ctrl + Shift + S** открывает историю, где можно создать контрольную точку. **Ctrl + S** открывает окно скачивания. Выбери **Скачать → Скачать проект .voxelseam**, чтобы сохранить слои, палитру, тени, нашивки, фото и контрольные точки в файле `.voxelseam`. Перед отправкой удали личные фото из проекта. **Вся библиотека ↓** включает и корзину. При импорте создаются копии.

@@ -132,6 +132,36 @@ try{
   assert.equal(await mobile.evaluate(()=>proDialog.scrollWidth<=proDialog.clientWidth+1),true);
   await mobile.close();console.log(engine,w,h,'touch passed');
  }
+ {
+ const start=await open(1024,720);
+ await start.focus('#jumpToCanvas');
+ await start.keyboard.press('Enter');
+ assert.ok(await start.locator('#canvas').evaluate(el=>el===document.activeElement));
+ const pixels=()=>start.evaluate(()=>data.slice());
+ const initial=await pixels();
+ await start.keyboard.press('Space');
+ assert.notDeepEqual(await pixels(),initial);
+ await start.click('#undo');
+ assert.deepEqual(await pixels(),initial);
+ assert.ok(await start.isVisible('#transfer span'));
+ await start.click('#transfer');
+ assert.ok(await start.isDisabled('#applySuit'));
+ await start.click('#demoSuit');await start.click('#original');
+ await start.setInputFiles('#suitFile',{name:'bad.png',mimeType:'image/png',buffer:Buffer.from('bad')});
+ await start.waitForSelector('#fitWarning');
+ assert.equal(await start.getAttribute('#original','aria-pressed'),'true');
+ await start.click('#result');await start.click('#applySuit');
+ const changed=await pixels();
+ assert.notDeepEqual(changed,initial);
+ await start.click('#undo');assert.deepEqual(await pixels(),initial);
+ await start.click('#redo');assert.deepEqual(await pixels(),changed);
+ await start.click('#motion');
+ const gif=await download(start,()=>start.locator('#motionDialog').getByRole('button',{name:'GIF',exact:true}).click());
+ assert.equal(gif.subarray(0,6).toString(),'GIF89a');
+ assert.equal(gif.readUInt16LE(6),240);assert.equal(gif.readUInt16LE(8),280);
+ assert.equal(gif.at(-1),59);
+ await start.close();console.log(engine,'keyboard, outfit recovery and GIF export passed');
+ }
  const full=await open(1250,800,()=>{
   const put=IDBObjectStore.prototype.put;
   IDBObjectStore.prototype.put=function(value,key){

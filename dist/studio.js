@@ -1,6 +1,11 @@
 'use strict';
 // A paint layer spans both Minecraft UV sets. Only the active buffer is mutable.
-function newSheet(pixels=null){return {name:bi('Слой','Layer'),group:'',opacity:100,hidden:false,locked:false,pixels}}
+function uniqueSheetName(base){
+ let name=base,n=2;
+ while(sheets.some(s=>s.name===name))name=base+' '+n++;
+ return name;
+}
+function newSheet(pixels=null){return {name:pixels?uniqueSheetName(bi('Слой','Layer')):bi('Слой','Layer'),group:'',opacity:100,hidden:false,locked:false,pixels}}
 let sheets=[newSheet()],activeSheet=0,mask=null,clip=null,special='';
 function stackSnapshot(){
  return {sheets:sheets.map((s,i)=>({...s,pixels:i===activeSheet?null:s.pixels})),activeSheet};
@@ -30,7 +35,7 @@ function convertStack(next){
 function writable(){
  const l=sheets[activeSheet];
  if(!l.locked&&!l.hidden)return true;
- message(bi('Слой скрыт или заблокирован','Layer hidden or locked'));return false;
+ message(l.locked?bi('Слой заблокирован. Открой Pro → Слои','Layer locked. Open Pro → Layers'):bi('Слой скрыт. Открой Pro → Слои','Layer hidden. Open Pro → Layers'));return false;
 }
 function hexPixel(arr){
  const a=arr.map(n=>clamp(Math.round(n),0,255));
@@ -53,42 +58,77 @@ function composite(image=null,replacement=data){
  return output;
 }
 function sheetChange(fn,history=true){
+ const focus=document.activeElement,wasButton=focus?.tagName==='BUTTON',label=focus?.getAttribute('aria-label');
+ const row=focus?.closest('.sheet'),buttonIndex=row?[...row.children].indexOf(focus):-1;
+ const sheetIndex=row?.dataset.sheet;
  begin();const current=sheets[activeSheet];current.pixels=data.slice();
  const next=fn(current)||current;
  activeSheet=sheets.indexOf(next);data=next.pixels.slice();next.pixels=null;
  if(history)commit(true);else{before=null;save();draw()}
  showPro('layers');updateDock();
+ if(wasButton){
+  const buttons=Array.from(proDialog.querySelectorAll('button:not(:disabled)'));
+  (proDialog.querySelector('[data-sheet="'+sheetIndex+'"]')?.children[buttonIndex]||buttons.find(b=>b.getAttribute('aria-label')===label)||proDialog.querySelector('.sheet button[aria-pressed=true]'))?.focus();
+ }
 }
 function sheetControls(root){
  const i=activeSheet,l=sheets[i];
  const insert=p=>sheetChange(()=>{sheets.splice(i+1,0,p);return p});
  const bar=proRow(root);
  proButton(bar,'+ Слой','+ Layer',()=>insert(newSheet(blanks())));
- proButton(bar,'Копия','Duplicate',()=>insert({...l,pixels:data.slice(),locked:false,name:l.name+' +'}));
- proButton(bar,'↑','↑',()=>sheetChange(()=>{sheets.splice(i+1,0,...sheets.splice(i,1))})).disabled=i===sheets.length-1;
- proButton(bar,'↓','↓',()=>sheetChange(()=>{sheets.splice(i-1,0,...sheets.splice(i,1))})).disabled=!i;
+ proButton(bar,'Копия','Duplicate',()=>insert({...l,pixels:data.slice(),locked:false,name:uniqueSheetName(l.name+' +')}));
+ proButton(bar,'↑ Выше','↑ Up',()=>sheetChange(()=>{sheets.splice(i+1,0,...sheets.splice(i,1))})).disabled=i===sheets.length-1;
+ proButton(bar,'↓ Ниже','↓ Down',()=>sheetChange(()=>{sheets.splice(i-1,0,...sheets.splice(i,1))})).disabled=!i;
  const lower=sheets[i-1];
  proButton(bar,'Объединить вниз','Merge down',()=>sheetChange(()=>{
   lower.pixels=composite({sheets:[lower,l]});lower.opacity=100;sheets.splice(i,1);return lower;
  })).disabled=!lower||l.locked||lower.locked||lower.hidden||l.hidden;
  proButton(bar,'Удалить','Delete',()=>sheetChange(()=>{sheets.splice(i,1);return sheets[i]||lower})).disabled=sheets.length===1||l.locked;
+ const reverse=proButton(bar,'Отменить','Undo',()=>proHistory(false));reverse.id='layerUndo';reverse.disabled=!undo.length;
+ proButton(bar,'Повторить','Redo',()=>proHistory(true)).disabled=!redo.length;
+ const shown=new Set();
  for(let k=sheets.length-1;k>=0;k--){
-  const s=sheets[k],row=proRow(root);row.classList.add('sheet');
+  const group=sheets[k].group;
+  if(group&&!shown.has(group)){
+   shown.add(group);const head=proRow(root);head.classList.add('groupHeader');
+   const members=sheets.filter(s=>s.group===group);
+   const folded=collapsedGroups.has(group);
+   libButton(head,(folded?'▸ ':'▾ ')+group+' · '+members.length,group,()=>{
+    if(folded)collapsedGroups.delete(group);else collapsedGroups.add(group);showPro();
+   }).setAttribute('aria-expanded',!folded);
+   const hidden=members.every(s=>s.hidden),locked=members.every(s=>s.locked);
+   proButton(head,hidden?'Показать все':'Скрыть все',hidden?'Show all':'Hide all',()=>sheetChange(()=>members.forEach(s=>s.hidden=!hidden)));
+   proButton(head,locked?'Разблокировать все':'Защитить все',locked?'Unlock all':'Lock all',()=>sheetChange(()=>members.forEach(s=>s.locked=!locked)));
+  }
+  if(group&&collapsedGroups.has(group))continue;
+  const s=sheets[k],row=proRow(root);row.classList.add('sheet');row.dataset.sheet=k;
   const label=(s.group?s.group+' / ':'')+s.name+' · '+s.opacity+'%';
   press(libButton(row,label,label,()=>sheetChange(()=>s,false)),k===i);
   proButton(row,s.hidden?'Показать':'Скрыть',s.hidden?'Show':'Hide',()=>sheetChange(()=>{s.hidden=!s.hidden}));
-  proButton(row,s.locked?'Открыть':'Замок',s.locked?'Unlock':'Lock',()=>sheetChange(()=>{s.locked=!s.locked}));
+  proButton(row,s.locked?'Разблокировать':'Заблокировать',s.locked?'Unlock':'Lock',()=>sheetChange(()=>{s.locked=!s.locked}));
  }
  for(const [key,ru,en] of [['name','Имя','Name'],['group','Группа','Group'],['opacity','Непрозрачность %','Opacity %']]){
   const input=proField(root,ru,en,key==='opacity'?'number':'text',l[key]);
   input.maxLength=42;input.min=0;input.max=100;
-  input.onchange=()=>sheetChange(()=>{l[key]=key==='opacity'?clamp(Math.round(+input.value),0,100):input.value.trim()|| (key==='group'?'':bi('Слой','Layer'))});
+  input.dataset.sheetField=key;
+  if(key==='group'){
+   const list=element('datalist');list.id='paintGroups';
+   for(const g of shown)list.append(new Option(g,g));
+   input.setAttribute('list',list.id);root.append(list);
+  }
+  input.onchange=()=>{
+   begin();l[key]=key==='opacity'?clamp(Math.round(+input.value),0,100):input.value.trim()||(key==='group'?'':bi('Слой','Layer'));
+   input.value=l[key];commit(true);updateDock();
+   const selected=root.querySelector('.sheet button[aria-pressed=true]');
+   if(selected){selected.textContent=(l.group?l.group+' / ':'')+l.name+' · '+l.opacity+'%';selected.title=selected.textContent;selected.setAttribute('aria-label',selected.title)}
+   if(key==='group'){collapsedGroups.delete(l.group);showPro();proDialog.querySelector('[data-sheet-field=group]').focus()}
+   else reverse.disabled=false;
+  };
  }
  if(l.group){
-  const group=sheets.filter(s=>s.group===l.group);
-  proButton(root,'Видимость группы','Group visibility',()=>sheetChange(()=>{const hide=!l.hidden;for(const s of group)s.hidden=hide}));
-  proButton(root,'Замок группы','Group lock',()=>sheetChange(()=>{const lock=!l.locked;for(const s of group)s.locked=lock}));
+  groupActions(root,l);
  }
+ root.append(element('p','',bi('Впиши общее имя в поле «Группа», чтобы связать слои. Для объединения нужны два видимых разблокированных слоя.','Enter a shared group name to link layers. Merge requires two visible unlocked layers.')));
  root.append(element('p','',bi('Слои рисования охватывают основу и одежду. PNG объединяет видимые слои. Файл .voxelseam сохраняет все.','Each layer covers both base and clothing. PNG flattens visible layers. A .voxelseam file keeps them all.')));
 }
 const prefsKey='voxelseam.workspace';
@@ -119,7 +159,7 @@ function showPro(tab=proTab,search=false){
  if(moving)return;
  closePanels();space=false;proTab=tab;proDialog.replaceChildren();
  const head=proRow(proDialog);head.classList.add('proHead');
- const find=element('input');find.type='search';find.placeholder=bi('Найти инструмент','Find a tool');head.append(find);
+ const find=element('input');find.type='search';find.placeholder=bi('Найти инструмент','Find a tool');find.setAttribute('aria-label',find.placeholder);head.append(find);
  proButton(head,'Готово','Done',()=>proDialog.close()).className='primary';
  const tabs=proRow(proDialog);
  for(const [key,labels] of Object.entries(proTabs))press(proButton(tabs,...labels,()=>showPro(key)),key===tab);
@@ -129,11 +169,12 @@ function showPro(tab=proTab,search=false){
   const text=find.value.toLowerCase().trim();
   content.hidden=!!text;results.replaceChildren();
   if(!text)return;
-  for(const [key,labels] of Object.entries(proTabs))if(labels.join(' ').toLowerCase().includes(text))proButton(results,...labels,()=>showPro(key));
+  for(const [key,labels] of Object.entries(proTabs))if((labels.join(' ')+(key==='layers'?' слой layer':'' )).toLowerCase().includes(text))proButton(results,...labels,()=>showPro(key));
   for(const [key,labels] of Object.entries(actionsPro))if(labels.join(' ').toLowerCase().includes(text))commandButton(results,key);
   toolDefs.forEach(([,label],i)=>{if((label+tr(label)).toLowerCase().includes(text))libButton(results,tr(label),tr(label),()=>{choose(i);proDialog.close()})});
+  if(!results.childElementCount)results.append(element('p','',bi('Ничего не найдено. Попробуй «слой» или «лассо».','No matches. Try “layer” or “lasso”.')));
  };
- find.onkeydown=e=>{if(e.key==='Enter')results.firstChild?.click()};
+ find.onkeydown=e=>{if(e.key==='Enter')results.querySelector('button')?.click()};
  ({layers:sheetControls,draw:brushControls,select:selectionControls,inspect:inspectionControls,space:workspaceControls})[tab](content);
  if(!proDialog.open)proDialog.showModal();
  proDialog.scrollTop=0;
@@ -143,10 +184,10 @@ action('pro',()=>showPro());
 const actionsPro={
  line:['Линия','Line'],box:['Прямоугольник','Rectangle'],solid:['Прямоугольник ■','Solid rectangle'],oval:['Эллипс','Ellipse'],disk:['Эллипс ●','Solid ellipse'],
  linear:['Градиент','Gradient'],radial:['Радиальный','Radial'],seamFill:['Залить через швы','Seam fill'],allFill:['Заменить везде','Replace all'],
- rect:['Выделить','Select rectangle'],lasso:['Лассо','Lasso'],wand:['Волшебная палочка','Magic wand'],move:['Переместить','Move'],paste:['Вставить','Paste']
+ rect:['Рамка','Select rectangle'],lasso:['Лассо','Lasso'],wand:['Волшебная палочка','Magic wand'],move:['Переместить','Move'],paste:['Вставить','Paste']
 };
 function activate(key){
- choose(0);special=key;updateDock();proDialog.close();
+ choose(0);special=key;press($('tools').firstChild,!key);updateDock();tips();proDialog.close();
 }
 function commandButton(root,key){
  const b=proButton(root,...actionsPro[key],()=>activate(key));press(b,special===key);
@@ -156,7 +197,7 @@ function commandButton(root,key){
 }
 function updateDock(){
  dock.replaceChildren();
- dock.hidden=!(special||mask||sheets.length>1||prefs.tabs||prefs.pins.length||document.body.classList.contains('focus'));
+ dock.hidden=!(special||mask||sheets[activeSheet].locked||sheets[activeSheet].hidden||sheets.length>1||prefs.tabs||prefs.pins.length||document.body.classList.contains('focus'));
  if(dock.hidden)return;
  if(prefs.tabs){
   const tabs=element('div','projectTabs');tabs.setAttribute('aria-label',bi('Проекты','Projects'));
@@ -168,10 +209,14 @@ function updateDock(){
   }
   dock.append(tabs);
  }
- const lbl=special?bi(...actionsPro[special]):mask?bi('Выделено','Selected')+' '+mask.size:sheets.length>1?sheets[activeSheet].name:'Pro';
- libButton(dock,lbl,lbl,()=>showPro(mask?'select':sheets.length>1?'layers':proTab));
+ const sheet=sheets[activeSheet],selectionTool=['wand','lasso','rect','paste','move'].includes(special);
+ let lbl=special?bi(...actionsPro[special]):mask?bi('Выделено','Selected'):'';
+ if(mask)lbl+=' · '+mask.size;
+ if(!lbl)lbl=sheets.length>1?sheet.name:'Pro';
+ libButton(dock,lbl,lbl,()=>showPro(selectionTool||mask?'select':special?'draw':sheets.length>1?'layers':proTab));
+ if(sheet.locked||sheet.hidden)proButton(dock,sheet.locked?'Заблокирован':'Скрыт',sheet.locked?'Locked':'Hidden',()=>showPro('layers'));
  for(const k of prefs.pins)if(!['move','paste'].includes(k))commandButton(dock,k);
- if(mask||special)proButton(dock,'×','×',()=>{mask=null;choose(0);draw()}).title=bi('Снять выделение','Deselect');
+ if(mask||special)proButton(dock,mask?'Снять':'Готово',mask?'Deselect':'Done',()=>{mask=null;choose(0);draw()}).title=bi('Снять выделение','Deselect');
 }
 function brushControls(root){
  const fav=proRow(root);
@@ -262,6 +307,7 @@ function stamp(sel,x,y,remove,turn=''){
  return true;
 }
 function selectionControls(root){
+ root.append(element('p','',!mask?bi('Сначала выбери рамку или лассо и обведи рисунок. Для вставки скопируй выделение.','Choose a rectangle or lasso and outline the artwork. Copy a selection before pasting.'):bi('Выделено пикселей · ','Selected pixels · ')+mask.size));
  const bar=proRow(root);
  for(const key of ['rect','lasso','wand','move','paste'])commandButton(bar,key);
  const row=proRow(root);
@@ -283,6 +329,7 @@ function selectionControls(root){
  proButton(row,'Снять','Deselect',()=>{mask=null;activate('')});
  proButton(row,'Рисовать внутри','Paint inside',()=>activate('')).disabled=!mask;
  setting(root,'extend','Добавлять к выделению','Add to selection');
+ if(mask)transformActions(root);
  root.append(element('p','',bi('Обведи пиксели на видимых гранях. Перемещение и поворот работают по сетке PNG. Вставка начинается с левого верхнего угла.','Outline pixels on visible faces. Move and rotate use PNG coordinates. Paste starts at the top left.')));
 }
 function mixPixel(a,b,t){
@@ -410,6 +457,10 @@ function workspaceControls(root){
   ['width','Панель кистей','Tools width',220,330],['right','Панель цвета','Colors width',265,360],
   ['scale','Размер кнопок %','Button scale %',85,115]
  ])setting(grid,...args);
+ if(innerWidth>=1061){
+  setting(grid,'floating','Свободные панели','Floating panels');
+  root.append(element('p','',bi('Потяни панель за верхнюю ручку. «Закрепить» вернёт обе панели на место.','Drag either panel by the top handle. Dock restores both panels.')));
+ }
  root.append(element('h2','',bi('Горячие клавиши','Keyboard shortcuts')));
  const keys=element('div','proGrid');root.append(keys);
  toolDefs.forEach(([,label],i)=>{
@@ -435,7 +486,7 @@ function applyWorkspace(){
  [...$('tools').children].forEach((b,i)=>{
   b.querySelector('kbd').textContent=prefs.keys[i];b.title=tr(toolDefs[i][3])+' ('+prefs.keys[i]+')';
  });
- updateDock();
+ updateDock();placeFloating();
 }
 localized.push(()=>{if(book)applyWorkspace()});
 for(const [id,key,min,max] of [['left','width',220,330],['right','right',265,360]]){
@@ -485,3 +536,70 @@ localized.push(()=>{
  turnBtn.textContent=bi('Вращение','Turntable');motionActions.children[1].textContent=bi('Кадр PNG','Frame PNG');
  videoButton.textContent=bi('WebM · 5 с','WebM · 5 s');
 });
+
+const collapsedGroups=new Set();
+function proHistory(forward){
+ historyMove(forward?redo:undo,forward?undo:redo);showPro('layers');
+ proDialog.querySelector('#layerUndo:not(:disabled),.sheet [aria-pressed=true]')?.focus();
+}
+proDialog.addEventListener('keydown',e=>{
+ if(e.target.matches('input,select')||proTab!=='layers'||!(e.ctrlKey||e.metaKey))return;
+ if(['KeyZ','KeyY'].includes(e.code)){e.preventDefault();e.stopPropagation();proHistory(e.shiftKey||e.code==='KeyY')}
+});
+function groupActions(root,l){
+ const members=sheets.filter(s=>s.group===l.group),others=sheets.filter(s=>s.group!==l.group);
+ const controls=proRow(root);
+ for(const top of [true,false]){
+  proButton(controls,top?'Группу наверх':'Группу вниз',top?'Group to top':'Group to bottom',()=>sheetChange(()=>{
+   sheets=top?[...others,...members]:[...members,...others];
+  })).disabled=!others.length;
+ }
+ proButton(controls,'Копия группы','Duplicate group',()=>sheetChange(()=>{
+  let group=l.group+' +';while(sheets.some(s=>s.group===group))group+='+';
+  const copies=members.map(s=>({...s,group,pixels:s.pixels.slice()}));sheets.push(...copies);
+  return copies[members.indexOf(l)];
+ }));
+ proButton(controls,'Разгруппировать','Ungroup',()=>sheetChange(()=>members.forEach(s=>s.group='')));
+ const contiguous=sheets.indexOf(members.at(-1))-sheets.indexOf(members[0])+1===members.length;
+ const merge=proButton(controls,'Объединить группу','Merge group',()=>sheetChange(()=>{
+  const merged={...newSheet(composite({sheets:members})),name:l.group};
+  sheets.splice(sheets.indexOf(members[0]),members.length,merged);return merged;
+ }));
+ merge.disabled=!contiguous||members.length<2||members.some(s=>s.hidden||s.locked);
+ if(merge.disabled)merge.title=bi('Расположи рядом два или больше видимых незаблокированных слоя группы','Place at least two visible unlocked group members together');
+}
+function transformActions(root){
+ const source=selectedPixels(),grid=element('div','proGrid');root.append(grid);
+ const width=proField(grid,'Ширина, пикс.','Width, px','number',source.w),height=proField(grid,'Высота, пикс.','Height, px','number',source.h);
+ const dx=proField(grid,'По горизонтали','Horizontal offset','number',0),dy=proField(grid,'По вертикали','Vertical offset','number',0);
+ for(const input of [width,height,dx,dy]){input.min=input===width||input===height?1:-63;input.max=64;input.required=true}
+ const info=element('p');info.setAttribute('role','status');
+ const thumb=element('canvas','transformPreview');thumb.width=thumb.height=64;
+ const apply=proButton(root,'Применить размер и сдвиг','Apply size and position',()=>{
+  const result=preview();if(!result||!writable())return;
+  begin();data=result.data;mask=result.mask;commit();updateDock();draw();showPro('select');
+ });
+ root.append(info,thumb);
+ function preview(){
+  const w=+width.value,h=+height.value;
+  const pixels=[],map=new Map(source.pixels.map(([x,y,c])=>[x+64*y,c]));
+  let ok=[width,height,dx,dy].every(input=>input.validity.valid);
+  if(ok)for(let y=0;y<h;y++)for(let x=0;x<w;x++){
+   const k=Math.floor((x+.5)*source.w/w)+64*Math.floor((y+.5)*source.h/h);
+   if(map.has(k))pixels.push([x,y,map.get(k)]);
+  }
+  const next=data.slice(),selection=new Set();
+  for(const k of mask)next[k]=null;
+  for(const [x,y,c] of pixels){
+   const u=source.x+x+(+dx.value),v=source.y+y+(+dy.value),idx=u+64*v;
+   if(u<0||u>=64||v<0||v>=64||!layout.map[idx]){ok=false;break}
+   selection.add(idx);if(c)next[idx]=c;
+  }
+  ok=ok&&selection.size>0;
+  apply.disabled=!ok;info.textContent=ok?bi('Предпросмотр на развёртке','Texture preview'):bi('Выделение не помещается. Измени размер или сдвиг.','Selection does not fit. Adjust size or offset.');
+  const g=thumb.getContext('2d');g.clearRect(0,0,64,64);
+  (ok?next:data).forEach((c,i)=>{if(c){g.fillStyle=c;g.fillRect(i%64,i>>6,1,1)}});
+  return ok?{data:next,mask:selection}:null;
+ }
+ grid.oninput=preview;preview();
+}

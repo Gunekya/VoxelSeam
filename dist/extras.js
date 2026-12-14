@@ -10,11 +10,11 @@ function openLookup(suit){
  closePanels();clearPlayer();suitLookup=suit;
  $('lookupTitle').textContent=suit?tr('Примерить по нику'):tr('Открыть скин');
  $('takeNick').textContent=suit?tr('Примерить'):tr('Открыть в редакторе');
- $('openPng').hidden=suit;
- lookup.showModal();$('nick').focus();$('nick').select();
+ $('openPng').hidden=false;
+ $('openProject').hidden=suit;lookup.showModal();(suit?$('nick'):$('openPng')).focus();
 }
 action('nickSuit',()=>openLookup(true));
-action('openPng',()=>{lookup.close();$('file').click()});
+action('openPng',()=>{lookup.close();$(suitLookup?'suitFile':'file').click()});
 lookup.onclose=clearPlayer;
 $('nick').oninput=clearPlayer;
 function renderThumb(el,pixels,narrow,yaw=-.3){
@@ -171,7 +171,7 @@ let chosenTemplate='purple',chosenPalette='',fromPicture=[];
 function baseRamp(){return (templateRamps[chosenTemplate]||templateRamps.purple).map(c=>'#'+c)}
 function chosenRamp(){return chosenPalette==='Из фото'?fromPicture:suggested[chosenPalette]}
 function previewTemplate(){
- const base=starter(chosenTemplate,true),ramp=chosenRamp();
+ const base=starter(chosenTemplate,$("newModel").value==="slim"),ramp=chosenRamp();
  if(!ramp||chosenTemplate==='blank')return base;
  return base.map(c=>{
   const rank=c?templateRamps[chosenTemplate].indexOf(c.slice(1)):-1;
@@ -183,14 +183,14 @@ function newPreview(){
   const kind=templateTypes[i][0];
   press(el,kind===chosenTemplate);
   el.lastChild.textContent=kind===chosenTemplate&&kind!=="blank"&&chosenPalette?tr(chosenPalette):tr(templateTypes[i][1]);
-  renderThumb(el.firstChild,kind===chosenTemplate?previewTemplate():starter(kind,true),true);
+  renderThumb(el.firstChild,kind===chosenTemplate?previewTemplate():starter(kind,$('newModel').value==='slim'),$('newModel').value==='slim');
  });
  const group=$('startPalettes');group.replaceChildren();
  const options={'':baseRamp(),...suggested};
  if(fromPicture.length)options['Из фото']=fromPicture;
  for(const [name,ramp] of Object.entries(options)){
   const b=element('button','palettePreset',tr(name)||tr('Исходная'));
-  b.append(chips(ramp));press(b,chosenPalette===name);
+  b.setAttribute('aria-label',b.textContent);b.append(chips(ramp));press(b,chosenPalette===name);
   b.onclick=()=>{
    chosenPalette=name;newPreview();
    group.querySelector('[aria-pressed=true]').focus({preventScroll:true});
@@ -198,7 +198,7 @@ function newPreview(){
  }
 }
 function createSkinDialog(){
- closePanels();chosenTemplate='purple';chosenPalette='';fromPicture=[];
+ closePanels();$('newModel').value='slim';chosenTemplate='purple';chosenPalette='';fromPicture=[];
  const group=$('templates');group.replaceChildren();
  for(const [kind,title] of templateTypes){
   const button=element('button','templateOption',tr(title)),thumbnail=element('canvas');
@@ -210,5 +210,5 @@ function createSkinDialog(){
 action('makeSkin',()=>{
  const name=templateTypes.find(([k])=>k===chosenTemplate)[1];
  $('newSkin').close();
- loadSkin(previewTemplate(),true,chosenTemplate==='blank'?tr(name):tr(chosenPalette||name)+tr(' · худи'),addSwatches(chosenRamp()||baseRamp()));
+ loadSkin(previewTemplate(),$('newModel').value==='slim',chosenTemplate==='blank'?tr(name):tr(chosenPalette||name)+tr(' · худи'),addSwatches(chosenRamp()||baseRamp()));
 });

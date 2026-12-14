@@ -54,10 +54,24 @@ function updateFit(){
  $('applySuit').disabled=!changed;
  $('original').disabled=$('result').disabled=!donor;
  $('fitNote').textContent=!selected.length?tr('Выбери хотя бы одну часть.'):
-  !donor?tr('Сейчас показан твой скин.'):!changed?tr('Выбранные части совпадают.'):
-  (boxes[0].checked?tr('Голова тоже изменится. '):tr('Голова останется твоей. '))+
+  !donor?bi('Выбери скин с одеждой или примерь образец.','Choose an outfit skin or try the sample.'):!changed?tr('Выбранные части совпадают.'):
+  (boxes[0].checked?bi('Внимание, лицо и волосы тоже изменятся. ','This also replaces your face and hair. '):bi('Лицо и волосы останутся твоими. ','Your face and hair will stay the same. '))+
   (resize?tr('Рукава подогнаны под ')+(slim?'Slim.':tr('широкие руки.')):'');
- compare(false);
+ if(donor&&changed){
+  const area=selected.map(k=>tr(partNames[k]).toLowerCase()).join(', ');
+  const mode=$('suitLayer').value;
+  $('fitNote').textContent=bi('Заменятся ','Replaces ')+(mode==='both'?bi('основа и одежда','base and clothing'):mode==='1'?bi('только детали сверху','outer details only'):bi('только основа','base only'))+' · '+area+'. '+$('fitNote').textContent;
+ }
+ fitHint.hidden=false;
+ const changeType=$('suitLayer').value;
+ fitHint.textContent=!changed?$('fitNote').textContent:
+  (changeType==='both'?bi('Заменятся основа и одежда. ','Replaces base and clothing. '):changeType==='1'?bi('Изменится только одежда. ','Outer details only. '):bi('Изменится только основа. ','Base only. '))+
+  (boxes[0].checked?bi('Лицо тоже изменится.','Face will change too.'):bi('Лицо сохранится.','Face stays yours.'));
+ $('fitNote').hidden=!changed;
+ fitting.classList.toggle('hasOutfit',!!donor);
+ $('applySuit').title=$('applySuit').disabled?$('fitNote').textContent:bi('Надеть выбранные вещи. Можно отменить','Apply the outfit. You can undo this');
+ $('applySuit').setAttribute('aria-describedby','fitNote');
+ compare(false);if(!donor)press($('result'),false);
 }
 function setSuit(pixels,narrow,name){
  donor=pixels;
@@ -66,7 +80,7 @@ function setSuit(pixels,narrow,name){
  $('fitModel').hidden=!pixels;
  $('demoSuit').hidden=!!pixels;
  $('fitWarning').hidden=true;
- $('pickSuit').lastChild.textContent=pixels?tr('Другой PNG'):tr('Выбрать второй скин');
+ $('pickSuit').lastChild.textContent=pixels?tr('Другой PNG'):bi('Выбрать скин с одеждой','Choose outfit skin');
  updateFit();
 }
 async function readSuit(file){
@@ -78,7 +92,7 @@ async function readSuit(file){
   if(request===loadingId&&fitting.open)setSuit(pixels,narrow,file.name);
  }catch{
   if(request!==loadingId||!fitting.open)return;
-  setSuit(null,true,tr('Выбери другой файл'));
+  if(!donor)setSuit(null,true,tr('Выбери другой файл'));else{const previous=showBefore;updateFit();compare(previous)}
   $('fitWarning').hidden=false;
   $('fitWarning').textContent=tr('Нужен скин PNG 64 × 64 или 64 × 32 до 5 МБ.');
  }
@@ -86,7 +100,7 @@ async function readSuit(file){
 action('transfer',()=>{
  closePanels();hideAngles();space=false;
  fitView.yaw=-.43;fitView.pitch=.16;turning=null;
- $('suitLayer').value='both';$('keepHands').checked=false;
+ $('suitLayer').value='both';$('keepHands').checked=true;$('fitMore').open=false;
  $('preserveMaskLabel').hidden=!mask;fitting.showModal();fitting.scrollTop=0;
  preset(0);setSuit(null,true,tr('Перетащи сюда PNG 64 × 64 или 64 × 32'));
  $('pickSuit').focus();
@@ -96,7 +110,7 @@ action('fitCancel',()=>fitting.close());
 action('fitClose',()=>fitting.close());
 action('pickSuit',()=>$('suitFile').click());
 $('suitFile').onchange=e=>{readSuit(e.target.files[0]);e.target.value=''};
-action('demoSuit',()=>{loadingId++;setSuit(starter('mint',slim),slim,tr('Образец · Мятный худи'))});
+action('demoSuit',()=>{loadingId++;setSuit(starter('mint',slim),slim,tr('Образец · Мятный худи'));$('result').focus({preventScroll:true})});
 for(const id of ['suitLayer','keepHands','donorType','preserveMask'])$(id).onchange=updateFit;
 action('original',()=>compare(true));
 action('result',()=>compare(false));
@@ -113,7 +127,17 @@ preview.onpointermove=e=>{
 preview.onlostpointercapture=()=>turning=null;
 action('applySuit',()=>{
  if(!proposed||$('applySuit').disabled)return;
- if(!writable())return;begin();data=proposed;commit();fitting.close();
- reveal();layers=[true,true];showLayers();mode(false);
+ if(!writable())return;
+ const changedLayers=new Set();
+ layout.map.forEach(({face},i)=>{if(data[i]!==proposed[i])changedLayers.add(face.layer)});
+ begin();data=proposed;commit();fitting.close();
+ if(changedLayers.size===1){
+  const [changed]=changedLayers;
+  if(!layers[changed]){
+   undo.at(-1).surface={layer,layers:layers.slice()};
+   chooseLayer(changed);
+  }
+ }
+ showLayers();
  message(tr(view.touch?'Готово · Отмена стрелкой вверху слева':'Готово! Отменить перенос — Ctrl + Z'));
 });

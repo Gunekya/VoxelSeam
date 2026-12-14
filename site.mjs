@@ -36,13 +36,13 @@ for(const ru of [false,true]){
  const tips=ru?[
   ['Выбери модель','Начни с шаблона или перетащи PNG размером 64 × 64 или 64 × 32. У Slim рукав шириной в три пикселя, у Classic — в четыре. Выбери тот же тип при загрузке скина в игру.'],
   ['Проведи полосу через шов','Включи «Через шов» и проведи кистью за край рукава. Разверни модель и проверь полосу. В Pro → Швы можно увидеть контрастные стыки, проверить прозрачность основы и посмотреть результат сглаживания.'],
-  ['Примерь костюм','В «Переносе тела» выбери второй PNG, отметь нужные части и сохрани кисти рук. Чтобы оставить свой значок на куртке, заранее выдели его в Pro. Сравни оба варианта перед переносом.'],
-  ['Сохрани исходник','В галерее скачай проект .voxelseam со слоями, фото и контрольными точками. Для игры скачай PNG 64 × 64. В архиве для автономной работы открой VoxelSeam.html.']
+  ['Примерь костюм','Нажми «Перенести костюм», выбери второй PNG или образец, отметь нужные части и сохрани кисти рук. Чтобы оставить свой значок на куртке, заранее выдели его в Pro. Сравни оба варианта перед переносом.'],
+  ['Сохрани исходник','В меню «Скачать» выбери проект .voxelseam со слоями, фото и контрольными точками. Для игры скачай PNG 64 × 64. В архиве для автономной работы открой VoxelSeam.html.']
  ]:[
   ['Choose the right arms','Start from a template or drop a 64 × 64 or legacy 64 × 32 PNG. Slim arms are three pixels wide and Classic arms are four. Pick the same model in Minecraft Java Edition.'],
   ['Wrap a stripe around a sleeve','Turn on Wrap seams and drag the brush past the edge. Rotate the model to check the stripe. Pro → Seams highlights high contrast edges and transparent base pixels. Preview blending before you apply it.'],
-  ['Try on an outfit','Open Transfer outfit, choose another PNG and select the parts to bring over. Keep your hands or protect a badge by selecting it in Pro first. Compare both looks before applying.'],
-  ['Keep an editable copy','Download a .voxelseam project from Gallery to keep layers, photo and checkpoints. Export a 64 × 64 PNG for the game. For a portable offline editor, unzip the archive and open VoxelSeam.html.']
+  ['Try on an outfit','Open Transfer outfit, choose a sample or another PNG and select the parts to bring over. Keep your hands or protect a badge by selecting it in Pro first. Compare both looks before applying.'],
+  ['Keep an editable copy','Choose Download → Download .voxelseam project to keep layers, photo and checkpoints. Export a 64 × 64 PNG for the game. For a portable offline editor, unzip the archive and open VoxelSeam.html.']
  ];
  mkdirSync(new URL(path,dir),{recursive:true});
  writeFileSync(new URL(path+'index.html',dir),`<!doctype html>
