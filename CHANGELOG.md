@@ -2,6 +2,9 @@
 
 ## 0.1.1 — Technical Update
 
+- Replaced the blocking Pro dialog with a side panel and a portrait mobile drawer. Added direct mobile access, tool icons, six live brush samples, contextual controls and one-click pins for materials and commands.
+- Fixed Enter in tool search, added material lookup in English and Russian, and synchronized open layer and selection controls with canvas edits, undo and project changes.
+
 - Fixed installation and the offline cache at the renamed GitHub Pages address. Corrected download links and added English and Russian guides.
 - Added IndexedDB migration, project files, library backups, a trash view and a visible storage warning. Import creates copies.
 - Added Pro tools for layers, masked drawing, selection, gradients, shapes, textures, cross-face fill, custom shortcuts and seam checks. The eyedropper keeps alpha.

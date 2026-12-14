@@ -22,7 +22,11 @@ Use the gear in the header to switch between English and Russian. Pick one of ei
 
 ## Technical Update · 0.1.1
 
-**Pro** in Tools or **Ctrl + K** opens the extra tools. Search for a command, choose a shape and drag on the model to preview it. Release to apply. Press Escape to return to the pencil.
+**Pro** opens beside the model on desktop. On phones, tap **Pro** on the toolbar. The panel sits below the canvas in portrait and beside it on wider screens. You can draw, erase and switch tools without closing the panel.
+
+- **Draw** shows shapes and six brush textures. Choose a sample to activate its brush. On phones, **Textures** jumps to the samples and **Shapes** takes you back.
+- Open the settings for the current tool to change brush size, opacity, gradient steps or the second color. Use the star to pin the current command or texture beside the canvas.
+- Press **Ctrl + K**, type a tool or material name such as **Fabric**, then press Enter. Escape clears a query first, then closes the panel. **B** selects the pencil with its last texture. Pick **Plain** to paint solid colors.
 
 | Workspace | Try this |
 | --- | --- |
@@ -134,7 +138,7 @@ VoxelSeam is an independent project. It is not affiliated with Mojang or Microso
 
 [Краткое руководство](https://gunekya.github.io/VoxelSeam-Minecraft-Skin-Editor/ru/)
 
-Открой **Инструменты → Pro** или нажми **Ctrl + K**. Там доступны рабочие слои, выделение, градиенты, кисти и проверка швов. В разделе **Панели** можно включить вкладки проектов, широкий 3D-вид, режим для левшей и настройку клавиш.
+Открой **Инструменты → Pro** или нажми **Ctrl + K**. На телефоне выбери **Pro** на панели. Рисовать и стирать можно прямо при открытой панели. Нажми «Текстуры», чтобы перейти к образцам, или найди «Ткань» через Ctrl + K. Звёздочка закрепляет выбранный инструмент или текстуру рядом с холстом. Там доступны рабочие слои, выделение, градиенты, кисти и проверка швов. В разделе **Панели** можно включить вкладки проектов, широкий 3D-вид, режим для левшей и настройку клавиш.
 
 В браузере можно рисовать сразу. Для работы без интернета распакуй архив и открой **VoxelSeam.html**. В шестерёнке справа вверху можно сменить язык и цвет интерфейса. Для запуска из исходников см. [Development](#development).
 

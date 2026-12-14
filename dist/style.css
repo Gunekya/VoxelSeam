@@ -612,7 +612,7 @@ body.focus #installBar{display:none}
  header #export{height:40px;padding-inline:8px}
  nav{padding:4px 6px;gap:0}
  nav button{gap:6px;padding:0 6px;height:44px}
- #mobileHelp{min-width:40px}
+ #mobilePro{min-width:44px}
  .float button{height:39px;min-width:clamp(32px,10vw,42px)}
  .modes button{padding-inline:7px}
  .foot{bottom:8px;gap:7px}
@@ -939,3 +939,137 @@ nav small{display:block;color:var(--muted);font-size:11px}
 }
 @media(min-width:641px){#moreActions:after{display:none}}
 #fitting .fitActions p{color:var(--bright)}
+
+/* Pro uses space beside the drawing area, never over the canvas. */
+#proDialog[open]{
+ position:static;inset:auto;margin:0;width:100%;height:100%;max-width:none;max-height:none;min-height:0;min-width:0;
+ display:flex;flex-direction:column;overflow:hidden;padding:0 12px;border:0;border-radius:0;border-inline-end:1px solid var(--line);box-shadow:none;
+ font-size:14px;--chip:color-mix(in srgb,var(--bright) 5%,var(--panel));
+}
+#proDialog[open] .proHead{position:static;flex-wrap:nowrap;gap:6px;padding:12px 0 8px;margin:0}
+#proDialog .proHead input{width:0;height:40px;font-size:13px}
+#proDialog .proHead button{padding-inline:10px;height:40px}
+#proDialog .proTabs{margin:0 -6px;display:grid;grid-template-columns:repeat(5,minmax(0,1fr));gap:1px;padding:0 0 8px;border-bottom:1px solid var(--line)}
+#proDialog .proTabs button{flex-direction:column;gap:4px;font-size:11px;width:100%;height:51px;letter-spacing:-.3px;padding:0;border:0}
+#proDialog .proTabs button:not([aria-pressed=true]){color:var(--muted)}
+#proDialog .proTabs svg{width:18px;height:18px}
+#proDialog :is(.proHead,.proTabs){flex-shrink:0}
+#proDialog :is(.proBody,.proResults){margin:0 -12px;padding:12px;min-height:0;overflow:auto;overscroll-behavior:contain;scrollbar-width:thin;border:0}
+#proDialog .proResults{align-content:start}
+#proDialog .proResults button{max-width:100%;min-height:42px;height:auto;white-space:normal;overflow-wrap:anywhere}
+#proDialog .proResults .materialChoice{width:100%;justify-content:start;padding:5px 9px}
+#proDialog .proResults canvas.materialSample{width:64px}
+#proDialog .proBody>p:first-child,#proDialog .proBody>.proRow:first-child{margin-top:0}
+#proDialog .proBody h2{margin:14px 0 8px;font-size:15px}
+#proDialog .proBody h3{margin:16px 0 8px;font-size:13px}
+#proDialog .proBody button{max-width:100%;overflow-wrap:anywhere;line-height:1.2;padding:6px 8px;gap:6px}
+#proDialog .proBody button:not([aria-pressed=true]):not(:disabled){background:var(--chip);border-color:transparent}
+#proDialog .proBody button[aria-pressed=true],#proDialog .proResults button[aria-pressed=true]{background:var(--active);border-color:var(--purple);color:var(--accent-text,var(--bright))}
+#proDialog .proBody button:hover:not(:disabled),#proDialog .proTabs button:hover{border-color:var(--purple);color:var(--bright);background:var(--active)}
+#proDialog .proBody button:disabled{opacity:.68}
+#proDialog .proBody .proRow.sheet{grid-template-columns:1fr 1fr;gap:4px;padding-top:8px;border-top:1px solid var(--line)}
+#proDialog .proBody .sheet button:first-child{grid-column:1/-1;width:100%;text-align:left}
+#proDialog .proField input[type=number]{flex-shrink:0}
+#proDialog .inspectPair>div{min-width:0}
+#proDialog .proBody .inspectPair{align-items:flex-end}
+#proDialog .activeTools{display:flex;align-items:center;gap:6px;margin-bottom:8px}
+#proDialog .activeTools button{height:40px}
+#proDialog .pinAction{margin-inline-start:auto;min-width:0;max-width:43%;font-size:12px}
+#proDialog .pinAction span{overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+#proDialog .pinAction[aria-pressed=true] svg{fill:currentColor}
+#proDialog .toolGrid,#proDialog .materialGrid{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:6px}
+#proDialog .toolGrid button,#proDialog .materialGrid button{flex-direction:column;padding:6px 1px;gap:5px;line-height:1.15;font-size:12px;min-height:55px;letter-spacing:-.3px}
+#proDialog .toolGrid button svg{width:21px;height:21px}
+#proDialog .materialGrid button{padding:5px}
+canvas.materialSample{position:static;display:block;width:100%;height:25px;border-radius:4px;image-rendering:pixelated;pointer-events:none}
+#proDialog details{margin-top:12px;border-block-start:1px solid var(--line)}
+#proDialog summary{cursor:pointer;line-height:1.3;padding:13px 0;font-size:13px;font-weight:700;color:var(--bright)}
+#proDialog details[open] summary{color:var(--accent-text,var(--purple));padding-bottom:5px}
+#proDialog .proGrid{grid-template-columns:minmax(0,1fr)}
+#proDialog .proGrid input{max-width:50%}
+#proDialog .proField{margin:4px 0;overflow-wrap:anywhere}
+#proDialog .proBody>.proRow button{flex:auto}
+#proDock button{height:36px;gap:6px;flex:none}
+#proDock .openWorkbench{max-width:180px}
+#proDock canvas.materialSample{width:20px;height:20px}
+#mobilePro{color:var(--accent-text,var(--purple));font-weight:800;min-width:44px;background:var(--active)}
+#mobilePro[aria-pressed=true]{box-shadow:inset 0 0 0 2px var(--purple)}
+main:has(#proDialog[open]) #left,main:has(#proDialog[open]) .panelGrip{display:none!important}
+main:has(#proDialog[open]) #stage:not(.split) #tips{display:none}
+main:has(#proDialog[open]) #stage:not(.split) .foot{bottom:8px}
+main:has(#proDialog[open]) #stage:not(.split):has(#proDock:not([hidden])) .foot{bottom:55px}
+@media(min-width:911px){
+ body main:has(#proDialog[open]){display:grid!important;grid-template-rows:minmax(0,1fr);grid-template-columns:clamp(246px,23vw,314px) minmax(0,1fr) min(27vw,var(--panel-colors,295px))!important}
+ body.swap main:has(#proDialog[open]){grid-template-columns:min(27vw,var(--panel-colors,295px)) minmax(0,1fr) clamp(246px,23vw,314px)!important}
+ body.swap #proDialog{order:3}
+ body.focus main:has(#proDialog[open]){grid-template-columns:clamp(246px,23vw,314px) minmax(0,1fr)!important}
+ body.focus.swap main:has(#proDialog[open]){grid-template-columns:minmax(0,1fr) clamp(246px,23vw,314px)!important}
+}
+@media(max-width:910px){
+ #proDialog[open]{border-top:1px solid var(--line);border-inline-end:0;min-height:0}
+ #proDialog[open] .proHead{padding:5px 0}
+ #proDialog .proHead input{font-size:16px}
+ #proDialog .proTabs{padding:0 0 4px}
+ #proDialog .proTabs button{height:44px;gap:2px}
+ #proDialog .proBody button,#proDock button{min-height:42px}
+ #proDialog .proBody{padding-block-start:7px}
+ #proDialog .toolGrid button,#proDialog .materialGrid button{min-height:52px}
+ #proDialog .proField{min-height:42px}
+ body main:has(#proDialog[open]){display:grid;grid-template-rows:minmax(0,1fr) 46%;grid-template-columns:minmax(0,1fr)}
+ #proDialog[open]{grid-row:2}
+ main:has(#proDialog[open]) #stage{grid-row:1;height:auto}
+ main:has(#proDialog[open]) #stage .foot{display:none}
+ main:has(#proDialog[open]) #stage #proDock{top:auto;bottom:2px;max-width:95%}
+ main:has(#proDialog[open]) #stage.split #guide{display:none}
+ main:has(#proDialog[open]) #stage.split #canvas{width:100%;top:54px;height:calc(100% - 58px)}
+ main:has(#proDialog[open]) #stage.split:has(#proDock:not([hidden])) #canvas{height:calc(100% - 113px)}
+ main:has(#proDialog[open]) #stage .top{top:4px}
+}
+@media(min-width:600px) and (max-width:910px){
+ body main:has(#proDialog[open]){grid-template-rows:minmax(0,1fr);grid-template-columns:clamp(246px,36vw,300px) minmax(0,1fr)}
+ body.swap main:has(#proDialog[open]){grid-template-columns:minmax(0,1fr) clamp(246px,36vw,300px)}
+ #proDialog[open]{grid-row:1;grid-column:1}
+ body.swap #proDialog[open]{grid-column:2}
+}
+@media(max-width:910px) and (max-height:500px) and (min-width:600px){
+ main:has(#proDialog[open]) #stage:not(.split) .top{padding-bottom:2px}
+ main:has(#proDialog[open]) #stage:not(.split) #proDock{max-width:66%;left:auto;right:5px;transform:none}
+}
+@media(max-width:1060px) and (min-width:911px){body.swap #stage{order:2}}
+@media(max-width:360px){nav:has(#brushModes:not([hidden])){padding-inline:3px;gap:2px}}
+
+#proDialog .drawingPanel{position:relative;overflow-anchor:none}
+#proDialog .jumpMaterials{display:none}
+#proDialog .activeTools button{font-size:12px;white-space:nowrap;gap:4px;padding-inline:6px}
+#proDialog .activeTools .pinAction{min-width:40px}
+@media(min-width:911px) and (max-width:1280px){
+ #proDialog .activeTools .pinAction span{display:none}
+}
+@media(max-width:910px){
+ #proDialog .activeTools{position:sticky;top:-7px;z-index:1;background:var(--panel);padding:4px 0;gap:4px}
+ #proDialog .activeTools button{flex:1}
+ #proDialog .activeTools .pinAction{order:1;flex:0 0 42px}
+ #proDialog .activeTools .pinAction span{display:none}
+ #proDialog .jumpMaterials{display:flex}
+ #proDialog .drawingPanel{scroll-padding-top:55px}
+}
+@media(max-width:340px),(min-width:600px) and (max-width:820px){
+ #proDialog .activeTools button:not(.pinAction) svg{display:none}
+}
+@media(max-height:630px) and (max-width:599px){
+ body main:has(#proDialog[open]){grid-template-rows:minmax(0,1fr) 52%}
+ #proDialog .proTabs button{height:40px;font-size:12px}
+ #proDialog .proTabs button svg{display:none}
+ #proDialog .proTabs button{min-height:40px}
+ #proDialog .activeTools{padding:1px 0}
+}
+@media(max-width:599px){
+ main:has(#proDialog[open]) #stage:not(.split) #canvas{top:54px;height:calc(100% - 58px)}
+ main:has(#proDialog[open]) #stage:not(.split):has(#proDock:not([hidden])) #canvas{height:calc(100% - 113px)}
+}
+@media(max-width:910px) and (max-height:630px){
+ #proDialog .materialGrid{gap:4px}
+ #proDialog .materialGrid button{min-height:44px;padding:3px;gap:2px}
+ #proDialog .materialGrid canvas{height:19px}
+ #proDialog .toolGrid button{min-height:44px;padding-block:3px;gap:3px}
+}

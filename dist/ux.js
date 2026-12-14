@@ -35,7 +35,7 @@ function editorTips(){
   const label=btn.querySelector('.mobileLabel'),detail=btn.querySelector('small');
   if(label.textContent!==title)label.textContent=title;
   if(detail.textContent!==sub)detail.textContent=sub;
-  btn.setAttribute('aria-label',title+' · '+sub);
+  btn.setAttribute('aria-label',title+' '+sub);
  }
  for(const [i,b] of Array.from($('quickSurface').children).entries())press(b,i===layer);
 }
@@ -106,7 +106,7 @@ $('fitMore').ontoggle=fitDraw;
 for(const id of ['mobileTools','mobileColor']){
  const btn=$(id),label=element('span');
  for(const n of [...btn.childNodes])if(n.nodeType===3)n.remove();
- label.append(element('span','mobileLabel'),element('small'));btn.append(label);
+ label.append(element('span','mobileLabel'),' ',element('small'));btn.append(label);
 }
 const quickSurface=element('div');quickSurface.id='quickSurface';
 $('right').prepend(quickSurface);
@@ -131,6 +131,9 @@ more.onclick=()=>{
 localized.push(()=>{
  more.textContent=bi('Меню','Menu');more.title=bi('Меню VoxelSeam','VoxelSeam menu');more.setAttribute('aria-label',more.title);
  quickTools.setAttribute('aria-label',more.title);
+ $('new').setAttribute('aria-label',bi('Создать скин','New skin'));
+ $('mobilePro').title=bi('Pro · Инструменты и кисти','Pro · Tools and brushes');
+ if(proDialog.open)showPro();
  proDialog.setAttribute('aria-label',bi('Дополнительные инструменты','Advanced tools'));
  quickSurface.children[0].textContent=bi('Основа','Base');quickSurface.children[1].textContent=bi('Одежда','Outer');
  $('suitLayer').options[0].textContent=bi('Всё на выбранных частях','All details on selected parts');
@@ -172,7 +175,7 @@ document.addEventListener('DOMContentLoaded',()=>{
 function placeFloating(){
  for(const id of ['left','right']){
   const panel=$(id),pos=prefs.positions?.[id];
-  const floating=!!prefs.floating&&innerWidth>=1061&&!document.body.classList.contains('focus');
+  const floating=!proDialog.open&&!!prefs.floating&&innerWidth>=1061&&!document.body.classList.contains('focus');
   panel.classList.toggle('floatingPanel',floating);
   if(!floating){panel.style.removeProperty('left');panel.style.removeProperty('top');continue}
   const startLeft=(id==='left')!==!!prefs.swap;

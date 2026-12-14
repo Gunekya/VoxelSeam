@@ -59,6 +59,7 @@ function texture(){
  displayPixels().forEach((c,i)=>img.data.set(rgba(c),4*i));tex.putImageData(img,0,0);
 }
 function refresh(){
+ if($('proDialog')?.open)refreshWorkbench();
  $('undo').disabled=!undo.length;$('redo').disabled=!redo.length;
  updateEffectRow();texture();save();if(prefs.tabs)updateDock();draw();
  document.querySelectorAll('.layer img').forEach((img,l)=>{
@@ -160,7 +161,7 @@ function paintModel(ctx,cache,data,view,layers,parts,layer=1,hilite=new Set()){
 }
 function resizeStage(turn=false){
  view.touch=matchMedia('(pointer:coarse)').matches;
- view.compact=matchMedia('(min-width:560px) and (max-width:910px) and (max-height:500px)').matches;
+ view.compact=matchMedia('(min-width:560px) and (max-width:910px) and (max-height:500px)').matches||!!$('proDialog')?.open&&innerWidth<600;
  const w=canvas.clientWidth,h=canvas.clientHeight;
  const limit=turn?560000:view.touch?1150000:2100000;
  const ratio=Math.min(1,Math.sqrt(limit/Math.max(1,w*h)));
@@ -207,14 +208,14 @@ function mode(flat){
 function tips(){editorTips()}
 action('flat',()=>mode(true));action('three',()=>mode(false));
 action('grid',()=>{press($('grid'),view.grid=!view.grid);draw()});
-action('focus',()=>{let on=document.body.classList.toggle('focus');$('focus').innerHTML=icon(on?'minimize':'maximize');$('focus').title=on?tr('Вернуть панели'):tr('Скрыть панели');updateDock()});
+action('focus',()=>{proDialog.close();let on=document.body.classList.toggle('focus');$('focus').innerHTML=icon(on?'minimize':'maximize');$('focus').title=on?tr('Вернуть панели'):tr('Скрыть панели');updateDock()});
 const toolDefs=[['pencil','Карандаш','B','Рисовать выбранным цветом'],['eraser','Ластик','E','Стирать пиксели'],['paint-bucket','Заливка','F','Залить область одного цвета или всю сторону'],['pipette','Пипетка','I','Взять цвет со скина · Ctrl + ЛКМ'],['sun-medium','Свет и тень','D','Выбери свет или тень. Shift затемняет'],['hand','Перемещение','H','Перетащить скин по холсту']];
 $('focus').title='Скрыть панели';
 const brushModes=$('brushModes'),fileControls=$('name').parentElement;
 const narrowEditor=matchMedia('(max-width:910px)');
 function placeControls(){
  if(narrowEditor.matches){
-  $('mobileHelp').before(brushModes);
+  $('mobilePro').before(brushModes);
   $('left').prepend(fileControls);
  }else{
   document.querySelector('.settings').prepend(brushModes);
@@ -236,13 +237,14 @@ action('darkBrush',()=>setBrushMode(true,true));
 action('fillColor',()=>setBrushMode(false,false));
 action('fillFace',()=>setBrushMode(false,true));
 function choose(t){
- special="";updateDock();
+ special='';
  if(t===3&&tool!==3)prevTool=tool===2?2:0;
  brushModes.hidden=t!==2&&t!==4;
  $('lightBrush').hidden=$('darkBrush').hidden=t!==4;
  $('fillColor').hidden=$('fillFace').hidden=t!==2;
- tool=t;[...$('tools').children].forEach((el,i)=>press(el,i===t));
+ tool=t;updateDock();[...$('tools').children].forEach((el,i)=>press(el,i===t));
  hover=-1;draw();closePanels();tips();
+ if(proDialog.open&&t>1)proDialog.close();
 }
 toolDefs.forEach(([i,title,key,hint],t)=>{
  let b=document.createElement('button');b.innerHTML=icon(i)+title+'<kbd>'+key+'</kbd>';b.title=hint+' ('+key+')';
@@ -250,12 +252,12 @@ toolDefs.forEach(([i,title,key,hint],t)=>{
 });
 action('pick',()=>choose(3));
 $('size').oninput=e=>{
- size=+e.target.value;$('sizeVal').value=size+' px';$('size').style.setProperty('--amount',(size-1)/7*100+'%');draw()
+ size=+e.target.value;if($('proSize'))$('proSize').value=size;$('sizeVal').value=size+' px';$('size').style.setProperty('--amount',(size-1)/7*100+'%');draw()
 };
-action('mirror',()=>{press($('mirror'),mirror=!mirror);draw()});
+action('mirror',()=>{press($('mirror'),mirror=!mirror);syncToggles();draw()});
 let wrapBrush=false;
 action('seam',()=>{
- press($('seam'),wrapBrush=!wrapBrush);draw();
+ press($('seam'),wrapBrush=!wrapBrush);syncToggles();draw();
  message(wrapBrush?tr('Веди кисть за край грани · Работает в 2D и 3D'):tr('Обычная кисть'));
 });
 function canWrap(){return wrapBrush&&(tool===0||tool===1||tool===4)}
@@ -507,6 +509,7 @@ function syncColor(){
  let mark=$('sv').firstChild;mark.style.left=sat*100+'%';mark.style.top=(1-val)*100+'%';
  $('hue').firstChild.style.left=hue/3.6+'%';$('hue').setAttribute('aria-valuenow',Math.round(hue));
  [...$('palette').children].forEach(b=>press(b,b.title===color.toUpperCase()));
+ if($('proDialog')?.open||document.querySelector('#proDock canvas'))paintSamples();
 }
 function setColor(c){
  color=c;
@@ -572,7 +575,7 @@ async function openFile(file){
  if(!file)return;
  try{
   const {pixels,narrow}=await readSkin(file);
-  if(document.querySelector('dialog[open]'))return;
+  if(document.querySelector('dialog[open]:not(#proDialog)'))return;
   loadSkin(pixels,narrow,file.name.replace(/\.png$/i,''));
   message(narrow?tr('Открыто · Узкие руки (Slim)'):tr('Открыто · Широкие руки'));
  }catch{message(tr('Открой PNG со скином 64 × 64 или 64 × 32'))}
@@ -581,13 +584,13 @@ action('open',()=>openLookup(false));
 $('file').onchange=e=>{openFile(e.target.files[0]);e.target.value=''};
 window.ondragover=e=>{
  e.preventDefault();
- if(!document.querySelector('dialog[open]'))$('drop').style.display='block';
+ if(!document.querySelector('dialog[open]:not(#proDialog)'))$('drop').style.display='block';
 };
 window.ondragleave=e=>{if(!e.relatedTarget)$('drop').style.display='none'};
 window.ondrop=e=>{
  e.preventDefault();$('drop').style.display='none';
  if($('fitting').open)readSuit(e.dataTransfer.files[0]);
- else if(!document.querySelector('dialog[open]')){
+ else if(!document.querySelector('dialog[open]:not(#proDialog)')){
   const file=e.dataTransfer.files[0];
   if(file?.name.toLowerCase().endsWith('.voxelseam'))importProjects(file);
   else if(file?.type.startsWith('image/')&&file.type!=='image/png')loadReference(file);
@@ -616,7 +619,7 @@ function validateName(){
  return issue?null:stem;
 }
 function showExport(){
- if(moving||document.querySelector('dialog[open]'))return;
+ if(moving||document.querySelector('dialog[open]:not(#proDialog)'))return;
  closePanels();hideAngles();space=false;
  const full=Array(6).fill(true);
  for(const [id,yaw] of [['exportFront',-.26],['exportBack',Math.PI-.26]]){
@@ -662,22 +665,29 @@ function closePanels(){
  return open.length>0;
 }
 for(let [id,panel] of [['mobileTools','left'],['mobileColor','right']])action(id,()=>{
+ if(proDialog.open)proDialog.close();
  const show=!$(panel).classList.contains('show');closePanels();
  if(show){
   $(panel).classList.add('show');press($(id),true);$(id).setAttribute('aria-expanded','true');
   $(panel).scrollTop=0;$(panel).querySelector(panel==='left'?'#tools button':'#quickSurface button').focus({preventScroll:true});
  }
 });
-action('mobileHelp',()=>$('help').click());
+
 window.onkeydown=e=>{
  if((e.ctrlKey||e.metaKey)&&e.code==='KeyS'){
   e.preventDefault();
-  if(!e.repeat&&!e.isComposing&&!document.querySelector('dialog[open]')){
+  if(!e.repeat&&!e.isComposing&&!document.querySelector('dialog[open]:not(#proDialog)')){
    if(e.shiftKey)openLibrary('history');else showExport();
   }
   return;
  }
- if(document.querySelector('dialog[open]'))return;
+ if(document.querySelector('dialog[open]:not(#proDialog)'))return;
+ if(proDialog.open&&e.key==='Escape'){
+  e.preventDefault();
+  const search=proDialog.querySelector('input[type=search]');
+  if(search.value){search.value='';search.oninput();search.focus()}else proDialog.close();
+  return;
+ }
  if(e.key==='Escape'&&document.querySelector('aside.show')){closePanels();return}
  if(['INPUT','SELECT'].includes(e.target.tagName)){
   if(e.key==='Enter'||e.key==='Escape')e.target.blur();return;
@@ -686,7 +696,7 @@ window.onkeydown=e=>{
  if(e.target===canvas&&keyboardCanvas(e))return;
  if(e.ctrlKey||e.metaKey){
   if(e.code==='KeyK'){e.preventDefault();showPro(proTab,true);return}
-  if(e.code==='KeyC'&&mask){e.preventDefault();clip=selectedPixels();message(bi('Скопировано','Copied'));return}
+  if(e.code==='KeyC'&&mask){e.preventDefault();clip=selectedPixels();syncWorkbench();message(bi('Скопировано','Copied'));return}
   if(e.code==='KeyV'&&clip){e.preventDefault();activate('paste');return}
   if(['KeyZ','KeyY','KeyO'].includes(e.code)){
    e.preventDefault();$(e.code==='KeyO'?'open':e.code==='KeyY'||e.shiftKey?'redo':'undo').click();

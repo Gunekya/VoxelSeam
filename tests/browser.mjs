@@ -162,6 +162,60 @@ try{
  assert.equal(gif.at(-1),59);
  await start.close();console.log(engine,'keyboard, outfit recovery and GIF export passed');
  }
+ // Pro stays beside the canvas. Check real interactions, including undo outside the panel.
+ for(const [w,h] of [[1366,850],[320,568],[360,800],[800,360]]){
+  const page=await open(w,h),mobile=w<911;
+  const panel=page.locator('#proDialog');
+  const use=locator=>mobile?locator.tap():locator.click();
+  const cmd=name=>panel.getByRole('button',{name,exact:true});
+  await use(page.locator(mobile?'#mobilePro':'#pro'));
+  await page.waitForFunction(()=>proDialog.open&&!!cache&&canvas.width===canvas.clientWidth);
+  const a=await panel.boundingBox(),b=await page.locator('#canvas').boundingBox();
+  assert.ok(a.x+a.width<=b.x+1||b.x+b.width<=a.x+1||b.y+b.height<=a.y+1);
+  assert.equal(await panel.locator('.materialSample').count(),6);
+  assert.ok(await panel.evaluate(el=>!el.matches(':modal')&&el.scrollWidth<=el.clientWidth+1));
+  assert.equal(await panel.locator('.toolGrid svg').count(),9);
+  if(mobile)await use(cmd('Textures'));
+  await use(cmd('Fabric'));
+  assert.ok(await panel.isVisible());
+  assert.equal(await page.evaluate(()=>prefs.texture),'cloth');
+  const origin=await page.evaluate(()=>data.slice());
+  const xy=await point(page,1,3,4);
+  if(mobile)await page.touchscreen.tap(...xy);else await page.mouse.click(...xy);
+  assert.notDeepEqual(await page.evaluate(()=>data.slice()),origin);
+  await use(page.locator('#undo'));assert.deepEqual(await page.evaluate(()=>data.slice()),origin);
+  if(mobile)await use(cmd('Shapes'));
+  await use(cmd('Line'));await use(panel.locator('.pinAction'));await use(cmd('Gradient'));
+  await use(page.locator('#proDock [data-action=line]'));
+  assert.ok(await panel.isVisible());
+  assert.equal(await page.evaluate(()=>special),'line');
+  if(!mobile){
+   await cmd('Brush').click();
+   await panel.locator('.brushOptions summary').click();
+   await page.keyboard.press('f');assert.ok(await panel.isHidden());
+   await page.keyboard.press('b');await page.click('#pro');
+   await cmd('Layers').click();await cmd('+ Layer').click();
+   await page.focus('#canvas');await page.keyboard.press('Control+z');
+   assert.equal(await panel.locator('.sheet').count(),1);
+   await panel.locator('.sheet button').first().click();
+   assert.equal(await page.evaluate(()=>activeSheet),0);
+   await page.click('#redo');assert.equal(await panel.locator('.sheet').count(),2);
+   await cmd('Select').click();await cmd('Select rectangle').click();
+   assert.ok(await panel.isVisible());await page.waitForFunction(()=>!!cache);
+   const p1=await point(page,1,2,4),p2=await point(page,1,5,7);
+   await page.mouse.move(...p1);await page.mouse.down();await page.mouse.move(...p2,{steps:5});await page.mouse.up();
+   assert.ok(await cmd('Copy').isEnabled());assert.ok(await cmd('Move').isEnabled());
+   await cmd('Done').click();
+   for(const [query,key] of [['line','line'],['ткань','cloth']]){
+    await page.focus('#pro');await page.keyboard.press('Control+k');
+    await panel.locator('input[type=search]').fill(query);await page.keyboard.press('Enter');
+    assert.ok(await panel.isHidden());
+    assert.equal(await page.evaluate(()=>special||prefs.texture),key);
+   }
+  }
+  await page.close();
+ }
+ console.log(engine,'Pro panel, materials, shortcuts, pinning and non-modal undo passed');
  const full=await open(1250,800,()=>{
   const put=IDBObjectStore.prototype.put;
   IDBObjectStore.prototype.put=function(value,key){

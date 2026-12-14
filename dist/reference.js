@@ -81,7 +81,7 @@ refWindow.ondragover=e=>{e.preventDefault();e.stopPropagation();$('drop').style.
 refWindow.ondragleave=e=>{if(!refWindow.contains(e.relatedTarget))refWindow.classList.remove('receiving')};
 refWindow.ondrop=e=>{e.stopPropagation();e.preventDefault();refWindow.classList.remove('receiving');$('drop').style.display='none';loadReference(e.dataTransfer.files[0])};
 window.addEventListener('paste',e=>{
- if(document.querySelector('dialog[open]')||e.target.tagName==='INPUT')return;
+ if(document.querySelector('dialog[open]:not(#proDialog)')||e.target.tagName==='INPUT')return;
  const file=[...e.clipboardData.files].find(f=>f.type.startsWith('image/'));
  if(file){e.preventDefault();loadReference(file)}
 });

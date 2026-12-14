@@ -58,12 +58,17 @@ function composite(image=null,replacement=data){
  return output;
 }
 function sheetChange(fn,history=true){
+ if(moving)return;
  const focus=document.activeElement,wasButton=focus?.tagName==='BUTTON',label=focus?.getAttribute('aria-label');
  const row=focus?.closest('.sheet'),buttonIndex=row?[...row.children].indexOf(focus):-1;
  const sheetIndex=row?.dataset.sheet;
  begin();const current=sheets[activeSheet];current.pixels=data.slice();
  const next=fn(current)||current;
- activeSheet=sheets.indexOf(next);data=next.pixels.slice();next.pixels=null;
+ const index=sheets.indexOf(next);
+ if(index<0||!next.pixels){
+  const previous=before;before=null;restore(previous);return;
+ }
+ activeSheet=index;data=next.pixels.slice();next.pixels=null;
  if(history)commit(true);else{before=null;save();draw()}
  showPro('layers');updateDock();
  if(wasButton){
@@ -72,6 +77,7 @@ function sheetChange(fn,history=true){
  }
 }
 function sheetControls(root){
+ root.currentSheet=sheets[activeSheet];
  const i=activeSheet,l=sheets[i];
  const insert=p=>sheetChange(()=>{sheets.splice(i+1,0,p);return p});
  const bar=proRow(root);
@@ -85,7 +91,7 @@ function sheetControls(root){
  })).disabled=!lower||l.locked||lower.locked||lower.hidden||l.hidden;
  proButton(bar,'Удалить','Delete',()=>sheetChange(()=>{sheets.splice(i,1);return sheets[i]||lower})).disabled=sheets.length===1||l.locked;
  const reverse=proButton(bar,'Отменить','Undo',()=>proHistory(false));reverse.id='layerUndo';reverse.disabled=!undo.length;
- proButton(bar,'Повторить','Redo',()=>proHistory(true)).disabled=!redo.length;
+ const forward=proButton(bar,'Повторить','Redo',()=>proHistory(true));forward.id='layerRedo';forward.disabled=!redo.length;
  const shown=new Set();
  for(let k=sheets.length-1;k>=0;k--){
   const group=sheets[k].group;
@@ -147,57 +153,23 @@ function setting(root,key,ru,en,min,max){
  if(min!=null){box.min=min;box.max=max}
  box.onchange=()=>{
   prefs[key]=min==null?box.checked:clamp(Math.round(+box.value),min,max);
-  if(min!=null)box.value=prefs[key];applyWorkspace();remember();
+  if(min!=null)box.value=prefs[key];applyWorkspace();remember();paintSamples();
  };
 }
 const proDialog=element('dialog','studio'),dock=element('div','float');
 proDialog.id='proDialog';dock.id='proDock';dock.hidden=true;
-document.body.append(proDialog);$('stage').append(dock);
+$('left').after(proDialog);$('stage').append(dock);
 const proTabs={draw:['Рисование','Draw'],layers:['Слои','Layers'],select:['Выделение','Select'],inspect:['Швы','Seams'],space:['Панели','Workspace']};
 let proTab='draw';
-function showPro(tab=proTab,search=false){
- if(moving)return;
- closePanels();space=false;proTab=tab;proDialog.replaceChildren();
- const head=proRow(proDialog);head.classList.add('proHead');
- const find=element('input');find.type='search';find.placeholder=bi('Найти инструмент','Find a tool');find.setAttribute('aria-label',find.placeholder);head.append(find);
- proButton(head,'Готово','Done',()=>proDialog.close()).className='primary';
- const tabs=proRow(proDialog);
- for(const [key,labels] of Object.entries(proTabs))press(proButton(tabs,...labels,()=>showPro(key)),key===tab);
- const content=element('div','proBody');proDialog.append(content);
- const results=proRow(proDialog);
- find.oninput=()=>{
-  const text=find.value.toLowerCase().trim();
-  content.hidden=!!text;results.replaceChildren();
-  if(!text)return;
-  for(const [key,labels] of Object.entries(proTabs))if((labels.join(' ')+(key==='layers'?' слой layer':'' )).toLowerCase().includes(text))proButton(results,...labels,()=>showPro(key));
-  for(const [key,labels] of Object.entries(actionsPro))if(labels.join(' ').toLowerCase().includes(text))commandButton(results,key);
-  toolDefs.forEach(([,label],i)=>{if((label+tr(label)).toLowerCase().includes(text))libButton(results,tr(label),tr(label),()=>{choose(i);proDialog.close()})});
-  if(!results.childElementCount)results.append(element('p','',bi('Ничего не найдено. Попробуй «слой» или «лассо».','No matches. Try “layer” or “lasso”.')));
- };
- find.onkeydown=e=>{if(e.key==='Enter')results.querySelector('button')?.click()};
- ({layers:sheetControls,draw:brushControls,select:selectionControls,inspect:inspectionControls,space:workspaceControls})[tab](content);
- if(!proDialog.open)proDialog.showModal();
- proDialog.scrollTop=0;
- if(search)find.focus();else head.lastChild.focus({preventScroll:true});
-}
-action('pro',()=>showPro());
 const actionsPro={
  line:['Линия','Line'],box:['Прямоугольник','Rectangle'],solid:['Прямоугольник ■','Solid rectangle'],oval:['Эллипс','Ellipse'],disk:['Эллипс ●','Solid ellipse'],
  linear:['Градиент','Gradient'],radial:['Радиальный','Radial'],seamFill:['Залить через швы','Seam fill'],allFill:['Заменить везде','Replace all'],
  rect:['Рамка','Select rectangle'],lasso:['Лассо','Lasso'],wand:['Волшебная палочка','Magic wand'],move:['Переместить','Move'],paste:['Вставить','Paste']
 };
-function activate(key){
- choose(0);special=key;press($('tools').firstChild,!key);updateDock();tips();proDialog.close();
-}
-function commandButton(root,key){
- const b=proButton(root,...actionsPro[key],()=>activate(key));press(b,special===key);
- if(key==='paste')b.disabled=!clip;
- if(key==='move')b.disabled=!mask;
- return b;
-}
 function updateDock(){
+ syncWorkbench();
  dock.replaceChildren();
- dock.hidden=!(special||mask||sheets[activeSheet].locked||sheets[activeSheet].hidden||sheets.length>1||prefs.tabs||prefs.pins.length||document.body.classList.contains('focus'));
+ dock.hidden=!(special||mask||sheets[activeSheet].locked||sheets[activeSheet].hidden||sheets.length>1||prefs.tabs||prefs.pins.length||tool===0&&prefs.texture!=='plain'||document.body.classList.contains('focus'));
  if(dock.hidden)return;
  if(prefs.tabs){
   const tabs=element('div','projectTabs');tabs.setAttribute('aria-label',bi('Проекты','Projects'));
@@ -213,28 +185,18 @@ function updateDock(){
  let lbl=special?bi(...actionsPro[special]):mask?bi('Выделено','Selected'):'';
  if(mask)lbl+=' · '+mask.size;
  if(!lbl)lbl=sheets.length>1?sheet.name:'Pro';
- libButton(dock,lbl,lbl,()=>showPro(selectionTool||mask?'select':special?'draw':sheets.length>1?'layers':proTab));
+ if(!special&&tool===0&&prefs.texture!=='plain'&&!mask)lbl=bi(...materials[prefs.texture]);
+ const opener=libButton(dock,lbl,bi('Настроить · ','Settings · ')+lbl,()=>showPro(selectionTool||mask?'select':special||prefs.texture!=='plain'?'draw':sheets.length>1?'layers':proTab),'grid-3x3');
+ opener.className='openWorkbench';
  if(sheet.locked||sheet.hidden)proButton(dock,sheet.locked?'Заблокирован':'Скрыт',sheet.locked?'Locked':'Hidden',()=>showPro('layers'));
- for(const k of prefs.pins)if(!['move','paste'].includes(k))commandButton(dock,k);
+ for(const k of prefs.pins){
+  if(Object.hasOwn(materials,k)){if(special||tool!==0||k!==prefs.texture)materialButton(dock,k)}
+  else if(Object.hasOwn(actionsPro,k)&&k!==special&&!['move','paste'].includes(k))commandButton(dock,k);
+ }
+ if(dock.querySelector('canvas'))paintSamples();
  if(mask||special)proButton(dock,mask?'Снять':'Готово',mask?'Deselect':'Done',()=>{mask=null;choose(0);draw()}).title=bi('Снять выделение','Deselect');
 }
-function brushControls(root){
- const fav=proRow(root);
- proButton(fav,'Кисть','Brush',()=>activate(''));
- for(const key of Object.keys(actionsPro).slice(0,9))commandButton(fav,key);
- const row=proRow(root);
- for(const [key,ru,en] of [['plain','Обычная','Plain'],['noise','Шум','Noise'],['check','Дизеринг','Dither'],['cloth','Ткань','Fabric'],['metal','Металл','Metal'],['leather','Кожа','Leather']]){
-  press(proButton(row,ru,en,()=>{prefs.texture=key;remember();showPro()}),prefs.texture===key);
- }
- const grid=element('div','proGrid');root.append(grid);
- setting(grid,'opacity','Непрозрачность %','Opacity %',1,100);
- setting(grid,'intensity','Сила текстуры','Intensity',0,100);
- setting(grid,'spacing','Интервал','Spacing',1,8);
- setting(grid,'steps','Ступени (0 — плавно)','Steps (0 smooth)',0,32);
- const second=proField(grid,'Второй цвет','Second color','color',prefs.second);
- second.oninput=()=>{prefs.second=second.value;remember()};
- setting(grid,'round','Круглая кисть','Round brush');setting(grid,'flow','Накопление','Build up');
- setting(grid,'lock','Только палитра','Palette lock');setting(grid,'pressure','Нажим пера','Pen pressure');
+function presetControls(root){
  const saved=proRow(root);
  proButton(saved,'+ Пресет','+ Preset',()=>{
   const name=prompt(bi('Имя кисти','Brush name'));if(!name?.trim())return;
@@ -255,10 +217,7 @@ function brushControls(root){
   const [h,s,l]=hsl(color);
   custom=[...new Set([color,...[-.5,.5,2,3,4].map(d=>fromHsl(h+d,s,l)),...[-.15,.15].map(d=>fromHsl(h,s,l+d)),...custom])];palette();save();proDialog.close();
  });
- if(special&&!['paste','move'].includes(special))proButton(saved,'★ '+bi(...actionsPro[special]),'★ '+bi(...actionsPro[special]),()=>{
-  prefs.pins=prefs.pins.includes(special)?prefs.pins.filter(k=>k!==special):[...prefs.pins,special];remember();updateDock();showPro();
- });
- root.append(element('p','',bi('Потяни от начала до конца фигуры. Отпусти, чтобы применить. Для градиента выбери второй цвет.','Drag to preview a shape. Release to apply. Choose the second color for gradients.')));
+
 }
 
 function nearestInk(c){
@@ -275,13 +234,7 @@ function ink(i,c,plain=false){
  if(mask&&!mask.has(i))return;
  const {i:x,j:y}=layout.map[i];
  let opacity=prefs.opacity/100*(prefs.pressure&&moving?.pen?moving.pressure:1);
- if(!plain&&c){
-  const pattern=prefs.texture;
-  if(pattern==='check'&&(x+y)%2)c=prefs.second;
-  const delta=pattern==='noise'?Math.random()*2-1:pattern==='cloth'?((x+y)%2?.5:-.5):
-   pattern==='leather'?Math.random()*.6-(y%4===0?.8:.2):pattern==='metal'?[.9,.2,-.4,-.7,.1][(x+y)%5]:0;
-  if(delta)c=tint(c,Math.round(prefs.intensity*delta));
- }
+ if(!plain&&c)c=materialColor(c,prefs.texture,x,y);
  if(!c){
   const a=rgba(data[i]);a[3]*=1-opacity;data[i]=hexPixel(a);
  }else data[i]=nearestInk(opacity===1?c:over(data[i],c,opacity));
@@ -307,9 +260,11 @@ function stamp(sel,x,y,remove,turn=''){
  return true;
 }
 function selectionControls(root){
+ root.selection=mask;root.clipboard=clip;
  root.append(element('p','',!mask?bi('Сначала выбери рамку или лассо и обведи рисунок. Для вставки скопируй выделение.','Choose a rectangle or lasso and outline the artwork. Copy a selection before pasting.'):bi('Выделено пикселей · ','Selected pixels · ')+mask.size));
- const bar=proRow(root);
+ const bar=proRow(root);bar.classList.add('selectionCommands');
  for(const key of ['rect','lasso','wand','move','paste'])commandButton(bar,key);
+ pinButton(bar);
  const row=proRow(root);
  proButton(row,'Копировать','Copy',()=>{clip=selectedPixels();showPro()}).disabled=!mask;
  proButton(row,'Инверсия','Invert',()=>{
@@ -446,7 +401,7 @@ function inspectionControls(root){
   }
   proButton(controls,'Сгладить','Blend',()=>{if(!writable())return;begin();data=repaired;commit();proDialog.close()}).disabled=!changes;
  }
- limit.oninput=scan;limit.onchange=()=>{prefs.threshold=+limit.value;remember()};scan();
+ root.rescan=scan;limit.oninput=scan;limit.onchange=()=>{prefs.threshold=+limit.value;remember()};scan();
 }
 function workspaceControls(root){
  const grid=element('div','proGrid');root.append(grid);
