@@ -1,4 +1,4 @@
-# VoxelSeam
+# VoxelSeam — Minecraft Skin Editor
 
 **Draw a skin, try on an outfit, and check the seams while the model walks.** VoxelSeam is a browser-based pixel editor for Minecraft Java skins. It opens modern 64 × 64 and legacy 64 × 32 PNGs and exports a 64 × 64 PNG.
 
