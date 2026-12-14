@@ -33,7 +33,7 @@ function fitDraw(){
   if(preview.width!==w||preview.height!==h){preview.width=w;preview.height=h}
   const camera={...fitView,previewScale:Math.min((h-24)/34,(w-14)/20)};
   const geometry=project(layout,w,h,camera,allParts);
-  paintModel(previewCtx,geometry,displayPixels(showBefore||!proposed?data:proposed),camera,[true,true],allParts);
+  paintModel(previewCtx,geometry,displayPixels(composite(null,showBefore||!proposed?data:proposed)),camera,[true,true],allParts);
  });
 }
 new ResizeObserver(fitDraw).observe(preview);
@@ -49,6 +49,7 @@ function updateFit(){
  const resize=arms&&narrow!==slim;
  const donorPixels=donor&&resize?changeArms(donor,atlas(narrow),layout):donor;
  proposed=donor?transferPixels(data,donorPixels,layout,selected,$('suitLayer').value,$('keepHands').checked):null;
+ if(proposed&&mask&&$('preserveMask').checked)for(const k of mask)proposed[k]=data[k];
  const changed=proposed?.some((pixel,i)=>pixel!==data[i]);
  $('applySuit').disabled=!changed;
  $('original').disabled=$('result').disabled=!donor;
@@ -86,7 +87,7 @@ action('transfer',()=>{
  closePanels();hideAngles();space=false;
  fitView.yaw=-.43;fitView.pitch=.16;turning=null;
  $('suitLayer').value='both';$('keepHands').checked=false;
- fitting.showModal();fitting.scrollTop=0;
+ $('preserveMaskLabel').hidden=!mask;fitting.showModal();fitting.scrollTop=0;
  preset(0);setSuit(null,true,tr('Перетащи сюда PNG 64 × 64 или 64 × 32'));
  $('pickSuit').focus();
 });
@@ -96,7 +97,7 @@ action('fitClose',()=>fitting.close());
 action('pickSuit',()=>$('suitFile').click());
 $('suitFile').onchange=e=>{readSuit(e.target.files[0]);e.target.value=''};
 action('demoSuit',()=>{loadingId++;setSuit(starter('mint',slim),slim,tr('Образец · Мятный худи'))});
-for(const id of ['suitLayer','keepHands','donorType'])$(id).onchange=updateFit;
+for(const id of ['suitLayer','keepHands','donorType','preserveMask'])$(id).onchange=updateFit;
 action('original',()=>compare(true));
 action('result',()=>compare(false));
 action('turnAround',()=>{fitView.yaw+=Math.PI;fitDraw()});
@@ -112,7 +113,7 @@ preview.onpointermove=e=>{
 preview.onlostpointercapture=()=>turning=null;
 action('applySuit',()=>{
  if(!proposed||$('applySuit').disabled)return;
- begin();data=proposed;commit();fitting.close();
+ if(!writable())return;begin();data=proposed;commit();fitting.close();
  reveal();layers=[true,true];showLayers();mode(false);
  message(tr(view.touch?'Готово · Отмена стрелкой вверху слева':'Готово! Отменить перенос — Ctrl + Z'));
 });

@@ -97,7 +97,7 @@ function inArea(f,area,which){
  return area==='all'||area==='suit'&&f.part>0||area==='upper'&&f.part>=1&&f.part<=3||
   area==='arms'&&(f.part===2||f.part===3)||area==='legs'&&f.part>=4||f.part===+area;
 }
-function displayPixels(pixels=data,fx=shadowEffect,model=layout){
+function displayPixels(pixels=composite(),fx=shadowEffect,model=layout){
  if(!fx?.enabled)return pixels;
  const result=pixels.slice();
  model.map.forEach((hit,i)=>{
@@ -121,17 +121,17 @@ action('editEffect',()=>showAdjust(true));
 action('removeEffect',()=>{begin();shadowEffect=null;commit();$('adjust').close()});
 function sampleDraw(){
  sampleGeom=project(layout,sample.width,sample.height,sampleCam,allParts);
- paintModel(sample.getContext('2d'),sampleGeom,compareOriginal?(shadowMode?data:displayPixels()):(shadowMode?adjusted:displayPixels(adjusted)),sampleCam,[true,true],allParts);
+ paintModel(sample.getContext('2d'),sampleGeom,compareOriginal?(shadowMode?composite():displayPixels()):(shadowMode?adjusted:displayPixels(composite(null,adjusted))),sampleCam,[true,true],allParts);
 }
 function adjustPreview(){
  const selected=$('area').value,which=$('adjustLayer').value;
  const a=$('fromColor').value,b=$('toColor').value,percent=+$('tolerance').value,keep=$('preserve').checked;
  const effect=effectOptions(),intensity=effect.strength;
  $('tolLabel').value=percent?percent+'%':tr('Точно');$('intLabel').value=intensity+'%';
- adjusted=data.slice();let count=0;
+ const source=shadowMode?composite():data;adjusted=source.slice();let count=0;
  layout.map.forEach((hit,i)=>{
-  const {face:f}=hit,c=data[i];
-  if(!c||!inArea(f,selected,which))return;
+  const {face:f}=hit,c=source[i];
+  if(!c||!shadowMode&&mask&&!mask.has(i)||!inArea(f,selected,which))return;
   adjusted[i]=shadowMode?shaded(c,hit,effect):tintGroup(c,a,b,percent,keep);
   if(adjusted[i]!==c)count++;
  });
@@ -156,7 +156,7 @@ function showAdjust(shade){
   btn.onclick=()=>{$('fromColor').value=c;adjustPreview()};$('skinColors').append(btn);
  }
  $('fromColor').value=sourceColors.find(c=>hsl(c)[1]>.5&&c!==color)||sourceColors[0]||'#ffffff';
- $('toColor').value=color;$('area').value='all';$('adjustLayer').value='both';
+ $('toColor').value=color.slice(0,7);$('area').value='all';$('adjustLayer').value='both';
  shadowMode=false;
  $('intensity').value=shadowEffect?.strength??65;
  $('guardDark').checked=shadowEffect?.guard??true;
@@ -185,5 +185,5 @@ sample.onpointerup=e=>{
 };
 action('applyAdjust',()=>{
  if(!adjusted)return;
- begin();if(shadowMode)shadowEffect=effectOptions();else data=adjusted;commit();$('adjust').close();message(tr(view.touch?'Готово · Отмена стрелкой вверху слева':'Готово · Ctrl + Z для отмены'));
+ if(!shadowMode&&!writable())return;begin();if(shadowMode)shadowEffect=effectOptions();else data=adjusted;commit();$('adjust').close();message(tr(view.touch?'Готово · Отмена стрелкой вверху слева':'Готово · Ctrl + Z для отмены'));
 });

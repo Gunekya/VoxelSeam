@@ -1,23 +1,42 @@
-# VoxelSeam — Minecraft Skin Editor
+# VoxelSeam — Free 3D Minecraft Skin Editor
 
-**Draw a skin, try on an outfit, and check the seams while the model walks.** VoxelSeam is a browser-based pixel editor for Minecraft Java skins. It opens modern 64 × 64 and legacy 64 × 32 PNGs and exports a 64 × 64 PNG.
+**Draw a skin, try on an outfit, and check the seams while the model walks.** VoxelSeam is a free, open-source Minecraft Java skin editor with direct 3D painting, a 2D layout, reusable patches, outfit transfer and offline support. It opens modern 64 × 64 and legacy 64 × 32 PNGs and exports a 64 × 64 PNG.
 
-[Quick start](#quick-start) · [Controls](#controls) · [Development](#development) · [Russian](#по-русски)
+[Guide](https://gunekya.github.io/VoxelSeam-Minecraft-Skin-Editor/about/) · [Quick start](#quick-start) · [Controls](#controls) · [Development](#development) · [Russian](#по-русски)
 
-[**Open VoxelSeam in your browser**](https://gunekya.github.io/VoxelSeam/) · [Download the portable ZIP](https://github.com/Gunekya/VoxelSeam/releases/latest/download/VoxelSeam.zip)
+[**Open VoxelSeam in your browser**](https://gunekya.github.io/VoxelSeam-Minecraft-Skin-Editor/) · [Download the portable ZIP](https://github.com/Gunekya/VoxelSeam-Minecraft-Skin-Editor/releases/latest/download/VoxelSeam.zip)
 
 ![VoxelSeam showing a purple hoodie on a slim 3D model, drawing tools and a color palette](docs/voxelseam.png)
 
 ## Quick start
 
-1. Unzip the portable package and open **VoxelSeam.html** in a modern browser. If you have the source code only, see [Development](#development).
+1. Open the editor in your browser, or unzip the portable package and open **VoxelSeam.html** in a modern browser. If you have the source code only, see [Development](#development).
 2. Pick **New** for a template, **Open** for a file or Java username, or **Search** to browse public skins.
 3. Choose **Slim** or **Classic** arms. Use the same model when equipping the exported skin.
 4. Save your work with **Download PNG**. The editor runs offline. Online search requires a connection.
 
 Use the gear in the header to switch between English and Russian. Pick one of eight colors or enter a custom hex value. The theme changes the interface only.
 
+## Technical Update · 0.1.1
+
+**Pro** in Tools or **Ctrl + K** opens the extra tools. Search for a command, choose a shape and drag on the model to preview it. Release to apply. Press Escape to return to the pencil.
+
+| Workspace | Try this |
+| --- | --- |
+| Draw | Pick a second color for a linear or radial gradient. Try fabric, metal, leather, noise or dithering. Save a brush preset or pin the active drawing command with ★. |
+| Layers | Add, rename, lock, duplicate, reorder or merge paint layers. Give layers the same group name to toggle visibility or lock together. Each paint layer covers both Minecraft texture layers. |
+| Select | Outline visible pixels with a rectangle or lasso, or use the wand. Copy with Ctrl + C and paste with Ctrl + V, then click the destination. Moving and rotating use the PNG grid. Protect the selection when transferring an outfit. |
+| Seams | Check for transparent base pixels and contrast across face boundaries. Preview the blend before applying it to painted pairs. Intentional stripes can trigger warnings. |
+| Workspace | Toggle project tabs, a wide 3D view beside 2D, a left-handed layout, finger rotation while using a pen, or the light theme. Reassign the six main tools and resize desktop panels. |
+
+Use **Gallery → ★ Outfits** to find starred skins. **Motion** can rotate the model, save a PNG frame or record a five-second WebM in compatible browsers.
+
 ## Three things to try
+
+| Wrap a sleeve | Transfer an outfit | Preview motion |
+| --- | --- | --- |
+| ![Painting across a sleeve seam and rotating the model](docs/seam.gif) | ![Before and after transferring a mint hoodie](docs/suit.gif) | ![Walking preview of the mint hoodie](docs/motion.gif) |
+
 
 - **Move a face to a new outfit.** Choose **My patches → From skin → Whole part → Head**. Save it, open another skin, then apply your patch. You can transfer both layers or only the hair and accessories on the outer layer.
 - **Draw a stripe around a sleeve.** Turn on **Wrap seams** and drag past a face edge. The stroke stays on the same arm. Switch to **2D layout** to see how the pixels meet, then use **Motion** to check the moving model.
@@ -25,7 +44,7 @@ Use the gear in the header to switch between English and Russian. Pick one of ei
 
 ## Install VoxelSeam
 
-On [GitHub Pages](https://gunekya.github.io/VoxelSeam/), choose **Install VoxelSeam** at the top of the editor. Your browser will open an installation prompt or the editor will show instructions for your device. If you dismiss the strip with ×, you can still install from **Settings**.
+On [GitHub Pages](https://gunekya.github.io/VoxelSeam-Minecraft-Skin-Editor/), choose **Install VoxelSeam** at the top of the editor. Your browser will open an installation prompt or the editor will show instructions for your device. If you dismiss the strip with ×, you can still install from **Settings**.
 
 Open the editor online once to cache the editor and its scenes. Online searches still need a connection.
 
@@ -52,7 +71,11 @@ On a phone, open **Tools** and pick **Fill** or **Light & shade**. The mode butt
 
 ## Storage and online features
 
-The gallery, checkpoints, palettes, patches and preferences live in browser storage. A different browser, profile, site or file location can have a separate library. Clearing browser data can remove saved work. Keep a PNG backup.
+**Gallery → Project ↓** saves a versioned `.voxelseam` file with paint layers, model type, editable shading, custom colors, checkpoints, linked patches and the current reference image. Remove private photos before sharing. **Library ↓** also includes unused patches and projects in Trash. Opening a file creates copies. Import is limited to 128 MiB. Checkpoints store art, model and shading. The undo stack lasts for the current editing session.
+
+The gallery uses IndexedDB. On first launch the editor copies legacy projects and patches from localStorage on the same origin. It leaves the old records intact. Settings stay in localStorage. Green on the gallery button means saved, amber means writing. A red warning means you should download your work before leaving. References accept PNG, JPEG or WebP up to 16 MiB, 16 megapixels and 8192 pixels per side. The stored reference is scaled to at most 1280 pixels on its longest side.
+
+A different browser, profile, site or file location can have a separate library. Clearing browser data can remove saved work. Keep a project backup.
 
 A PNG includes the pixel layers and enabled shading. It does not carry project history, the patch library or editable shading settings. Scene lighting and backgrounds are preview effects.
 
@@ -67,7 +90,7 @@ Public results are supplied by third parties. Availability and rate limits vary.
 
 ## Development
 
-VoxelSeam uses HTML, CSS, JavaScript and Canvas. No package installation is required. Serve the static files locally from the project root with Python 3.
+VoxelSeam uses HTML, CSS, JavaScript and Canvas. Running and building the editor require no npm dependencies. Serve the static files locally from the project root with Python 3.
 
 ```sh
 python3 -m http.server 8080 --bind 127.0.0.1 --directory dist
@@ -79,7 +102,9 @@ Open [localhost:8080](http://127.0.0.1:8080/). To rebuild the standalone HTML wi
 node build.mjs
 ```
 
-For GitHub Pages, publish the contents of `dist/` at `https://gunekya.github.io/VoxelSeam/`. The installation prompt and service worker only start on that URL or its `index.html`. Before pushing changes, run `node build.mjs` and commit the generated `VoxelSeam.html` and `dist/sw.js`. The build updates the offline asset list and cache version from the file contents. Close old editor tabs to let a waiting worker activate.
+For tests and browser setup see [Contributing](CONTRIBUTING.md). The build uses the version in `package.json` for metadata and the English and Russian guides.
+
+For GitHub Pages, publish the contents of `dist/` at `https://gunekya.github.io/VoxelSeam-Minecraft-Skin-Editor/`. The installation prompt and service worker only start on that URL or its `index.html`. Before pushing changes, run `node build.mjs` and commit the generated HTML, guides and `dist/sw.js`. The build updates the offline asset list and cache version from the file contents. Close old editor tabs to let a waiting worker activate.
 
 - `dist/model.js` and `dist/editor.js` handle face coordinates, projection and drawing.
 - `dist/library.js`, `dist/patches.js` and `dist/transfer.js` handle local projects and reusable artwork.
@@ -96,7 +121,11 @@ VoxelSeam is an independent project. It is not affiliated with Mojang or Microso
 
 ## По-русски
 
-[**Открыть VoxelSeam в браузере**](https://gunekya.github.io/VoxelSeam/) · [Скачать ZIP](https://github.com/Gunekya/VoxelSeam/releases/latest/download/VoxelSeam.zip)
+[**Открыть VoxelSeam в браузере**](https://gunekya.github.io/VoxelSeam-Minecraft-Skin-Editor/) · [Скачать ZIP](https://github.com/Gunekya/VoxelSeam-Minecraft-Skin-Editor/releases/latest/download/VoxelSeam.zip)
+
+[Краткое руководство](https://gunekya.github.io/VoxelSeam-Minecraft-Skin-Editor/ru/)
+
+Открой **Инструменты → Pro** или нажми **Ctrl + K**. Там доступны рабочие слои, выделение, градиенты, кисти и проверка швов. В разделе **Панели** можно включить вкладки проектов, широкий 3D-вид, режим для левшей и настройку клавиш.
 
 В браузере можно рисовать сразу. Для работы без интернета распакуй архив и открой **VoxelSeam.html**. В шестерёнке справа вверху можно сменить язык и цвет интерфейса. Для запуска из исходников см. [Development](#development).
 
@@ -106,4 +135,4 @@ VoxelSeam is an independent project. It is not affiliated with Mojang or Microso
 - **Поиск** показывает общедоступные скины MineSkin. Попробуй «худи» или «кот». Переключатель **Только Slim** оставит загруженные модели с узкими руками. NameMC открывается отдельно, скачанный PNG можно перетащить в поиск.
 - **Мои нашивки** сохраняют выделенный узор или часть тела целиком. **Перенос тела** позволяет примерить чужой костюм на свой скин.
 - Включи **Через шов**, чтобы провести линию вокруг рукава. В **Движении** проверь, как выглядит скин при ходьбе или беге.
-- **Ctrl + Shift + S** создаёт контрольную точку. **Ctrl + S** сохраняет PNG. История и нашивки остаются в текущем браузере, поэтому для переноса рисунка на другой компьютер сохрани PNG.
+- **Ctrl + Shift + S** создаёт контрольную точку. **Ctrl + S** сохраняет PNG. Скачай **Галерея → Проект ↓**, чтобы сохранить слои, палитру, тени, нашивки, фото и контрольные точки в файле `.voxelseam`. Перед отправкой удали личные фото из проекта. **Вся библиотека ↓** включает и корзину. При импорте создаются копии.

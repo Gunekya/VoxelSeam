@@ -1,0 +1,154 @@
+import assert from 'node:assert/strict';
+import {createServer} from 'node:http';
+import {readFile} from 'node:fs/promises';
+import {chromium,firefox,webkit} from 'playwright';
+const server=createServer(async(req,res)=>{
+ const path=req.url.split('?')[0].slice(1)||'index.html';
+ if(!/^[\w.-]+$/.test(path)){res.writeHead(404).end();return}
+ try{
+  const file=await readFile(new URL('../dist/'+path,import.meta.url));
+  const types={html:'text/html; charset=utf-8',js:'application/javascript',css:'text/css',svg:'image/svg+xml',webp:'image/webp',woff2:'font/woff2'};
+  res.setHeader('Content-Type',types[path.split('.').pop()]||'application/octet-stream');res.end(file);
+ }catch{res.writeHead(404).end()}
+});
+await new Promise(resolve=>server.listen(0,'127.0.0.1',resolve));
+const url='http://127.0.0.1:'+server.address().port+'/';
+const engine=process.env.BROWSER||'chromium';
+const browser=await ({chromium,firefox,webkit})[engine].launch({executablePath:process.env.BROWSER_PATH||undefined});
+const errors=[];
+async function open(width=1366,height=850,init=null,path=url){
+ const p=await browser.newPage({viewport:{width,height},hasTouch:width<920});
+ p.setDefaultTimeout(15000);
+ p.on('pageerror',e=>{errors.push(e.message);console.error(e.message)});
+ await p.addInitScript(()=>{try{localStorage.setItem('skinlab.lang','en')}catch{}});
+ if(init)await p.addInitScript(init);
+ await p.goto(path);await p.waitForFunction(()=>!document.body.inert&&!!cache&&!!book);
+ return p;
+}
+async function point(p,part,x,y,side=0){
+ return p.evaluate(([part,x,y,side])=>{
+  if(!cache)render();
+  const idx=layout.face(part,layer,side).at(x,y);
+  const [u,v]=cache.centers.get(idx);
+  if(pixel(u,v)!==idx)throw Error('Invisible test pixel');
+  const box=canvas.getBoundingClientRect();
+  return [box.x+u*box.width/canvas.width,box.y+v*box.height/canvas.height];
+ },[part,x,y,side]);
+}
+async function stored(p){await p.waitForFunction(()=>$('gallery').dataset.state==='done')}
+async function download(p,fn){
+ const [file]=await Promise.all([p.waitForEvent('download'),fn()]);
+ return readFile(await file.path());
+}
+try{
+ const p=await open(1366,850,()=>{
+  const current={dict:['#aabbcc'],indices:'@'.repeat(4096),name:'v0.1',slim:true};
+  const b={id:'legacy',current,points:[{id:'cp',image:current,title:'original',created:1}],updated:1,revision:'old',custom:['#aabbcc']};
+  localStorage.setItem('skinlab.project.legacy',JSON.stringify(b));
+  localStorage.setItem('skinlab.current','legacy');
+  localStorage.setItem('skinlab.patch.old',JSON.stringify({name:'test',part:0,w:1,h:1,layer:0,side:0,pixels:['#111111']}));
+ });
+ assert.deepEqual(await p.evaluate(()=>[book.id,book.points.length,custom[0],!!vault.getItem('skinlab.patch.old'),JSON.parse(localStorage.getItem('skinlab.project.legacy')).revision]),['legacy',1,'#aabbcc',true,'old']);
+ await p.keyboard.press('Control+k');
+ const btn=label=>p.locator('#proDialog').getByRole('button',{name:label,exact:true});
+ await btn('Layers').click();await btn('+ Layer').click();await btn('Done').click();
+ await p.evaluate(()=>setColor('#ff000080'));
+ const start=await point(p,1,1,4),end=await point(p,1,5,7);
+ await p.mouse.click(...start);
+ assert.equal(await p.evaluate(()=>data[layout.face(1,1,0).at(1,4)]),'#ff000080');
+ await p.keyboard.press('Control+z');assert.equal(await p.evaluate(()=>data.filter(Boolean).length),0);
+ await p.keyboard.press('Control+y');
+ assert.equal(await p.evaluate(()=>data.filter(Boolean).length),1);
+ await p.evaluate(()=>chooseLayer(1));
+ await p.keyboard.press('Control+k');await btn('Draw').click();await btn('Line').click();
+ await p.mouse.move(...start);await p.mouse.down();await p.mouse.move(...end,{steps:5});await p.mouse.up();
+ assert.equal(await p.evaluate(()=>data.filter(Boolean).length),5);
+ await p.evaluate(()=>activate('rect'));await p.mouse.move(...start);await p.mouse.down();await p.mouse.move(...end);await p.mouse.up();
+ assert.ok(await p.evaluate(()=>mask.size>=4));
+ await p.keyboard.press('Control+c');await p.keyboard.press('Control+v');assert.equal(await p.evaluate(()=>special),'paste');
+ await p.keyboard.press('Escape');
+ await p.evaluate(()=>{book.patches=['skinlab.patch.old'];shadowEffect={enabled:true,style:'soft',strength:50,guard:true,area:'all',layer:'both'};save()});
+ const project=await download(p,()=>p.evaluate(()=>portable(false)));
+ const backup=await download(p,()=>p.evaluate(()=>portable(true)));
+ assert.equal(JSON.parse(backup).patches.length,1);
+ await p.setInputFiles('#projectFile',{name:'copy.voxelseam',mimeType:'application/json',buffer:project});
+ await p.waitForFunction(()=>book.id!=='legacy');await stored(p);
+ await p.reload();await p.waitForFunction(()=>!document.body.inert&&!!cache&&!!book);
+ assert.deepEqual(await p.evaluate(()=>[sheets.length,activeSheet,data.filter(Boolean).length,shadowEffect.strength,book.points.length,!!vault.getItem(book.patches[0])]),[2,1,5,50,1,true]);
+ await p.evaluate(()=>{toggleTrash(getBook('legacy'),true);toggleTrash(getBook('legacy'),false);$('library').close()});
+ assert.equal(await p.evaluate(()=>getBook('legacy').deletedAt),null);
+ await p.evaluate(()=>{loadSkin(blanks(),true,'test');setColor('#00ff0080')});
+ await p.waitForFunction(()=>cache);const spot=await point(p,1,3,4);await p.mouse.click(...spot);
+ await p.evaluate(()=>setColor('#000000'));await p.keyboard.down('Control');await p.mouse.click(...spot);await p.keyboard.up('Control');
+ assert.equal(await p.evaluate(()=>color),'#00ff0080');
+ await p.click('#export');
+ const png=await download(p,()=>p.click('#downloadPng'));
+ assert.equal(png.readUInt32BE(16),64);assert.equal(png.readUInt32BE(20),64);
+ await p.setInputFiles('#file',{name:'test.png',mimeType:'image/png',buffer:png});
+ await p.waitForFunction(()=>data.includes('#00ff0080')&&!undo.length);
+ await p.setInputFiles('#refFile',{name:'r.png',mimeType:'image/png',buffer:png});
+ await p.waitForFunction(()=>refImage&&vault.getItem(refKey(book.id)));
+ await stored(p);await p.reload();await p.waitForFunction(()=>refImage);
+ assert.equal(await p.evaluate(()=>refImage.width),64);
+ assert.ok(await p.evaluate(async()=>{
+  const buf=new ArrayBuffer(24),d=new DataView(buf);
+  [0x89504e47,0x0d0a1a0a,13,0x49484452,65535,65535].forEach((v,i)=>d.setUint32(i*4,v));
+  try{await boundedBitmap(new Blob([buf]));return false}catch{return true}
+ }));
+ await p.evaluate(()=>{chooseLayer(1);activate('seamFill');setColor('#113355')});await p.waitForFunction(()=>cache);
+ await p.mouse.click(...await point(p,0,3,4));
+ assert.equal(await p.evaluate(()=>data.filter(c=>c==='#113355').length),384);
+ await p.evaluate(()=>showPro('inspect'));await btn('Done').click();
+ const beforeBackup=await p.evaluate(()=>vault.keys().filter(k=>k.startsWith(projectsPrefix)).length);
+ await p.setInputFiles('#projectFile',{name:'library.voxelseam',mimeType:'application/json',buffer:backup});
+ await p.waitForFunction(count=>vault.keys().filter(k=>k.startsWith(projectsPrefix)).length>count,beforeBackup);
+ await stored(p);
+ assert.equal(await p.evaluate(()=>vault.keys().filter(k=>k.startsWith(projectsPrefix)).length),beforeBackup+JSON.parse(backup).projects.length);
+ const numSheets=await p.evaluate(()=>{showPro('layers');return sheets.length});
+ await btn('Duplicate').click();await btn('Merge down').click();await btn('Done').click();
+ assert.equal(await p.evaluate(()=>sheets.length),numSheets);
+ await p.evaluate(()=>{prefs.dual=true;applyWorkspace();mode(true);setColor('#aabbcc');choose(0)});
+ await p.waitForFunction(()=>!!miniGeom);
+ const box=await p.locator('#mini').boundingBox();
+ await p.mouse.click(box.x+box.width/2,box.y+box.height/2);
+ assert.ok(await p.evaluate(()=>data.includes('#aabbcc')));
+ await p.click('#three');
+ await p.setViewportSize({width:3840,height:2160});await p.waitForFunction(()=>canvas.clientWidth>2500&&canvas.width*canvas.height<2110000);
+ await p.close();console.log(engine,'migration, layers, selection, files, trash, references, seams and 4K passed');
+ for(const [w,h] of [[360,740],[850,390]]){
+  const mobile=await open(w,h);
+  const tap=selector=>mobile.locator(selector).tap();
+  const tapTool=async n=>{await tap('#mobileTools');await tap('#tools button:nth-child('+n+')')};
+  await mobile.evaluate(()=>{data.fill('#888888');refresh()});
+  const xy=await point(mobile,1,3,4);
+  await tapTool(5);await tap('#darkBrush');await mobile.touchscreen.tap(...xy);
+  assert.ok(await mobile.evaluate(()=>data.includes('#767676')));
+  await tap('#lightBrush');await mobile.touchscreen.tap(...xy);
+  assert.ok(await mobile.evaluate(()=>data.every(c=>c==='#888888')));
+  await tapTool(3);await tap('#fillFace');await mobile.touchscreen.tap(...xy);
+  assert.equal(await mobile.evaluate(()=>data.filter(c=>c===color).length),96);
+  await tap('#undo');await tap('#redo');await tap('#fillColor');await tap('#flat');await tap('#three');
+  await tap('#mobileTools');await tap('#pro');assert.ok(await mobile.locator('#proDialog').isVisible());
+  assert.equal(await mobile.evaluate(()=>proDialog.scrollWidth<=proDialog.clientWidth+1),true);
+  await mobile.close();console.log(engine,w,h,'touch passed');
+ }
+ const full=await open(1250,800,()=>{
+  const put=IDBObjectStore.prototype.put;
+  IDBObjectStore.prototype.put=function(value,key){
+   if(String(key).startsWith('skinlab.project.')){this.transaction.abort();return}
+   return put.call(this,value,key);
+  };
+ });
+ await full.waitForFunction(()=>$('gallery').dataset.state==='error');
+ assert.ok(await full.isVisible('#storageAlert'));
+ await full.close();
+ const fallback=await open(1250,800,()=>{Object.defineProperty(window,'indexedDB',{value:undefined})});
+ assert.ok(await fallback.isVisible('#storageAlert'));
+ assert.ok(JSON.parse(await download(fallback,()=>fallback.evaluate(()=>portable(false)))).projects.length);
+ await fallback.close();
+ const file=await open(1280,800,null,new URL('../VoxelSeam.html',import.meta.url).href);
+ assert.ok(await file.isHidden('#installBar'));
+ assert.equal(await file.evaluate(()=>displayPixels().length),4096);
+ await file.close();
+ assert.deepEqual(errors,[]);console.log(engine,'storage fallback and portable HTML passed');
+}finally{await browser.close();server.close()}

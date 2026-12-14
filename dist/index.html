@@ -3,10 +3,25 @@
 <head>
 <meta charset="UTF-8"><meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
 <meta name="theme-color" content="#191920">
-<title>VoxelSeam — Редактор скинов Minecraft</title>
+<!-- metadata -->
+<title>VoxelSeam — Free 3D Minecraft Skin Editor</title>
+<meta name="description" content="Create Minecraft Java skins in 3D and 2D with a free, open-source editor. Paint across seams, transfer outfits, preview animations and save projects offline.">
+<meta name="application-version" content="0.1.1">
+<meta name="robots" content="index,follow">
+<link rel="canonical" href="https://gunekya.github.io/VoxelSeam-Minecraft-Skin-Editor/">
+<meta property="og:url" content="https://gunekya.github.io/VoxelSeam-Minecraft-Skin-Editor/">
+<meta property="og:type" content="website">
+<meta property="og:title" content="VoxelSeam — Free 3D Minecraft Skin Editor">
+<meta property="og:description" content="Create Minecraft Java skins in 3D and 2D with a free, open-source editor. Paint across seams, transfer outfits, preview animations and save projects offline.">
+<meta property="og:image" content="https://gunekya.github.io/VoxelSeam-Minecraft-Skin-Editor/media/voxelseam.png">
+<meta name="twitter:card" content="summary_large_image">
+<script type="application/ld+json">{"@context":"https://schema.org","@type":"WebApplication","name":"VoxelSeam","alternateName":"VoxelSeam Minecraft Skin Editor","url":"https://gunekya.github.io/VoxelSeam-Minecraft-Skin-Editor/","description":"Create Minecraft Java skins in 3D and 2D with a free, open-source editor. Paint across seams, transfer outfits, preview animations and save projects offline.","applicationCategory":"DesignApplication","operatingSystem":"Any","browserRequirements":"JavaScript enabled","softwareVersion":"0.1.1","isAccessibleForFree":true,"inLanguage":["en","ru"],"license":"https://github.com/Gunekya/VoxelSeam-Minecraft-Skin-Editor/blob/main/LICENSE","screenshot":"https://gunekya.github.io/VoxelSeam-Minecraft-Skin-Editor/media/voxelseam.png","offers":{"@type":"Offer","price":"0","priceCurrency":"USD"}}</script>
+<!-- /metadata -->
 <link rel="icon" href="logo.svg"><link rel="stylesheet" href="style.css">
 </head>
 <body>
+<noscript>VoxelSeam edits Minecraft skins in 3D and needs JavaScript. <a href="about/">English guide</a> · <a href="ru/">Руководство</a></noscript>
+<input hidden id="projectFile" type="file" accept=".voxelseam"><button id="storageAlert" hidden></button>
 <div id="installBar" hidden>
  <button id="installApp"><img src="logo.svg" width="23" height="23" alt="">Установить VoxelSeam</button>
  <button id="dismissInstall" data-i="x" title="Скрыть предложение установки"></button>
@@ -31,7 +46,7 @@
 </header>
 <main>
 <aside id="left">
-<section><h2>Инструменты</h2><div id="tools"></div><button id="patchBtn" data-i="squares-unite">Мои нашивки</button></section>
+<section><h2>Инструменты</h2><div id="tools"></div><button id="pro" title="Ctrl + K" data-i="grid-3x3">Pro <kbd>Ctrl K</kbd></button><button id="patchBtn" data-i="squares-unite">Мои нашивки</button></section>
 <section class="settings">
 <div id="brushModes" role="group" aria-label="Режим инструмента" hidden>
  <button id="lightBrush" data-i="sun-medium" aria-pressed="true" title="Осветлить пиксели">Свет</button>
@@ -68,7 +83,7 @@
 </div>
 <div class="float modes">
 <button id="three" data-i="box" aria-pressed="true" title="Объёмная модель">3D<span> модель</span></button>
-<button id="flat" data-i="grid-2x2" aria-pressed="false" title="Развёртка скина">2D<span> развёртка</span></button>
+<button id="flat" data-i="grid-2x2" aria-pressed="false" title="2D развёртка">2D<span> развёртка</span></button>
 <button id="motion" data-i="play" title="Посмотреть в движении"><span>Движение</span></button>
 </div>
 <div class="float"><button id="grid" data-i="grid-3x3" aria-pressed="false" title="Сетка пикселей (G)"></button><button id="focus" data-i="maximize" title="Скрыть панели"></button></div>
@@ -79,7 +94,7 @@
 <div class="divider"></div>
 <button id="angle" data-i="box" title="Вид спереди, сзади или сбоку" aria-expanded="false"></button>
 <button id="reset" data-i="rotate-ccw" title="Вернуть исходный вид (R)"></button>
-<button id="worldBtn" data-i="image" title="Панорамный фон и гамма">Фон</button>
+<button id="worldBtn" data-i="image" title="Фон и освещение">Фон</button>
 </div>
 <div id="angles" hidden></div><div id="tips"></div>
 </div>
@@ -93,7 +108,7 @@
 <h2 class="row">Цвет<button id="pick" data-i="pipette" title="Взять цвет со скина (I или Ctrl + ЛКМ)"></button></h2>
 <div id="sv" aria-label="Насыщенность и яркость" tabindex="0"><b></b></div>
 <div id="hue" role="slider" aria-label="Оттенок" aria-valuemin="0" aria-valuemax="360" tabindex="0"><b></b></div>
-<div class="colorline"><label title="Выбрать цвет"><input type="color" id="native" aria-label="Выбрать цвет"></label><div class="hex"><span>#</span><input id="hex" maxlength="7" aria-label="Код цвета HEX" spellcheck="false"><span>HEX</span></div></div>
+<div class="colorline"><label title="Выбрать цвет"><input type="color" id="native" aria-label="Выбрать цвет"></label><div class="hex"><span>#</span><input id="hex" maxlength="9" aria-label="Код цвета HEX" spellcheck="false"><span>HEX</span></div></div>
 <div id="adjustTools"><button id="recolor" data-i="repeat-2" title="Заменить цвет и его оттенки">Замена цвета</button><button id="shade" data-i="sparkles" title="Умные тени">Тени</button></div>
 </section>
 <section>
@@ -112,7 +127,7 @@
 <button id="mobileColor" aria-label="Цвет и слои">Цвет и слои</button>
 </nav>
 <div id="refWindow" hidden role="region" aria-label="Референс">
- <div id="refHandle"><i data-i="grip-horizontal"></i>Референс<button data-i="minus" id="hideRef" title="Скрыть референс"></button></div>
+ <div id="refHandle"><i data-i="grip-horizontal"></i>Референс<button id="removeRef" title="Удалить фото из проекта" data-i="trash-2"></button><button data-i="minus" id="hideRef" title="Скрыть референс"></button></div>
  <div id="refBody">
   <canvas id="refCanvas" hidden></canvas>
   <button id="emptyRef"><i data-i="image"></i>Перетащи фото сюда<span>или вставь через Ctrl + V</span><strong>Выбрать файл</strong></button>
@@ -128,7 +143,7 @@
  <p data-platform="desktop">В Chrome или Edge нажми значок установки справа в адресной строке. Если значка нет, проверь меню браузера или скачай редактор для работы без интернета.</p>
  <button id="installNow" class="primary" data-i="download" hidden>Установить VoxelSeam</button>
  <div class="installOffline">
-  <a href="https://github.com/Gunekya/VoxelSeam/releases/latest/download/VoxelSeam.zip" target="_blank" rel="noopener noreferrer">Скачать VoxelSeam.zip</a>
+  <a href="https://github.com/Gunekya/VoxelSeam-Minecraft-Skin-Editor/releases/latest/download/VoxelSeam.zip" target="_blank" rel="noopener noreferrer">Скачать VoxelSeam.zip</a>
   <p class="note">Распакуй архив и открой VoxelSeam.html в браузере.</p>
  </div>
 </dialog>
@@ -141,6 +156,7 @@
  <div class="themeCustom"><input type="color" id="accent" aria-label="Свой цвет темы"><label for="accent">Свой цвет</label><input id="themeHex" maxlength="7" spellcheck="false" aria-label="HEX темы"></div>
  <label class="keep"><input type="checkbox" id="tintPanels" checked>Тонировать панели и фон студии</label>
  <p class="note" id="prefMsg" role="status">Меняется только интерфейс. Цвета скина остаются прежними.</p>
+ <p class="note"><a href="https://gunekya.github.io/VoxelSeam-Minecraft-Skin-Editor/about/" target="_blank" rel="noopener">English guide</a> · <a href="https://gunekya.github.io/VoxelSeam-Minecraft-Skin-Editor/ru/" target="_blank" rel="noopener">Руководство</a></p>
  <div id="installSettings" hidden>
   <button id="installFromSettings" data-i="download">Установить VoxelSeam</button>
  </div>
@@ -273,10 +289,10 @@
  <div class="tabs" id="sceneTabs"><button id="blockTab" aria-pressed="true" data-i="box">Миры из блоков</button><button id="photoTab" aria-pressed="false" data-i="image">Панорамы</button></div>
  <div id="worldTiles" class="blockMode">
   <button><i class="demoScene"></i>Студия</button>
-  <button><img src="small_cave.webp" alt="">Пещера</button>
-  <button><img src="kloppenheim_06.webp" alt="">Поле</button>
-  <button><img src="sunset_forest.webp" alt="">Лес</button>
-  <button><img src="city.webp" alt="">Город</button>
+  <button><img loading="lazy" src="small_cave.webp" alt="">Пещера</button>
+  <button><img loading="lazy" src="kloppenheim_06.webp" alt="">Поле</button>
+  <button><img loading="lazy" src="sunset_forest.webp" alt="">Лес</button>
+  <button><img loading="lazy" src="city.webp" alt="">Город</button>
   <button><canvas></canvas>Поляна</button>
   <button><canvas></canvas>Пещера</button>
   <button><canvas></canvas>Закат</button>
@@ -343,6 +359,7 @@
    <h3>Что перенести</h3>
    <div id="fitPresets"><button>Костюм</button><button>Верх</button><button>Низ</button></div>
    <div id="fitParts"></div>
+   <label class="keep" id="preserveMaskLabel" hidden><input type="checkbox" id="preserveMask" checked>Сохранить выделение</label>
    <label class="keep"><input type="checkbox" id="keepHands">Оставить свои кисти рук</label>
    <div class="select"><select id="suitLayer" aria-label="Какие слои переносить">
     <option value="both">Оба слоя</option><option value="1">Только верхний слой</option><option value="0">Только основной слой</option>
@@ -352,7 +369,7 @@
  </div>
  <div class="fitActions"><button id="fitCancel">Отмена</button><button id="applySuit" class="primary" data-i="check" disabled>Перенести</button></div>
 </dialog>
-<script src="language.js"></script><script src="icons.js"></script><script src="model.js"></script><script src="library.js"></script><script src="editor.js"></script><script src="transfer.js"></script><script src="guide.js"></script><script src="motion.js"></script><script src="reference.js"></script><script src="adjust.js"></script><script src="extras.js"></script><script src="patches.js"></script><script src="blocks.js"></script><script src="worlds.js"></script>
+<script>document.body.inert=true</script><script src="language.js"></script><script src="icons.js"></script><script src="model.js"></script><script src="library.js"></script><script src="editor.js"></script><script src="transfer.js"></script><script src="guide.js"></script><script src="motion.js"></script><script src="reference.js"></script><script src="adjust.js"></script><script src="extras.js"></script><script src="patches.js"></script><script src="blocks.js"></script><script src="worlds.js"></script>
 <script src="settings.js"></script><script src="catalog.js"></script>
-<script src="pwa.js"></script>
+<script src="vault.js"></script><script src="studio.js"></script><script src="pwa.js"></script>
 </body></html>

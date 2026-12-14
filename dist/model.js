@@ -147,7 +147,7 @@ function project(layout,W,H,view,visible){
  scale=view.previewScale??Math.max(scale,1);
  let co=Math.cos(yaw),si=Math.sin(yaw),cp=Math.cos(pitch),sp=Math.sin(pitch);
  const turn=([x,y,z])=>[(x*co+z*si)*scale,(y*cp+(z*co-x*si)*sp)*scale,(z*co-x*si)*cp-y*sp];
- const faceCoords=new Map();
+ const faceCoords=new Map(),centers=new Map();
  // Keep one set of depth and picking buffers per camera, even while rotating.
  const count=W*H;
  if(view.buffers?.[0].uv.length!==count){
@@ -169,6 +169,10 @@ function project(layout,W,H,view,visible){
   let det=a*e-b*d;
   if(det<.001)continue;
   x+=cx;y+=cy;
+  if(view.trackCenters)for(let i=0;i<w;i++)for(let j=0;j<h;j++){
+   const u=(i+.5)/w,v=(j+.5)/h;
+   centers.set(f.at(i,!flat&&f.side===5?h-1-j:j),[x+a*u+d*v,y+b*u+e*v]);
+  }
   if(!view.pose)faceCoords.set(f,(px,py)=>{
    const X=Math.floor(px)+.5-x,Y=Math.floor(py)+.5-y;
    const i=Math.floor((X*e-Y*d)*w/det),j=Math.floor((Y*a-X*b)*h/det);
@@ -192,5 +196,5 @@ function project(layout,W,H,view,visible){
    grid[k]=Math.abs(U-Math.round(U))<du||Math.abs(V-Math.round(V))<dv;
   }
  }
- return {planes,faceCoords,lights,scale,cx,cy,xmin,xmax,ymin,ymax};
+ return {planes,centers,faceCoords,lights,scale,cx,cy,xmin,xmax,ymin,ymax};
 }

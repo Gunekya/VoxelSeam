@@ -3,6 +3,9 @@
 // User names, checkpoint titles and search results never enter the dictionary.
 let language='ru';
 const englishLabels={
+ "Удалить фото из проекта":"Remove photo from project",
+ "2D развёртка":"2D layout",
+ "Сохранить выделение":"Protect selected pixels",
  "Установить VoxelSeam":"Install VoxelSeam",
  "Скрыть предложение установки":"Dismiss installation offer",
  "Установка VoxelSeam":"Installing VoxelSeam",
@@ -482,6 +485,9 @@ document.addEventListener('DOMContentLoaded',()=>{
   for(const child of node.childNodes)bind(child);
  }
  bind(document.documentElement);
- try{if(localStorage.getItem('skinlab.lang')==='en')language='en'}catch{}
+ try{
+  const locale=new URLSearchParams(location.search).get('lang')||localStorage.getItem('skinlab.lang');
+  if(locale==='en'||(!locale&&!navigator.language.startsWith('ru')))language='en';
+ }catch{}
  renderLanguage();
 });

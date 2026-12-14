@@ -25,10 +25,10 @@
   $('patchShelf').hidden=false;$('patchDesk').hidden=true;
   const list=$('patchCards');list.replaceChildren();
   try{
-   const keys=Object.keys(localStorage).filter(k=>k.startsWith(prefix)).sort().reverse();
+   const keys=vault.keys().filter(k=>k.startsWith(prefix)).sort().reverse();
    for(const key of keys){
     let item;
-    try{item=JSON.parse(localStorage.getItem(key))}catch{continue}
+    try{item={...JSON.parse(vault.getItem(key)),key}}catch{continue}
     if(!item||!Array.isArray(item.pixels)||!Number.isInteger(item.part)||!partNames[item.part])continue;
     const card=element('div','patchCard'),button=element('button'),cv=element('canvas'),box=element('div','patchArt');
     if(item.whole){
@@ -45,7 +45,7 @@
     }
     box.append(cv);button.append(box,element('strong','',item.name));button.onclick=()=>edit(item);
     const remove=element('button');remove.title=tr('Удалить нашивку');remove.innerHTML=icon('trash-2');
-    remove.onclick=()=>{if(confirm(tr('Удалить «')+item.name+tr('» из нашивок?'))){localStorage.removeItem(key);openShelf()}};
+    remove.onclick=()=>{if(confirm(tr('Удалить «')+item.name+tr('» из нашивок?'))){vault.removeItem(key);openShelf()}};
     const footer=element('div','row');footer.append(element('span','',item.whole?tr(partNames[item.part]):item.w+' × '+item.h+' px'),remove);
     card.append(button,footer);list.append(card);
    }
@@ -114,7 +114,7 @@
  }
  function modelPreview(){
   const geom=project(layout,avatar.width,avatar.height,cam,allParts);
-  const shown=displayPixels(next);
+  const shown=displayPixels(composite(null,next));
   paintModel(avatar.getContext('2d'),geom,shown,cam,[true,true],allParts);
   if(whole)drawDetail(detail,layout,shown,face.part,cam);
  }
@@ -195,10 +195,10 @@
  action('rotatePatch',()=>transform(true));action('flipPatch',()=>transform(false));
  action('confirmPatch',()=>{
   if(patch){
-   begin();data=next;commit();if(whole)layers=[true,true];chooseLayer(face.layer);parts[face.part]=true;press($('parts').children[face.part],true);invalidate();dialog.close();message(tr(view.touch?'Готово · Отмена стрелкой вверху слева':'Нашивка добавлена · Ctrl + Z для отмены'));
+   if(!writable())return;begin();book.patches=[...new Set([...(book.patches||[]),patch.key])];data=next;commit();if(whole)layers=[true,true];chooseLayer(face.layer);parts[face.part]=true;press($('parts').children[face.part],true);invalidate();dialog.close();message(tr(view.touch?'Готово · Отмена стрелкой вверху слева':'Нашивка добавлена · Ctrl + Z для отмены'));
   }else{
    const name=$('patchName').value.trim()||tr(partNames[face.part])+(whole?'':' · '+tr(sideNames[face.side]));
-   try{localStorage.setItem(prefix+uid(),JSON.stringify({...output,name}))}
+   try{vault.setItem(prefix+uid(),JSON.stringify({...output,name}))}
    catch{info.textContent=tr('Не удалось сохранить. Проверь свободное место в браузере.');return}
    openShelf();
   }

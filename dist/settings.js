@@ -49,7 +49,7 @@
  $('language').onchange=e=>{
   language=e.target.value;persist();renderLanguage();
   tips();updateEffectRow();updateQuick();showLayers();palette();fitName();draw();
-  if($('saved').querySelector('svg')){
+  vault.mark();if($('saved').querySelector('svg')){
    $('saved').innerHTML=icon('check')+tr('В галерее');
    $('saved').title=tr('Сохранено в этом браузере');
   }

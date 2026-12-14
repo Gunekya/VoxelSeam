@@ -69,7 +69,7 @@
   if(term)params.set('filter',term);
   if(after)params.set('after',after);
   try{
-   const response=await fetch('https://api.mineskin.org/v2/skins?'+params,{...options,headers:{'MineSkin-User-Agent':'VoxelSeam/1.0'}});
+   const response=await fetch('https://api.mineskin.org/v2/skins?'+params,{...options,headers:{'MineSkin-User-Agent':'VoxelSeam/'+document.querySelector('meta[name=application-version]').content}});
    if(response.status===429){status.textContent=tr('Лимит MineSkin. Попробуй позже или открой NameMC.');return}
    if(!response.ok)throw Error();
    const page=await response.json();

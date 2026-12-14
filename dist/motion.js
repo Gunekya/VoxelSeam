@@ -43,6 +43,7 @@ function frameMotion(now){
   const elapsed=previousFrame?Math.min(now-previousFrame,100):0;
   motionFrame=requestAnimationFrame(frameMotion);
   if(previousFrame&&elapsed<30)return;
+  if(rotating)motionCam.yaw+=elapsed*Math.PI/2500;
   cycle=(cycle+elapsed/1000*[.32,1.08,1.63,.69][poseIndex]*Number($('speed').value))%1;
   $('timebar').value=cycle*1000;
  }
@@ -51,6 +52,7 @@ function frameMotion(now){
  const geom=project(layout,scene.width,scene.height,motionCam,allParts);
  paintWorld($('worldMotion'),motionCam);
  paintModel(scene.getContext('2d'),geom,data,motionCam,[true,true],allParts);
+ if(recording)captureFrame();
 }
 function redrawMotion(){
  if(!motionFrame)motionFrame=requestAnimationFrame(frameMotion);

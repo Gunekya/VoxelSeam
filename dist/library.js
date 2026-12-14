@@ -1,5 +1,5 @@
 'use strict';
-// Each project is an independent, atomic localStorage entry. Palette indices keep versions small.
+// Each project is an independent, atomic IndexedDB entry. Palette indices keep versions small.
 const projectsPrefix='skinlab.project.',lastProject='skinlab.current';
 let book,libraryPage,selectSuit=false;
 const temporaryBooks=new Map();
@@ -12,34 +12,41 @@ function pack(s){
   if(!seen.has(c)){seen.set(c,dict.length);dict.push(c)}
   indices+=String.fromCharCode(64+seen.get(c));
  }
- return {indices,dict,shadowEffect:s.shadowEffect||null,slim:s.slim,name:s.name};
+ return {indices,dict,...packStack(s),shadowEffect:s.shadowEffect||null,slim:s.slim,name:s.name};
 }
 function unpack(s){
  if(s.indices?.length!==4096||!Array.isArray(s.dict))throw Error('Invalid project');
+ check(typeof s.slim==='boolean'&&typeof s.name==='string'&&s.name.length<=256&&typeof s.indices==='string'&&s.dict.length<=4096);
+ if(s.shadowEffect){
+  const fx=s.shadowEffect;
+  check(['soft','classic','joints','anime'].includes(fx.style)&&Number.isFinite(fx.strength)&&fx.strength>=0&&fx.strength<=100&&typeof fx.area==='string'&&typeof fx.layer==='string');
+ }
  const pixels=Array.from(s.indices,i=>s.dict[i.charCodeAt(0)-64]);
- if(!pixels.every(c=>c===null||/^#[a-f0-9]{6}([a-f0-9]{2})?$/i.test(c)))throw Error('Invalid pixels');
- return {slim:s.slim,name:s.name,data:pixels,shadowEffect:s.shadowEffect||null};
+ if(!pixels.every(c=>c===null||validColor(c)))throw Error('Invalid pixels');
+ return {...unpackStack(s),slim:s.slim,name:s.name,data:pixels,shadowEffect:s.shadowEffect||null};
 }
-function getBook(id){return JSON.parse(localStorage.getItem(projectsPrefix+id))}
+function getBook(id){return JSON.parse(vault.getItem(projectsPrefix+id))}
 function saveProject(){
  const next={...book,current:pack(snapshot()),exportName,custom};
  if(JSON.stringify(next.current)!==JSON.stringify(book.current)||!next.updated)next.updated=Date.now();
  try{
   const saved=getBook(book.id);
   if(saved&&saved.revision!==book.revision){
-   next.id=uid();next.current.name=$('name').value+tr(' (копия)');$('name').value=next.current.name;fitName();
+   next.id=uid();
+   const ref=vault.getItem(refKey(book.id));if(ref)vault.setItem(refKey(next.id),ref);
+   next.current.name=$('name').value+tr(' (копия)');$('name').value=next.current.name;fitName();
    message(tr('Проект изменён в другой вкладке. Создана копия.'));
   }
   if(saved&&saved.revision===next.revision&&JSON.stringify(saved)===JSON.stringify(next)){
-   localStorage.setItem(lastProject,next.id);
-   $('saved').innerHTML=icon('check')+tr('В галерее');updateQuick();return true;
+   vault.setItem(lastProject,next.id);
+   $('saved').innerHTML=icon('check')+tr('В галерее');vault.mark();updateQuick();return true;
   }
   next.revision=uid();
-  localStorage.setItem(projectsPrefix+next.id,JSON.stringify(next));
-  book=next;temporaryBooks.delete(next.id);localStorage.setItem(lastProject,book.id);
+  vault.setItem(projectsPrefix+next.id,JSON.stringify(next));
+  book=next;temporaryBooks.delete(next.id);vault.setItem(lastProject,book.id);
   $('saved').innerHTML=icon('check')+tr('В галерее');
   $('saved').title=tr('Сохранено в этом браузере');
-  updateQuick();return true;
+  vault.mark();updateQuick();return true;
  }catch{
   next.revision=book.revision;book=next;
   temporaryBooks.set(book.id,next);
@@ -51,20 +58,21 @@ function saveProject(){
 }
 function initLibrary(){
  try{
-  const active=getBook(localStorage.getItem(lastProject));
-  if(active){
+  const active=getBook(vault.getItem(lastProject));
+  if(active&&!active.deletedAt){
    const image=unpack(active.current);
-   book=active;shadowEffect=image.shadowEffect;data=image.data;slim=image.slim;$('name').value=image.name;
+   book=active;resetStack(image);shadowEffect=image.shadowEffect;data=image.data;slim=image.slim;$('name').value=image.name;
    custom=active.custom||[];exportName=active.exportName||'';
   }else{
-   const prev=JSON.parse(localStorage.getItem(storageKey));
+   const prev=JSON.parse(vault.getItem(storageKey));
    if(prev?.data?.length===4096){
     const legacy=unpack(pack(prev));
     data=legacy.data;slim=legacy.slim;$('name').value=legacy.name;custom=prev.custom||[];exportName=prev.exportName||'';
    }
   }
  }catch{}
- book??=newBook();
+ book??=newBook();restoreReference();
+ action('storageAlert',()=>openLibrary('gallery'));
  action('gallery',()=>openLibrary('gallery'));
  action('historyBtn',()=>openLibrary('history'));
  action('galleryTab',()=>openLibrary('gallery',selectSuit));
@@ -109,35 +117,58 @@ function libButton(parent,text,label,fn,ico){
 function selectProject(item,copy){
  const img=unpack(item.current);
  if(selectSuit){
-  loadingId++;setSuit(displayPixels(img.data,img.shadowEffect,atlas(img.slim)),img.slim,img.name);$('library').close();return;
+  loadingId++;setSuit(displayPixels(composite(img),img.shadowEffect,atlas(img.slim)),img.slim,img.name);$('library').close();return;
  }
  save();
  $('library').close();
  custom=(item.custom||[]).slice();palette();
- if(copy){item=newBook();img.name=img.name.slice(0,74)+tr(' · копия')}
- book=item;exportName=item.exportName||'';undo=[];redo=[];before=null;
+ if(copy){
+  const source=item;item={...newBook(),patches:source.patches||[]};
+  const ref=vault.getItem(refKey(source.id));if(ref)vault.setItem(refKey(item.id),ref);
+ img.name=img.name.slice(0,74)+tr(' · копия')}
+ book=item;restoreReference();resetStack(img);exportName=item.exportName||'';undo=[];redo=[];before=null;
  shadowEffect=img.shadowEffect;data=img.data;slim=img.slim;$('name').value=img.name;
  syncModel();reveal();layers=[true,true];chooseLayer(1);choose(0);mode(false);refresh();
 }
+const thumbObserver=new IntersectionObserver(entries=>{
+ for(const {target,isIntersecting} of entries)if(isIntersecting){
+  thumbObserver.unobserve(target);
+  try{target.paint()}catch{$('libStatus').textContent=tr('Не удалось прочитать один из проектов.')}
+ }
+});
 function makeCard(record,history){
  const item=history?record.image:record.current;
- const img=unpack(item),active=!history&&record.id===book.id;
+ const img=item,active=!history&&record.id===book.id;
  const card=element('div','skinCard'+(active?' current':''));
  const preview=element('canvas');preview.width=156;preview.height=158;
  const cam={flat:false,grid:false,zoom:1,dx:0,dy:0,previewScale:4.35,pitch:.16,yaw:-.42};
  const full=Array(6).fill(true);
- paintModel(preview.getContext('2d'),project(atlas(img.slim),156,158,cam,full),displayPixels(img.data,img.shadowEffect,atlas(img.slim)),cam,[true,true],full);
- const open=()=>history?goBack(record.id):active&&!selectSuit?$('library').close():selectProject(record,false);
+ const renderThumb=()=>paintModel(preview.getContext('2d'),project(atlas(img.slim),156,158,cam,full),displayPixels(composite(unpack(img)),img.shadowEffect,atlas(img.slim)),cam,[true,true],full);
+ preview.paint=renderThumb;thumbObserver.observe(preview);
+ const trashed=!!record.deletedAt;
+ const open=()=>trashed?toggleTrash(record,false):history?goBack(record.id):active&&!selectSuit?$('library').close():selectProject(record,false);
  const title=history?record.title:img.name;
  const face=libButton(card,'',title,open);face.className='skinThumb';face.append(preview);
  const label=element('strong','cardLabel',title);label.title=title;card.append(label);
  const time=new Date(history?record.created:record.updated).toLocaleString(language==='en'?'en-US':'ru-RU',{day:'numeric',month:'short',hour:'2-digit',minute:'2-digit'});
+ if(!history&&!trashed){
+  const label=bi('В гардероб','Save as outfit');
+  const star=libButton(card,record.outfit?'★':'☆',label,()=>{
+   if(active){book.outfit=!book.outfit;save()}
+   else{
+    const latest=getBook(record.id);if(!latest)return;
+    latest.outfit=!latest.outfit;latest.revision=uid();vault.setItem(projectsPrefix+latest.id,JSON.stringify(latest));
+   }
+   openLibrary(libraryPage,selectSuit);
+  });star.className='outfitStar';press(star,!!record.outfit);
+ }
  card.append(element('small','',time+' · '+(img.slim?'Slim':tr('Широкие'))));
  const controls=element('div','cardActions');card.append(controls);
- const verb=history?tr('Вернуться'):selectSuit?tr('Примерить'):active?tr('Текущий'):tr('Открыть');
+ const verb=trashed?bi('Вернуть','Restore'):history?tr('Вернуться'):selectSuit?tr('Примерить'):active?tr('Текущий'):tr('Открыть');
  libButton(controls,verb,verb+' · '+title,open);
- if(!selectSuit&&!history)libButton(controls,'',tr('Создать копию'),()=>selectProject(record,true),'copy');
+ if(!selectSuit&&!history&&!trashed)libButton(controls,'',tr('Создать копию'),()=>selectProject(record,true),'copy');
  if(!selectSuit&&!active)libButton(controls,'',tr('Удалить'),()=>{
+  if(!history&&!trashed)return toggleTrash(record,true);
   if(!confirm((history?tr('Удалить контрольную точку'):tr('Удалить скин и всю его историю'))+' «'+title+'»?'))return;
   if(history){
    const old=book;
@@ -145,13 +176,18 @@ function makeCard(record,history){
    if(!save()){book=old;temporaryBooks.set(book.id,book);updateQuick();return}
   }else{
    temporaryBooks.delete(record.id);
-   try{localStorage.removeItem(projectsPrefix+record.id)}catch{}
+   try{vault.removeItem(projectsPrefix+record.id);vault.removeItem(refKey(record.id))}catch{}
   }
   openLibrary(libraryPage);
  },'trash-2');
  $('cards').append(card);
 }
+function toggleTrash(record,trash){
+ record.deletedAt=trash?Date.now():null;record.revision=uid();
+ vault.setItem(projectsPrefix+record.id,JSON.stringify(record));openLibrary(libraryPage);
+}
 function openLibrary(page,suit=false){
+ thumbObserver.disconnect();
  if(moving)return;
  closePanels();hideAngles();selectSuit=suit;libraryPage=page;
  const history=page==='history',bar=$('libraryBar');
@@ -177,9 +213,8 @@ function openLibrary(page,suit=false){
  }else{
   const items=[];
   try{
-   for(let i=0;i<localStorage.length;i++){
-    const key=localStorage.key(i);
-    if(key?.startsWith(projectsPrefix))try{items.push(JSON.parse(localStorage.getItem(key)))}catch{}
+   for(const key of vault.keys()){
+    if(key?.startsWith(projectsPrefix))try{items.push(JSON.parse(vault.getItem(key)))}catch{}
    }
   }catch{}
   if(!suit){
@@ -193,7 +228,14 @@ function openLibrary(page,suit=false){
    items.push(entry);
    $('libStatus').textContent=tr('Есть временные проекты. Скачай их до закрытия вкладки.');
   }
-  for(const item of items.sort((a,b)=>b.updated-a.updated))try{makeCard(item,false)}catch{$('libStatus').textContent=tr('Не удалось прочитать один из проектов.')}
+  if(!suit)projectActions(bar,page);
+  if(page!=='trash'){
+   const label=page==='outfits'?bi('Все скины','All skins'):bi('★ Гардероб','★ Outfits');
+   libButton(bar,label,label,()=>openLibrary(page==='outfits'?'gallery':'outfits',suit));
+   if(page==='outfits')$('libraryIntro').textContent=bi('Отмечай комплекты звёздочкой в галерее','Star outfits in Gallery to keep them here');
+  }
+  if(page==='trash')$('libraryIntro').textContent=bi('Корзина','Trash');
+  for(const item of items.filter(b=>!!b.deletedAt===(page==='trash')&&(page!=='outfits'||b.outfit)).sort((a,b)=>b.updated-a.updated))try{makeCard(item,false)}catch{$('libStatus').textContent=tr('Не удалось прочитать один из проектов.')}
   if(!items.length)$('libStatus').textContent=tr('Галерея недоступна. Сохраняй скины через «Скачать PNG».');
  }
  $('library').scrollTop=0;

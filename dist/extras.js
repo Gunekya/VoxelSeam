@@ -131,7 +131,7 @@ async function fromPhoto(file){
  samples=[];$('photoSample').hidden=true;$('dropInfo').hidden=false;updateExtracted();
  $('photoMsg').textContent=tr('Загружаем изображение…');
  try{
-  const bitmap=await createImageBitmap(file);
+  const bitmap=await boundedBitmap(file);
   if(job===imageJob)readSamples(bitmap);bitmap.close();
  }catch{if(job===imageJob)$('photoMsg').textContent=tr('Не удалось прочитать изображение. Выбери PNG, JPEG или WebP.')}
 }

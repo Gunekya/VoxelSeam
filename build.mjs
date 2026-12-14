@@ -1,3 +1,4 @@
+import './site.mjs';
 // Bundle local assets so the editor also runs by opening a single HTML file.
 import {readFileSync, readdirSync, writeFileSync} from 'node:fs';
 import {createHash} from 'node:crypto';

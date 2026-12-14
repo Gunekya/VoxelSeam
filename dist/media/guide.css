@@ -1,0 +1,20 @@
+@font-face{font-family:Manrope;src:url(../manrope-latin-wght-normal.woff2);font-weight:200 800}
+@font-face{font-family:Manrope;src:url(../manrope-cyrillic-wght-normal.woff2);font-weight:200 800;unicode-range:U+0400-045F,U+0490-0491,U+04B0-04B1,U+2116}
+*{box-sizing:border-box}
+body{margin:auto;padding:0 6vw;max-width:1340px;background:#191920;color:#f4f3fc;font:550 17px/1.6 Manrope,sans-serif}
+header{display:flex;align-items:center;gap:20px;padding:24px 0;border-bottom:1px solid #393744;font-size:15px}
+header b{font-size:23px;margin-right:auto;letter-spacing:-.7px}
+a{color:#c6afff;text-underline-offset:4px;font-weight:700}
+header a{text-decoration:none}
+section{padding:clamp(38px,6vw,80px) 0}
+small{font-size:13px;font-weight:800;letter-spacing:1px;color:#b29afa}
+h1{font-size:clamp(40px,6vw,84px);line-height:1.04;letter-spacing:-.055em;max-width:15em;margin:19px 0}
+p,footer{color:#c1bfce;max-width:42em}
+section p{font-size:clamp(17px,2vw,22px)}
+.go{display:inline-block;background:#b198ff;color:#191629;text-decoration:none;padding:13px 20px;border-radius:10px;margin:12px 24px 12px 0}
+.hero{display:block;width:100%;height:auto;border-radius:14px;border:1px solid #45424f}
+article{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,360px),1fr));gap:36px 64px;margin:64px 0}
+article div,footer{border-top:1px solid #393744;padding-top:24px}
+h2{font-size:24px;letter-spacing:-.03em;line-height:1.25;margin:10px 0}
+footer{padding-bottom:48px;max-width:none;font-size:14px}
+@media(max-width:500px){header{gap:9px;font-size:13px}header b{font-size:18px}header img{width:26px;height:26px}article{gap:14px;margin:36px 0}}

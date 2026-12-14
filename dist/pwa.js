@@ -1,7 +1,7 @@
 'use strict';
 (()=>{
  // Keep the portable file, other projects on this host and embedded previews untouched.
- if(location.origin!=='https://gunekya.github.io'||!['/VoxelSeam/','/VoxelSeam/index.html'].includes(location.pathname)||window.top!==window)return;
+ if(location.origin!=='https://gunekya.github.io'||!['/VoxelSeam-Minecraft-Skin-Editor/','/VoxelSeam-Minecraft-Skin-Editor/index.html'].includes(location.pathname)||window.top!==window)return;
  const manifest=document.createElement('link');
  manifest.rel='manifest';manifest.href='./manifest.webmanifest';
  document.head.append(manifest);
