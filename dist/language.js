@@ -3,6 +3,7 @@
 // User names, checkpoint titles and search results never enter the dictionary.
 let language='ru';
 const englishLabels={
+ "Плагины":"Plugins",
  "Размер проекта":"Project resolution",
  "Размер скина":"Skin resolution",
  "Меняет все слои. Уменьшение убирает мелкие детали. Можно отменить.":"Resizes all layers. Reducing the resolution removes fine details. You can undo this.",

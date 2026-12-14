@@ -37,10 +37,6 @@ function writable(){
  if(!l.locked&&!l.hidden)return true;
  message(l.locked?bi('Слой заблокирован. Открой Pro → Слои','Layer locked. Open Pro → Layers'):bi('Слой скрыт. Открой Pro → Слои','Layer hidden. Open Pro → Layers'));return false;
 }
-function hexPixel(arr){
- const a=arr.map(n=>clamp(Math.round(n),0,255));
- return a[3]===0?null:'#'+a.slice(0,a[3]===255?3:4).map(n=>n.toString(16).padStart(2,'0')).join('');
-}
 function over(bg,fg,opacity=1){
  if(!fg||!opacity)return bg;
  if(opacity===1&&fg.length===7)return fg;
@@ -207,7 +203,11 @@ function presetControls(root){
  for(const preset of prefs.presets){
   const {name,settings}=preset;
   libButton(saved,name,name,()=>{
-   const {size,color,...opts}=settings;Object.assign(prefs,opts);remember();
+   const {size,color,...opts}=settings;Object.assign(prefs,opts);
+   if(!Object.hasOwn(materials,prefs.texture)){
+    prefs.texture='plain';message(bi('Текстура недоступна. Включи её плагин.','Texture unavailable. Enable its plugin.'));
+   }
+   remember();
    setColor(color);$('size').value=size;$('size').dispatchEvent(new Event('input'));activate('');
   });
   const remove=proButton(saved,'×','×',()=>{prefs.presets=prefs.presets.filter(item=>item!==preset);remember();showPro()});

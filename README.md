@@ -46,6 +46,12 @@ Use the gear in the header to switch between English and Russian. Pick one of ei
 
 Use **Gallery → ★ Outfits** to find starred skins. Choose **Compare** on another skin in Gallery or a saved checkpoint to rotate both looks together, highlight changes or create a variant. **Motion** can rotate the model, export a PNG frame, create a looping GIF or record a five-second WebM in compatible browsers.
 
+## Plugins
+
+Choose **Pro → Plugins** (the puzzle button) or **Settings → Plugins**. Install Aurora or Sandstone to try a patterned brush, a color effect and a palette. Effects have an interactive preview and respect the current selection. Press Ctrl + Z to undo an applied effect.
+
+Import, export, disable or remove local JSON plugins. API 1 accepts data only and works offline. Save each plugin separately to transfer it to another browser. [Create a plugin](docs/plugins.md) · [Prism example](docs/prism.json)
+
 ## Three things to try
 
 | Wrap a sleeve | Transfer an outfit | Preview motion |
@@ -151,6 +157,8 @@ VoxelSeam — бесплатный редактор скинов Майнкра�
 [**Открыть VoxelSeam в браузере**](https://gunekya.github.io/VoxelSeam-Minecraft-Skin-Editor/) · [Скачать ZIP](https://github.com/Gunekya/VoxelSeam-Minecraft-Skin-Editor/releases/latest/download/VoxelSeam.zip)
 
 [Краткое руководство](https://gunekya.github.io/VoxelSeam-Minecraft-Skin-Editor/ru/)
+
+**Плагины** доступны через значок пазла в Pro и через настройки. Установи «Северное сияние» или «Песчаник», попробуй текстурную кисть, примерь эффект на модели и добавь палитру. Свой JSON можно перетащить в окно плагинов. [Как создать плагин](docs/plugins.md#по-русски) · [Пример «Призма»](docs/prism.json)
 
 Открой **Инструменты → Pro** или нажми **Ctrl + K**. На телефоне выбери **Pro** на панели. Рисовать и стирать можно прямо при открытой панели. Нажми «Текстуры», чтобы перейти к образцам, или найди «Ткань» через Ctrl + K. Звёздочка закрепляет выбранный инструмент или текстуру рядом с холстом. Там доступны рабочие слои, выделение, градиенты, кисти и проверка швов. В разделе **Панели** можно включить вкладки проектов, широкий 3D-вид, режим для левшей и настройку клавиш.
 

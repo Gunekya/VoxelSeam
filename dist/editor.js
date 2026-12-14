@@ -53,10 +53,6 @@ function historyMove(src,dest){
  dest.push({...snapshot(),surface});restore(entry);
 }
 action('undo',()=>historyMove(undo,redo));action('redo',()=>historyMove(redo,undo));
-function rgba(c){
- if(!c)return [0,0,0,0];
- return [1,3,5,7].map(k=>k>=c.length?255:parseInt(c.slice(k,k+2),16));
-}
 function texture(){
  let img=tex.createImageData(layout.resolution,layout.resolution);
  displayPixels().forEach((c,i)=>img.data.set(rgba(c),4*i));tex.putImageData(img,0,0);
@@ -748,7 +744,7 @@ window.onblur=()=>space=false;
 document.addEventListener('DOMContentLoaded',async()=>{
 try{await vault.open()}finally{document.body.inert=false}
 if(language==='en')$('name').value=tr('Мой скин');
-initLibrary();
+plugins.init();initLibrary();
 document.fonts.ready.then(fitName);
 syncModel();palette();setColor(color);showLayers();choose(0);mode(false);refresh();applyWorkspace();
 });

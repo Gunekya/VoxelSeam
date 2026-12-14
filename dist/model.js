@@ -97,6 +97,14 @@ function changeArms(data,from,to){
  }
  return next;
 }
+function rgba(c){
+ if(!c)return [0,0,0,0];
+ return [1,3,5,7].map(k=>k>=c.length?255:parseInt(c.slice(k,k+2),16));
+}
+function hexPixel(arr){
+ const a=arr.map(n=>clamp(Math.round(n),0,255));
+ return a[3]===0?null:'#'+a.slice(0,a[3]===255?3:4).map(n=>n.toString(16).padStart(2,'0')).join('');
+}
 function tint(col,delta){
  if(!col)return null;
  return '#'+[1,3,5].map(k=>clamp(parseInt(col.slice(k,k+2),16)+delta,0,255).toString(16).padStart(2,'0')).join('')+col.slice(7);

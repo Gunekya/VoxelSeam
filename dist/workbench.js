@@ -30,6 +30,8 @@ const compactNames={
  linear:['Градиент','Gradient'],radial:['По кругу','Radial'],seamFill:['По швам','Seams'],allFill:['Замена','Replace']
 };
 function materialColor(c,pattern,x,y,random=Math.random){
+ const tile=plugins.tiles.get(pattern);
+ if(tile)return pluginAPI.stamp(c,tile,x,y,prefs.intensity);
  if(pattern==='check'&&(x+y)%2)return prefs.second;
  const delta=pattern==='noise'?random()*2-1:pattern==='cloth'?((x+y)%2?.5:-.5):
   pattern==='leather'?random()*.6-(y%4===0?.8:.2):pattern==='metal'?[.9,.2,-.4,-.7,.1][(x+y)%5]:0;
@@ -148,6 +150,7 @@ function showPro(tab=proTab,search=false){
  closePanels();space=false;proTab=tab;proDialog.replaceChildren();
  const head=proRow(proDialog);head.classList.add('proHead');
  const find=element('input');find.type='search';find.placeholder=bi('Найти инструмент','Find a tool');find.setAttribute('aria-label',find.placeholder);head.append(find);
+ libButton(head,'',bi('Плагины','Plugins'),plugins.open,'plugin').className='pluginButton';
  proButton(head,'Готово','Done',()=>proDialog.close()).className='primary';
  const tabs=proRow(proDialog);tabs.classList.add('proTabs');
  for(const [key,labels] of Object.entries(proTabs)){
@@ -164,6 +167,7 @@ function showPro(tab=proTab,search=false){
   for(const [key,labels] of Object.entries(proTabs))if((labels.join(' ')+(key==='layers'?' слой layer':'' )).toLowerCase().includes(text))proButton(results,...labels,()=>showPro(key));
   for(const [key,labels] of Object.entries(actionsPro))if(labels.join(' ').toLowerCase().includes(text))commandButton(results,key);
   for(const [key,labels] of Object.entries(materials))if((labels.join(' ')+' текстура кисть brush texture').toLowerCase().includes(text))materialButton(results,key,true);
+  plugins.search(results,text);
   toolDefs.forEach(([,label],i)=>{if((label+tr(label)).toLowerCase().includes(text))libButton(results,tr(label),tr(label),()=>{choose(i);proDialog.close()})});
   if(!results.childElementCount)results.append(element('p','',bi('Ничего не найдено. Попробуй «слой» или «лассо».','No matches. Try “layer” or “lasso”.')));
   paintSamples();
@@ -217,7 +221,9 @@ function brushControls(root){
  for(const key of ['line','linear','radial','box','solid','oval','disk','seamFill','allFill'])commandButton(grid,key);
  const options=element('div','brushOptions');
  const caption=element('h3','',bi('Текстуры кисти','Brush textures'));
- root.append(caption);
+ const titleRow=element('div','materialTitle');titleRow.append(caption);
+ libButton(titleRow,bi('Плагины','Plugins'),bi('Плагины','Plugins'),plugins.open,'plugin');
+ root.append(titleRow);
  const tiles=element('div','materialGrid');root.append(tiles);
  for(const key of Object.keys(materials))materialButton(tiles,key);
  root.append(options);

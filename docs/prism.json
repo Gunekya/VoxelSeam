@@ -1,0 +1,21 @@
+{
+  "format": "VoxelSeamPlugin",
+  "api": 1,
+  "id": "prism",
+  "version": "1.0.0",
+  "author": "VoxelSeam",
+  "name": ["Призма", "Prism"],
+  "brush": {
+    "name": ["Ромбы", "Diamonds"],
+    "tile": [[0, 40, 100, 40], [40, -30, -60, -30], [100, -60, -100, -60], [40, -30, -60, -30]]
+  },
+  "effect": {
+    "name": ["Перелив", "Iridescence"],
+    "steps": [
+      {"op": "hue", "value": 55},
+      {"op": "saturation", "value": 25},
+      {"op": "brightness", "value": 6}
+    ]
+  },
+  "palette": ["#34284e", "#6c53bf", "#bb99ff", "#ffbddd", "#fff4d8"]
+}
