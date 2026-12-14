@@ -1079,7 +1079,8 @@ select.sizeChoice{width:auto;min-width:118px;padding:8px 10px;background:var(--b
 #newSkin .proField select{max-width:60%}
 
 /* Plugin library and live effect preview */
-.extensionButtons button,.pluginLoad{width:100%;margin-top:14px;border:1px solid var(--line);height:44px}
+.extensionButtons button,.pluginLoad{width:100%;border:1px solid var(--line);height:44px}
+.pluginLoad{margin-top:14px}
 #proDialog .proHead .pluginButton{width:40px;padding:0;color:var(--accent-text,var(--purple))}
 #plugins{width:min(616px,96vw);overflow:auto;overflow-wrap:anywhere}
 #plugins .pluginHead{flex-wrap:nowrap;margin:0 0 15px;gap:12px}
@@ -1142,8 +1143,7 @@ select.sizeChoice{width:auto;min-width:118px;padding:8px 10px;background:var(--b
  #plugins .pluginPreview{grid-template-columns:37% 1fr}
  #plugins .pluginOptions label:not(.proField){display:grid;grid-template-columns:40% 60%;align-items:center}
 }
-.extensionButtons{display:flex;gap:8px}
-.extensionButtons #mcpSettings{width:32%;min-width:80px}
+.extensionButtons{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:8px;margin-bottom:16px}
 #mcpDialog{max-width:470px}
 #mcpDialog .proRow:first-child{margin:0;justify-content:space-between}
 #mcpTitle{margin:0}

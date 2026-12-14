@@ -2,6 +2,7 @@
 
 ## 0.1.1 — Technical Update
 
+- Fixed a clipped MCP button. Plugins and MCP now share the first row in Settings on desktop and mobile.
 - Added optional MCP pairing for skin inspection and user-reviewed effect and plugin proposals.
 - Added local JSON plugins for brush tiles, color effects and palettes. Includes two installable samples, a plugin guide and a separate Prism example. Effects support 3D comparison, selections, strength, surface and body part filters, and undo.
 

@@ -41,6 +41,27 @@ async function download(p,fn){
  return readFile(await file.path());
 }
 try{
+ for(const [w,h] of [[1366,768],[390,844],[320,568],[800,360]]){
+  const page=await open(w,h);
+  if(await page.isVisible('#settingsBtn'))await page.click('#settingsBtn');
+  else{
+   await page.click('#moreActions');
+   await page.locator('#moreDialog').getByRole('button',{name:'Settings',exact:true}).click();
+  }
+  // Check before clicking. Playwright would scroll a clipped button into view.
+  const fits=await page.locator('#preferences').evaluate(d=>{
+   const box=d.getBoundingClientRect();
+   return d.scrollWidth<=d.clientWidth+1&&['pluginSettings','mcpSettings'].every(id=>{
+    const button=document.getElementById(id),b=button.getBoundingClientRect();
+    return b.left>=box.left&&b.right<=box.right&&b.top>=box.top&&b.bottom<=box.bottom&&
+     button.contains(document.elementFromPoint(b.left+b.width/2,b.top+b.height/2));
+   });
+  });
+  assert.ok(fits,'Plugins and MCP must both be in view at '+w+'×'+h);
+  await page.click('#mcpSettings');await page.waitForSelector('#mcpCode');
+  await page.close();
+ }
+ console.log(engine,'MCP and Plugins visible in settings before scrolling');
  const p=await open(1366,850,()=>{
   const current={dict:['#aabbcc'],indices:'@'.repeat(4096),name:'v0.1',slim:true};
   const b={id:'legacy',current,points:[{id:'cp',image:current,title:'original',created:1}],updated:1,revision:'old',custom:['#aabbcc']};
