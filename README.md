@@ -6,6 +6,8 @@
 
 [**Open VoxelSeam in your browser**](https://gunekya.github.io/VoxelSeam-Minecraft-Skin-Editor/) · [Download the portable ZIP](https://github.com/Gunekya/VoxelSeam-Minecraft-Skin-Editor/releases/latest/download/VoxelSeam.zip)
 
+> ⭐ I’ll release the next VoxelSeam update when this repository reaches **100 stars** on GitHub.
+
 ![VoxelSeam showing a purple hoodie on a slim 3D model, drawing tools and a color palette](docs/voxelseam.png)
 
 ## Skin sizes
@@ -141,6 +143,8 @@ VoxelSeam is an independent project. It is not affiliated with Mojang or Microso
 ## По-русски
 
 VoxelSeam — бесплатный редактор скинов Майнкрафт для компьютера и телефона. Рисуй прямо на модели или на развёртке, переноси одежду между скинами и сохраняй проекты со слоями без регистрации.
+
+> ⭐ Когда репозиторий наберёт **100 звёзд** на GitHub, я выпущу следующее обновление VoxelSeam.
 
 **Создать → Размер скина** позволяет выбрать 64 × 64 или 128 × 128. Для готового скина есть **Настройки → Размер проекта**. Если нужна только копия для Java, выбери **Скачать → PNG → 64 × 64**. Проверь тонкие линии на предпросмотре. HD-проект сохранит все детали.
 
