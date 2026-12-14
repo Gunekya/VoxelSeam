@@ -2,6 +2,7 @@
 
 ## 0.1.1 — Technical Update
 
+- Added optional MCP pairing for skin inspection and user-reviewed effect and plugin proposals.
 - Added local JSON plugins for brush tiles, color effects and palettes. Includes two installable samples, a plugin guide and a separate Prism example. Effects support 3D comparison, selections, strength, surface and body part filters, and undo.
 
 - Added 128×128 HD skins, reversible project resizing, resolution-aware outfit and body-part transfer, and a separate PNG size selector with front and back previews.

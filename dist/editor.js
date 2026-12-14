@@ -58,6 +58,7 @@ function texture(){
  displayPixels().forEach((c,i)=>img.data.set(rgba(c),4*i));tex.putImageData(img,0,0);
 }
 function refresh(){
+ mcpEditor.checkProject();
  if($('proDialog')?.open)refreshWorkbench();
  $('undo').disabled=!undo.length;$('redo').disabled=!redo.length;
  updateEffectRow();texture();save();if(prefs.tabs)updateDock();draw();

@@ -1,7 +1,7 @@
 'use strict';
 // build.mjs fingerprints local assets. Never cache searches or user images.
 const prefix='voxelseam-shell-'+self.registration.scope+'-';
-const cacheName=prefix+'78bc6942bc1faa79';
+const cacheName=prefix+'adc4d4b4c2351df6';
 const base=self.registration.scope;
 const files=[
  "adjust.js",
@@ -24,6 +24,7 @@ const files=[
  "manrope-cyrillic-wght-normal.woff2",
  "manrope-latin-wght-normal.woff2",
  "maskable-512.png",
+ "mcp.js",
  "model.js",
  "motion.js",
  "patches.js",

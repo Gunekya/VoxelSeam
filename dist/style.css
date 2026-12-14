@@ -1079,7 +1079,7 @@ select.sizeChoice{width:auto;min-width:118px;padding:8px 10px;background:var(--b
 #newSkin .proField select{max-width:60%}
 
 /* Plugin library and live effect preview */
-#pluginSettings,.pluginLoad{width:100%;margin-top:14px;border:1px solid var(--line);height:44px}
+.extensionButtons button,.pluginLoad{width:100%;margin-top:14px;border:1px solid var(--line);height:44px}
 #proDialog .proHead .pluginButton{width:40px;padding:0;color:var(--accent-text,var(--purple))}
 #plugins{width:min(616px,96vw);overflow:auto;overflow-wrap:anywhere}
 #plugins .pluginHead{flex-wrap:nowrap;margin:0 0 15px;gap:12px}
@@ -1142,3 +1142,19 @@ select.sizeChoice{width:auto;min-width:118px;padding:8px 10px;background:var(--b
  #plugins .pluginPreview{grid-template-columns:37% 1fr}
  #plugins .pluginOptions label:not(.proField){display:grid;grid-template-columns:40% 60%;align-items:center}
 }
+.extensionButtons{display:flex;gap:8px}
+.extensionButtons #mcpSettings{width:32%;min-width:80px}
+#mcpDialog{max-width:470px}
+#mcpDialog .proRow:first-child{margin:0;justify-content:space-between}
+#mcpTitle{margin:0}
+#mcpDialog .proField{margin:14px 0;align-items:stretch;flex-direction:column;gap:5px}
+#mcpCode{font-size:16px;min-height:44px;width:100%;max-width:none}
+#mcpDialog .mcpNotice{font-size:14px;color:var(--accent-text,var(--purple))}
+#mcpDialog .mcpStop{margin-top:18px;border:1px solid var(--line);width:100%}
+#mcpDialog a{margin-left:14px;color:var(--accent-text,var(--purple));font-size:14px}
+#mcpDialog .note{overflow-wrap:anywhere}
+#mcpBadge{position:absolute;z-index:2;right:10px;bottom:56px;padding:0 10px;background:var(--float,#23232c);border:1px solid var(--purple);font-size:12px}
+#mcpBadge::before{content:'';border-radius:50%;width:7px;height:7px;background:#67dbb6}
+#mcpBadge.hasOffer{background:var(--purple);color:#16121f}
+#mcpBadge.hasOffer::before{background:#16121f}
+@media(max-width:910px){#mcpBadge{bottom:48px;right:6px;min-height:40px}}

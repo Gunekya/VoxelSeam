@@ -52,6 +52,10 @@ Choose **Pro → Plugins** (the puzzle button) or **Settings → Plugins**. Inst
 
 Import, export, disable or remove local JSON plugins. API 1 accepts data only and works offline. Save each plugin separately to transfer it to another browser. [Create a plugin](docs/plugins.md) · [Prism example](docs/prism.json)
 
+## MCP integration
+
+Use **Settings → MCP** to pair a local AI client with the current skin. Ask for a 3D preview, an analysis of colors and seams, an effect or a JSON plugin. Review proposals before applying them. The optional [stdio server](mcp/server.mjs) runs on the same computer. [Setup and privacy](docs/mcp.md)
+
 ## Three things to try
 
 | Wrap a sleeve | Transfer an outfit | Preview motion |
@@ -157,6 +161,8 @@ VoxelSeam — бесплатный редактор скинов Майнкра�
 [**Открыть VoxelSeam в браузере**](https://gunekya.github.io/VoxelSeam-Minecraft-Skin-Editor/) · [Скачать ZIP](https://github.com/Gunekya/VoxelSeam-Minecraft-Skin-Editor/releases/latest/download/VoxelSeam.zip)
 
 [Краткое руководство](https://gunekya.github.io/VoxelSeam-Minecraft-Skin-Editor/ru/)
+
+**Настройки → MCP** подключает локальный ИИ-клиент к открытому скину. Можно запросить анализ цветов и швов, вид спереди и сзади, эффект или плагин. Ты решаешь, принимать ли предложение. [Установка и доступ к данным](docs/mcp.md#по-русски)
 
 **Плагины** доступны через значок пазла в Pro и через настройки. Установи «Северное сияние» или «Песчаник», попробуй текстурную кисть, примерь эффект на модели и добавь палитру. Свой JSON можно перетащить в окно плагинов. [Как создать плагин](docs/plugins.md#по-русски) · [Пример «Призма»](docs/prism.json)
 

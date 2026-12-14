@@ -228,7 +228,9 @@ try{
  await load(Buffer.from(JSON.stringify({...plugin,unknown:'unsupported'})));
  await manager.locator('.pluginNotice').waitFor();
  assert.equal(await manager.locator('.pluginToggle').count(),0);
- await load(file);await button('Install').click();await stored(page);
+ await load(file);
+ await manager.getByRole('heading',{name:'Install plugin',exact:true}).waitFor();
+ await button('Install').click();await stored(page);
  await button('Scales').click();
  await page.waitForFunction(()=>cache&&!proDialog.open);
  await page.evaluate(()=>setColor('#70707080'));

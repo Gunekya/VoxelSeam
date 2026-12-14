@@ -105,6 +105,7 @@ const plugins=(()=>{
  };
  async function read(f){
   if(!f)return;
+  head(bi('Проверка файла…','Checking file…'));
   const job=++ticket;
   try{
    if(f.size>pluginAPI.maxBytes)throw Error('size');
@@ -172,7 +173,7 @@ const plugins=(()=>{
   text(dialog,'p','note',bi('Хочешь сделать свой плагин? Скачай JSON рядом с названием, измени id и параметры, затем открой файл здесь.','To create a plugin, download a sample JSON, change its id and settings, then open it here.'));
  }
 
- function effect(p){
+ function effect(p,defaults={}){
   head(name(p.effect.name),true);
   const panel=text(dialog,'div','pluginPreview');
   const viewer=text(panel,'div','pluginViewer');
@@ -190,6 +191,8 @@ const plugins=(()=>{
   };
   const area=select(bi('Часть тела','Body part'),[['all',bi('Весь скин','Entire skin')],['outfit',bi('Всё, кроме головы','Except head')],...partNames.map((n,i)=>[i,tr(n)])]);
   const surface=select(bi('Где применить','Apply to'),[['both',bi('Основа и одежда','Base and outer')],[0,bi('Основа','Base')],[1,bi('Одежда','Outer')]]);
+  if(defaults.area)area.value=defaults.area;
+  if(defaults.surface)surface.value=defaults.surface;
   const strength=proField(opts,'Сила','Strength','range',100);strength.min=0;strength.max=100;
   const amount=text(strength.parentElement,'output','');strength.oninput=update;
   const compare=proRow(viewer);
@@ -219,6 +222,7 @@ const plugins=(()=>{
   draggableView(cv,camera,render);update();
  }
  function search(root,query){
+  if('mcp мсп'.includes(query))button(root,'MCP',mcpEditor.open);
   if('плагины расширения json plugins extensions'.includes(query))button(root,bi('Плагины','Plugins'),()=>list(),'plugin');
   for(const {plugin:p,enabled} of installed.values())if(enabled&&p.effect){
    const words=[...labels(p.name),...labels(p.effect.name),'эффект effect'].join(' ').toLowerCase();
@@ -237,5 +241,5 @@ const plugins=(()=>{
  icons.plugin='<path d="M4 4h5a3 3 0 1 1 6 0h5v5a3 3 0 1 0 0 6v5h-5a3 3 0 1 0-6 0H4v-5a3 3 0 1 1 0-6z"/>';
  $('pluginSettings').insertAdjacentHTML('afterbegin',icon('plugin'));
  action('pluginSettings',()=>{$('preferences').close();list()});
- return {init,tiles,search,open:()=>list()};
+ return {init,tiles,search,review,effect,open:()=>list()};
 })();
