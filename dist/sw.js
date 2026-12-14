@@ -45,9 +45,23 @@ const files=[
  "worlds.js"
 ];
 const urls=new Set(files.map(name=>new URL(name,base).href));
-self.addEventListener('install',event=>{
- event.waitUntil(caches.open(cacheName).then(cache=>
-  cache.addAll([...urls].map(url=>new Request(url,{cache:'no-cache'})))));
+function cacheEditor(mode){
+ return caches.open(cacheName).then(cache=>
+  cache.addAll([...urls].map(url=>new Request(url,{cache:mode}))));
+}
+self.addEventListener('install',event=>event.waitUntil(cacheEditor('no-cache')));
+// Only the recovery page can request a refresh. Replace the whole shell as a
+// batch, leaving the last working copy intact if any network request fails.
+self.addEventListener('message',event=>{
+ const port=event.ports[0];
+ if(!port||event.data!=='refresh-editor'||!event.source?.url?.startsWith(base+'refresh/'))return;
+ event.waitUntil((async()=>{
+  try{
+   await cacheEditor('reload');
+   await self.skipWaiting();
+   port.postMessage(true);
+  }catch{port.postMessage(false)}
+ })());
 });
 self.addEventListener('activate',event=>{
  event.waitUntil((async()=>{

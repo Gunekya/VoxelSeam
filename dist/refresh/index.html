@@ -1,0 +1,84 @@
+<!doctype html>
+<html lang="ru">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<meta name="robots" content="noindex">
+<title>VoxelSeam · Обновить редактор</title>
+<link rel="icon" href="../logo.svg">
+<style>
+*{box-sizing:border-box}
+body{margin:0;min-height:100vh;min-height:100dvh;background:#191920;color:#f3f2f8;display:grid;place-items:center;font:16px/1.5 system-ui,sans-serif}
+main{width:min(440px,100%);padding:24px}
+strong{display:flex;gap:12px;align-items:center;font-size:21px}
+h1{font-size:clamp(23px,6vw,30px);letter-spacing:-.03em;margin:28px 0 10px}
+p{margin:0 0 20px;color:#cecedb}
+button{border:none;border-radius:9px;padding:13px;width:100%;font:inherit;font-weight:700;color:#19142c;background:#b9a2ff;cursor:pointer}
+button:disabled{opacity:.7;cursor:progress}
+a{display:block;color:#cebcff;text-align:center;padding:12px}
+#status{margin-top:12px;font-size:14px}
+</style>
+</head>
+<body>
+<main>
+<strong><img src="../logo.svg" width="36" height="36" alt="">VoxelSeam</strong>
+<h1>Обновить редактор</h1>
+<p id="info">Загрузим свежие файлы VoxelSeam в этом браузере. Проекты, галерея, плагины и настройки сохранятся.</p>
+<button type="button" id="refresh">Обновить и открыть</button>
+<a href="../" id="back">Вернуться без обновления</a>
+<p id="status" role="status"></p>
+</main>
+<script>
+'use strict';
+const base=new URL('../',location.href);
+const button=document.getElementById('refresh'),statusLine=document.getElementById('status');
+const en=new URLSearchParams(location.search).get('lang')==='en';
+if(en){
+ document.documentElement.lang='en';
+ document.title='VoxelSeam · Refresh editor';
+ document.querySelector('h1').textContent='Refresh the editor';
+ document.getElementById('info').textContent='Download fresh VoxelSeam files in this browser. Your projects, gallery, plugins and settings stay in place.';
+ button.textContent='Refresh and open';
+ document.getElementById('back').textContent='Return without refreshing';
+}
+function waitFor(worker,states){
+ return new Promise((resolve,reject)=>{
+  const change=()=>{
+   if(worker.state!=='redundant'&&!states.includes(worker.state))return;
+   worker.removeEventListener('statechange',change);
+   if(worker.state==='redundant')reject();else resolve();
+  };
+  worker.addEventListener('statechange',change);change();
+ });
+}
+async function refresh(){
+ if(window.top!==window||!('serviceWorker' in navigator))throw Error();
+ const script=new URL('sw.js',base);
+ const reg=await navigator.serviceWorker.register(script,{scope:base.href,updateViaCache:'none'});
+ if(reg.scope!==base.href)throw Error();
+ if(!reg.installing)await reg.update();
+ const worker=reg.installing||reg.waiting||reg.active;
+ if(!worker||worker.scriptURL!==script.href)throw Error();
+ await waitFor(worker,['installed','activating','activated']);
+ const channel=new MessageChannel();
+ await new Promise((resolve,reject)=>{
+  channel.port1.onmessage=e=>{channel.port1.close();if(e.data===true)resolve();else reject()};
+  worker.postMessage('refresh-editor',[channel.port2]);
+ });
+ await waitFor(worker,['activated']);
+}
+button.onclick=async()=>{
+ button.disabled=true;
+ statusLine.textContent=en?'Downloading editor files…':'Загружаем файлы редактора…';
+ let timer;
+ try{
+  await Promise.race([refresh(),new Promise((_,reject)=>{timer=setTimeout(reject,60000)})]);
+  location.replace(base.href);
+ }catch{
+  button.disabled=false;
+  statusLine.textContent=en?'Could not refresh. Check your connection and retry in a regular browser window.':'Не удалось обновить. Проверь подключение и повтори в обычном окне браузера.';
+ }finally{clearTimeout(timer)}
+};
+</script>
+</body>
+</html>
