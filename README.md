@@ -2,13 +2,23 @@
 
 **Draw a skin, try on an outfit, and check the seams while the model walks.** VoxelSeam is a free, open-source Minecraft skin maker for desktop and mobile browsers. Paint in 3D or on the 2D layout, reuse patches and transfer outfits, even offline. Open 64×64, 128×128 HD and legacy 64×32 skins. Export PNGs at 64×64 for Java Edition or 128×128 for HD workflows.
 
-[Guide](https://gunekya.github.io/VoxelSeam-Minecraft-Skin-Editor/about/) · [Quick start](#quick-start) · [Controls](#controls) · [Development](#development) · [Russian](#по-русски)
+[Minecraft skin editing guide](https://gunekya.github.io/VoxelSeam-Minecraft-Skin-Editor/about/) · [Quick start](#quick-start) · [Controls](#controls) · [Development](#development) · [Редактор скинов Майнкрафт — инструкция](https://gunekya.github.io/VoxelSeam-Minecraft-Skin-Editor/ru/) · [Russian README](#по-русски)
 
 [**Open VoxelSeam in your browser**](https://gunekya.github.io/VoxelSeam-Minecraft-Skin-Editor/) · [Download the portable ZIP](https://github.com/Gunekya/VoxelSeam-Minecraft-Skin-Editor/releases/latest/download/VoxelSeam.zip)
 
 > ⭐ I’ll release the next VoxelSeam update when this repository reaches **100 stars** on GitHub.
 
 ![VoxelSeam showing a purple hoodie on a slim 3D model, drawing tools and a color palette](docs/voxelseam.png)
+
+## What makes VoxelSeam different?
+
+- **3D and 2D skin painting:** edit Classic (Steve) and Slim (Alex) player models directly, with mirror painting, gradients and textured brushes.
+- **Layers and selections:** organize hair, clothes and shading on separate paint layers, with selection and transformation tools.
+- **Outfit transfer and reusable patches:** change clothes on an existing Minecraft skin without redrawing the whole character.
+- **Seam-aware painting:** draw across adjacent faces, inspect seam warnings and preview your skin in motion.
+- **Desktop and mobile:** free browser-based editing, offline use and PNG export; no account needed for drawing.
+
+Read the [layer, outfit and seam editing guide](https://gunekya.github.io/VoxelSeam-Minecraft-Skin-Editor/about/#layers-and-outfits) for examples. For Java Edition, export a 64×64 PNG; HD skin compatibility depends on the edition, platform and import method.
 
 ## Skin sizes
 
